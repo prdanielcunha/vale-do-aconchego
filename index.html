@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MillionsNest Games</title>
+<meta name="description" content="Jogos aconchegantes da MillionsNest: fazenda, casa, Luminhos e aventuras tranquilas para jogar no navegador.">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(180deg,#bfe8ff 0%,#e8f9e3 45%,#fff6df 100%);color:#23402e;min-height:100vh}
+  .wrap{max-width:960px;margin:0 auto;padding:40px 20px 64px}
+  header{text-align:center;padding:28px 0 8px}
+  .logo{font-size:15px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:#2e7d4f}
+  h1{font-size:clamp(38px,7vw,64px);line-height:1.05;margin:10px 0 12px;color:#1d4d31}
+  .sub{font-size:clamp(16px,2.6vw,20px);color:#4a6b55;max-width:560px;margin:0 auto}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:22px;margin-top:40px}
+  .card{background:rgba(255,255,255,.88);border:2px solid rgba(46,125,79,.16);border-radius:26px;padding:26px;box-shadow:0 14px 34px rgba(35,80,50,.12);display:flex;flex-direction:column;gap:12px}
+  .art{height:150px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:64px}
+  .vale{background:linear-gradient(160deg,#a8e6a1,#5dbb7a 55%,#3a9d8f)}
+  .pippo{background:linear-gradient(160deg,#ffe3ec,#ffc2d4 55%,#ffb3c7)}
+  .tag{align-self:flex-start;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:5px 11px;border-radius:999px;background:#e3f5e8;color:#2e7d4f}
+  .tag.soon{background:#fff1d6;color:#9a6a14}
+  h2{font-size:26px;color:#1d4d31}
+  p{color:#4a6b55;line-height:1.55;flex:1}
+  .btn{display:inline-block;text-align:center;text-decoration:none;font-weight:800;font-size:17px;padding:14px 22px;border-radius:999px;background:#2e9e5b;color:#fff;box-shadow:0 8px 20px rgba(46,158,91,.35)}
+  .btn:active{transform:scale(.98)}
+  .btn.disabled{background:#d8e2da;color:#7d9184;box-shadow:none;pointer-events:none}
+  footer{text-align:center;margin-top:48px;color:#7d9184;font-size:14px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">MillionsNest</div>
+    <h1>Games 🎮</h1>
+    <p class="sub">Jogos aconchegantes para jogar direto no navegador, no celular ou no computador. Sem baixar nada.</p>
+  </header>
+
+  <main class="grid">
+    <article class="card">
+      <div class="art vale">🌱🏡✨</div>
+      <span class="tag">Protótipo jogável</span>
+      <h2>Vale do Aconchego</h2>
+      <p>Cuide da fazenda, decore sua casinha, faça amizade com os Luminhos e viva uma aventura tranquila na cidade e na floresta. A aventura alimenta a casa, e a casa fortalece a aventura.</p>
+      <a class="btn" href="vale-do-aconchego/">▶ Jogar agora</a>
+    </article>
+
+    <article class="card">
+      <div class="art pippo">🐣🎵💛</div>
+      <span class="tag soon">Em preparação</span>
+      <h2>Pippo World</h2>
+      <p>Um companheirinho afetuoso para crianças de 2 a 3 anos brincarem com o responsável: carinho, quintal e música com sons de verdade. Sem anúncios, sem cadastro, sem pressa.</p>
+      <span class="btn disabled">Em breve</span>
+    </article>
+  </main>
+
+  <footer>
+    Feito com carinho pela MillionsNest 💚<br>
+    Novos jogos chegam aqui, cada um na sua página.
+  </footer>
+</div>
+</body>
+</html>
