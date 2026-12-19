@@ -181,8 +181,19 @@ body[data-activity=garden] .far{background:#9fbe8e;bottom:25%;height:30%;opacity
 body[data-activity=garden] #hint{left:47%;width:51%;text-align:left;padding-right:14px}
 @media(max-width:500px){body[data-activity=garden] #hint{left:48%;width:50%;font-size:11px}}
 
+/* Responsavel: tela cheia discreta fora do palco da crianca */
+.adult-tools{display:flex;gap:8px;align-items:center}
+#fullscreen{padding:8px 12px;min-height:38px;font-size:13px;opacity:.85}
+.fullscreen-hint{flex-basis:100%;margin:0;font-size:13px;color:#5d654b}
+header{flex-wrap:wrap}
+/* Rotulos da bateria legiveis no celular: faixa clara atras do nome, acima das pecas vizinhas */
+#drumKit .piece-name{z-index:8;width:max-content;max-width:92%;left:50%;right:auto;transform:translateX(-50%);padding:1px 7px;border-radius:999px;background:#fff8e2cc;box-shadow:0 1px 3px #473d2d33;white-space:nowrap}
+#drumKit .tom .piece-name{text-align:center;padding-left:7px}
+@media(max-width:500px){#drumKit .hihat .piece-name,#drumKit .cymbal .piece-name{bottom:-14px}#drumKit .tom .piece-name{bottom:6%}}
+
 /* Regra de jogabilidade MillionsNest: sem selecao nem zoom do navegador */
 *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 input,textarea{-webkit-user-select:text;user-select:text}
 html{touch-action:manipulation;overscroll-behavior:none}
 img{-webkit-user-drag:none}
+#drumKit .tom .piece-name{bottom:auto;top:-16px}

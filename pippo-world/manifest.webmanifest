@@ -1,0 +1,15 @@
+{
+  "name": "Pippo World",
+  "short_name": "Pippo",
+  "description": "Quintal, jardim e Casa da Música para crianças de 2 a 3 anos brincarem com o responsável. Sem anúncios e sem cadastro.",
+  "lang": "pt-BR",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f5f1e5",
+  "theme_color": "#ede6ce",
+  "icons": [
+    { "src": "assets/original.png", "sizes": "any", "type": "image/png", "purpose": "any" }
+  ]
+}
