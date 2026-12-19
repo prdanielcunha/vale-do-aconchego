@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -12,9 +12,23 @@
 <link rel="icon" href="data:,">
 <title>Reino de Cristal — Vale do Aconchego</title>
 <style>
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  /* regra de jogabilidade: segurar/tocar duas vezes nunca seleciona nem dá zoom do navegador */
+  *,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent;
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  *::selection{background:transparent}
   html,body{margin:0;height:100%;height:100dvh;overflow:hidden;overscroll-behavior:none;background:#79c7e3;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:#17324a}
-  button{font:inherit;cursor:pointer}
+  button{font:inherit;cursor:pointer;touch-action:manipulation}
+  img,canvas{-webkit-user-drag:none}
+  /* única exceção: campos de texto continuam editáveis e selecionáveis */
+  input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+  input::selection,textarea::selection{background:#bde7ff}
+  input{touch-action:manipulation}
+  textarea{touch-action:pan-y}
+  .panel{touch-action:pan-y;overscroll-behavior:contain}
+  #decorPanel{touch-action:pan-x pan-y}
+  #decorCatalog,.decorRow{touch-action:pan-x}
+  #create{touch-action:pan-y;overscroll-behavior:contain}
+  .hud,#objective,#menuBtn,#fsBtn,.skillBtn{touch-action:none}
   #wrap{position:fixed;inset:0;height:100%;height:100dvh}
   #game{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated;touch-action:none}
   /* ---------- HUD ---------- */
@@ -110,6 +124,14 @@
   #fsBtn{position:absolute;z-index:7;right:10px;top:88px;width:38px;height:38px;border-radius:50%;border:1.5px solid rgba(255,255,255,.7);background:rgba(18,38,56,.5);color:#fff;font-size:17px;font-weight:900;box-shadow:0 3px 10px rgba(10,30,50,.35);display:none;backdrop-filter:blur(3px)}
   body.in-home #fsBtn{top:10px}
   body.in-home #menuBtn{top:10px;left:10px}
+  /* botãozinho discreto de zoom da câmera (pinça também funciona) */
+  #zoomCtl{position:absolute;z-index:7;right:10px;top:132px;display:none;flex-direction:column;gap:4px;opacity:.85}
+  #zoomCtl button{width:36px;height:36px;border-radius:50%;border:1.5px solid rgba(255,255,255,.7);
+    background:rgba(18,38,56,.5);color:#fff;font-size:20px;font-weight:900;line-height:1;padding:0;
+    box-shadow:0 3px 10px rgba(10,30,50,.35);backdrop-filter:blur(3px);touch-action:none}
+  #zoomCtl button:active{transform:translateY(2px);box-shadow:none}
+  #zoomCtl button:disabled{opacity:.35}
+  body.in-home #zoomCtl{top:54px}
   #fsBtnCreate{margin-top:12px;background:rgba(23,50,74,.85);color:#fff;border:2px solid rgba(255,255,255,.75);border-radius:999px;padding:9px 20px;font-weight:900;font-size:15px;min-height:44px;box-shadow:0 3px 10px rgba(10,30,50,.35)}
   #fsHint{display:none;margin-top:9px;max-width:320px;background:rgba(255,253,244,.94);border:2px solid #17324a;border-radius:12px;padding:8px 30px 8px 12px;font-size:12.5px;font-weight:700;line-height:1.4;color:#17324a;position:relative;text-align:left}
   #fsHint button{position:absolute;top:2px;right:4px;border:none;background:none;font-weight:900;font-size:15px;color:#4c6a82;width:26px;height:26px}
@@ -118,6 +140,8 @@
     #decorPanel{left:0;right:0;bottom:0;transform:none;width:auto;border-radius:18px 18px 0 0;border-bottom:none;padding:8px 10px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
     #fsBtn{top:66px;width:36px;height:36px}
     body.in-home #fsBtn{top:10px}
+    #zoomCtl{top:108px}
+    body.in-home #zoomCtl{top:52px}
   }
   @media (pointer:coarse){
     body.in-home #btnAtk,body.in-home #btnDash{display:none}
@@ -229,6 +253,10 @@
   <div class="hud" id="minimapBox" style="display:none"><canvas id="minimap" width="296" height="222"></canvas><small>VALE DO ACONCHEGO</small></div>
   <button id="muteBtn" style="display:none" aria-label="Silenciar som">🔊</button>
   <button id="fsBtn" aria-label="Tela cheia" title="Tela cheia">⛶</button>
+  <div id="zoomCtl" role="group" aria-label="Zoom da câmera">
+    <button id="zoomIn" aria-label="Aproximar a câmera" title="Aproximar (+)">+</button>
+    <button id="zoomOut" aria-label="Afastar a câmera" title="Afastar (−)">−</button>
+  </div>
   <div class="hud" id="bossBar"><b>◆ GUARDIÃO DE CRISTAL ◆</b><div class="bar"><i id="bossFill"></i></div></div>
   <div class="hud" id="toast"></div>
   <div class="hud" id="prompt"></div>
@@ -244,7 +272,7 @@
     </div>
   </div>
   <div class="hud" id="lootCard"><div class="gem" id="lootGem">💎</div><h2 id="lootTitle"></h2><p id="lootText"></p><button id="lootBtn">Guardar</button></div>
-  <div class="hud" id="controlsHint" style="display:none">WASD mover · Shift correr · Espaço atacar · K dash<br>E usar · Q semente · 1/2/3 skills · F decorar · C Luminhos · B entregas · M som</div>
+  <div class="hud" id="controlsHint" style="display:none">WASD mover · Shift correr · Espaço atacar · K dash<br>E usar · Q semente · 1/2/3 skills · F decorar · C Luminhos · B entregas · M som · roda do mouse ou +/− zoom</div>
   <div id="skillBar">
     <button class="skillBtn" id="skillPetals" title="1 · Rajada de Pétalas" aria-label="Rajada de Pétalas"><b>✿</b><em>1</em><span>Rajada de Pétalas</span><i id="cdPetals"></i></button>
     <button class="skillBtn" id="skillBubble" title="2 · Bolha d'Água" aria-label="Bolha d'Água"><b>💧</b><em>2</em><span>Bolha d'Água</span><i id="cdBubble"></i></button>
@@ -341,7 +369,7 @@
         <textarea class="saveBox" id="loadCodeCreate" placeholder="VALE4.… (VALE3 também funciona)"></textarea>
         <button class="miniBtn" id="loadBtnCreate" style="margin-top:8px">💾 Carregar meu progresso</button>
       </div>
-      <div class="keys"><kbd>WASD</kbd> mover · <kbd>E</kbd> usar/conversar · <kbd>Espaço</kbd> atacar · <kbd>1/2/3</kbd> skills · <kbd>F</kbd> decorar em casa — no celular, joystick e botões na tela.</div>
+      <div class="keys"><kbd>WASD</kbd> mover · <kbd>E</kbd> usar/conversar · <kbd>Espaço</kbd> atacar · <kbd>1/2/3</kbd> skills · <kbd>F</kbd> decorar em casa — no celular, joystick e botões na tela; pinça de dois dedos ou +/− aproxima a câmera.</div>
       </div>
     </div>
   </div>
@@ -354,7 +382,55 @@ var cv=document.getElementById('game'),ctx=cv.getContext('2d');
 var mm=document.getElementById('minimap'),mmx=mm.getContext('2d');
 var pv=document.getElementById('preview'),pvx=pv.getContext('2d');
 var W=0,H=0,DPR=1,VWg=1200,VHg=800;
-function camZoom(){return W<760?(H>W?0.60:0.74):0.82;}
+/* ---------- zoom controlado da câmera (nunca o zoom do navegador) ---------- */
+var ZOOM_LIMITS={world:{min:0.70,max:1.80},room:{min:1.00,max:1.80}};
+var camZoomFactor=1,camZoomTarget=1,roomZoomFactor=1,roomZoomTarget=1;
+function baseCamZoom(){return W<760?(H>W?0.60:0.74):0.82;}
+function camZoom(){return baseCamZoom()*camZoomFactor;}
+function currentZoomKind(){return (typeof scene!=='undefined'&&scene!=='world')?'room':'world';}
+function zoomBlocked(){
+  return (typeof state!=='undefined'&&state!=='play')||
+    (typeof decorMode!=='undefined'&&decorMode)||
+    (typeof panelOpen!=='undefined'&&panelOpen)||
+    (typeof dialogOpen!=='undefined'&&dialogOpen)||
+    (typeof captureOpen!=='undefined'&&captureOpen);
+}
+var zoomUiSig='';
+function syncZoomUI(){
+  var ctl=document.getElementById('zoomCtl');if(!ctl)return;
+  var kind=currentZoomKind(),lim=ZOOM_LIMITS[kind];
+  var target=kind==='room'?roomZoomTarget:camZoomTarget;
+  var show=(typeof state!=='undefined'&&state==='play')&&
+    !(typeof decorMode!=='undefined'&&decorMode);
+  ctl.style.display=show?'flex':'none';
+  ctl.dataset.zoom=target.toFixed(2);
+  ctl.dataset.scene=kind;
+  var sig=[show,kind,target.toFixed(3),zoomBlocked()].join('|');
+  if(sig===zoomUiSig)return;zoomUiSig=sig;
+  var zin=document.getElementById('zoomIn'),zout=document.getElementById('zoomOut');
+  if(zin)zin.disabled=zoomBlocked()||target>=lim.max-0.001;
+  if(zout)zout.disabled=zoomBlocked()||target<=lim.min+0.001;
+}
+function setZoomTarget(kind,value){
+  var lim=ZOOM_LIMITS[kind];
+  value=Math.max(lim.min,Math.min(lim.max,value));
+  if(kind==='room')roomZoomTarget=value;else camZoomTarget=value;
+  syncZoomUI();return value;
+}
+function nudgeZoom(mul){
+  if(zoomBlocked())return;
+  var kind=currentZoomKind();
+  setZoomTarget(kind,(kind==='room'?roomZoomTarget:camZoomTarget)*mul);
+}
+function resetRoomZoom(){roomZoomFactor=1;roomZoomTarget=1;syncZoomUI();}
+function smoothZoom(dt){
+  var k=1-Math.exp(-dt*10);
+  camZoomFactor+=(camZoomTarget-camZoomFactor)*k;
+  roomZoomFactor+=(roomZoomTarget-roomZoomFactor)*k;
+  if(Math.abs(camZoomTarget-camZoomFactor)<0.001)camZoomFactor=camZoomTarget;
+  if(Math.abs(roomZoomTarget-roomZoomFactor)<0.001)roomZoomFactor=roomZoomTarget;
+  syncZoomUI();
+}
 function resize(){DPR=Math.min(devicePixelRatio||1,2);
   var vv=window.visualViewport;
   W=Math.round(vv?vv.width:innerWidth);H=Math.round(vv?vv.height:innerHeight);
@@ -364,6 +440,81 @@ addEventListener('resize',resize);
 addEventListener('orientationchange',function(){setTimeout(resize,60);setTimeout(resize,320);});
 if(window.visualViewport)visualViewport.addEventListener('resize',resize);
 resize();
+/* ---------- sem seleção, sem callout, sem zoom do navegador ---------- */
+function isTextField(el){
+  return !!(el&&(el.tagName==='INPUT'||el.tagName==='TEXTAREA'||el.isContentEditable));
+}
+['selectstart','contextmenu','dblclick','dragstart'].forEach(function(type){
+  document.addEventListener(type,function(e){
+    if(!isTextField(e.target))e.preventDefault();
+  });
+});
+/* Safari/iOS: gestos de pinça da página nunca ampliam o jogo */
+['gesturestart','gesturechange','gestureend'].forEach(function(type){
+  document.addEventListener(type,function(e){e.preventDefault();},{passive:false});
+});
+/* rolagem só dentro de painéis/criação; no mapa e no HUD, o dedo é do jogo */
+document.addEventListener('touchmove',function(e){
+  if(isTextField(e.target))return;
+  var scrollable=e.target.closest&&e.target.closest('.panel,#create');
+  if(e.touches.length>1||!scrollable)e.preventDefault();
+},{passive:false});
+/* pinça de dois dedos sobre o mapa = zoom da câmera do jogo.
+   Registrado antes dos toques de decorar/carinho: o segundo dedo
+   cancela arrasto de móvel e não dispara ação nenhuma no mapa. */
+var pinchPointers={},pinchState=null,pinchSuppressed=false;
+function pinchPoints(){
+  return Object.keys(pinchPointers).map(function(id){return pinchPointers[id];});
+}
+function clearPinch(){pinchPointers={};pinchState=null;pinchSuppressed=false;}
+cv.addEventListener('pointerdown',function(e){
+  if(e.pointerType==='mouse')return;
+  pinchPointers[e.pointerId]={x:e.clientX,y:e.clientY};
+  try{cv.setPointerCapture(e.pointerId);}catch(err){}
+  var pts=pinchPoints();
+  if(pts.length>=2){
+    var kind=currentZoomKind();
+    pinchState={
+      dist:Math.max(24,Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y)),
+      kind:kind,
+      target:kind==='room'?roomZoomTarget:camZoomTarget,
+      active:!zoomBlocked()
+    };
+    pinchSuppressed=true;
+    if(typeof dragFurn!=='undefined')dragFurn=null;
+    e.preventDefault();e.stopImmediatePropagation();
+  }
+},{capture:true});
+cv.addEventListener('pointermove',function(e){
+  if(e.pointerType==='mouse')return;
+  if(pinchPointers[e.pointerId])
+    pinchPointers[e.pointerId]={x:e.clientX,y:e.clientY};
+  if(!pinchSuppressed)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  var pts=pinchPoints();
+  if(pinchState&&pinchState.active&&pts.length>=2){
+    var dist=Math.max(24,Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y));
+    setZoomTarget(pinchState.kind,pinchState.target*dist/pinchState.dist);
+  }
+},{capture:true});
+function endPinchPointer(e){
+  if(e.pointerType==='mouse')return;
+  delete pinchPointers[e.pointerId];
+  if(pinchSuppressed){e.preventDefault();e.stopImmediatePropagation();}
+  if(pinchPoints().length===0){pinchState=null;pinchSuppressed=false;}
+  else if(pinchPoints().length<2)pinchState=null; /* dedo restante não vira toque no mapa */
+}
+cv.addEventListener('pointerup',endPinchPointer,{capture:true});
+cv.addEventListener('pointercancel',endPinchPointer,{capture:true});
+addEventListener('blur',clearPinch);
+document.addEventListener('visibilitychange',function(){if(document.hidden)clearPinch();});
+/* desktop: roda do mouse sobre o mapa dá zoom da câmera, sem rolar a página */
+cv.addEventListener('wheel',function(e){
+  if(zoomBlocked())return;
+  e.preventDefault();
+  var unit=e.deltaMode===1?16:(e.deltaMode===2?Math.max(H,1):1);
+  nudgeZoom(Math.exp(-e.deltaY*unit*0.0015));
+},{passive:false});
 /* ---------- tela cheia (com degradação elegante no iPhone) ---------- */
 function fsSupported(){var el=document.documentElement;
   return !!(el.requestFullscreen||el.webkitRequestFullscreen);}
@@ -717,11 +868,14 @@ function syncSceneUI(){
   $('skillBar').style.display=(playing&&!indoors)?'flex':'none';
   $('menuBtn').style.display=playing?'block':'none';
   $('fsBtn').style.display=playing?'block':'none';
+  syncZoomUI();
   $('controlsHint').style.display=(playing&&!indoors&&matchMedia('(pointer:fine)').matches)?'block':'none';
   if(indoors)$('safeChip').style.display='none';
   var bd=$('btnDecor');if(bd)bd.textContent=decorMode?'PRONTO':'DECORAR';
   if(decorMode)requestAnimationFrame(measureTray);
 }
+$('zoomIn').onclick=function(){audio();nudgeZoom(1.18);};
+$('zoomOut').onclick=function(){audio();nudgeZoom(1/1.18);};
 $('fsBtn').onclick=function(){audio();toggleFullscreen();};
 $('fsBtnCreate').onclick=function(){audio();toggleFullscreen();};
 $('fsHintClose').onclick=function(){$('fsHint').style.display='none';};
@@ -761,6 +915,9 @@ addEventListener('keydown',function(e){
   if(k==='2')useSkill('bubble');
   if(k==='3')useSkill('heal');
   if(k==='q')cycleSeed();
+  if(k==='+'||k==='=')nudgeZoom(1.18);
+  if(k==='-'||k==='_')nudgeZoom(1/1.18);
+  if(k==='0'&&!zoomBlocked())setZoomTarget(currentZoomKind(),1);
   if(k==='f')toggleDecor();
   if(k==='c'){panelOpen?closeAlbum():openInfo('album');}
   if(k==='n'){panelOpen?closeAlbum():openInfo('map');}
@@ -1415,6 +1572,7 @@ function interact(){
   if(nearRuinDoor()){
     worldPos={x:player.x,y:player.y};
     scene='ruin';player.x=ROOM_DOOR.x;player.y=824;player.dir='up';
+    resetRoomZoom();
     syncSceneUI();sfx.talk();
     toast('Casa abandonada… cheiro de madeira antiga e tesouro esquecido 🏚',4200);
     return;
@@ -2941,11 +3099,13 @@ function cellCenter(cx,cy){
 function enterHome(){
   worldPos={x:player.x,y:player.y};
   scene='home';player.x=ROOM_DOOR.x;player.y=824;player.dir='up';
+  resetRoomZoom();
   syncSceneUI();sfx.talk();
   toast('Sua casinha ♥ DECORAR arruma os móveis andando livremente; a cama faz o dia virar.',4200);
 }
 function exitHome(){
   if(decorMode)toggleDecor(false);
+  resetRoomZoom();
   scene='world';player.x=worldPos.x;player.y=worldPos.y+26;player.dir='down';
   cam.x=player.x;cam.y=player.y;syncSceneUI();
   followingFriends().forEach(function(fr,i){fr.x=player.x+(i===0?-58:58);fr.y=player.y+40;});
@@ -2970,6 +3130,7 @@ function toggleDecor(force){
   if(state!=='play')return;
   var want=typeof force==='boolean'?force:!decorMode;
   if(want&&scene!=='home'){toast('Entre na sua casinha para decorar ♥ (porta com plaquinha rosa)',3600);return;}
+  if(want)resetRoomZoom(); /* decorar sempre com a casinha inteira visível */
   decorMode=want;selectedPlaced=-1;dragFurn=null;
   $('decorPanel').style.display=decorMode?'block':'none';
   syncSceneUI();
@@ -3309,21 +3470,26 @@ function drawFurniture(f,atX,atY){
   ctx.restore();
 }
 /* interior retrato: a casinha inteira cabe acima da bandeja, sem vazio escuro */
-function roomLayout(){
+function roomLayout(availHArg){
   var trayH=0;
   if(decorMode){var dp=$('decorPanel');trayH=dp&&dp.offsetHeight?dp.offsetHeight:178;}
-  var availH=Math.max(240,H-trayH);
-  var sc=Math.min(W/ROOM.w,availH/ROOM.h);
+  var availH=typeof availHArg==='number'?availHArg:Math.max(240,H-trayH);
+  var base=Math.min(W/ROOM.w,availH/ROOM.h);
+  /* decorando, a casinha inteira fica visível; fora disso, pinça/botão aproximam */
+  var sc=base*(decorMode?1:roomZoomFactor);
+  var roomW=ROOM.w*sc,roomH=ROOM.h*sc;
   roomView.s=sc;
-  roomView.ox=(W-ROOM.w*sc)/2;
-  roomView.oy=Math.max(0,(availH-ROOM.h*sc)/2);
+  roomView.ox=roomW<=W?(W-roomW)/2:
+    Math.max(W-roomW,Math.min(0,W/2-player.x*sc));
+  roomView.oy=roomH<=availH?(availH-roomH)/2:
+    Math.max(availH-roomH,Math.min(0,availH/2-player.y*sc));
   roomView.availH=availH;
   return roomView;
 }
 function drawHome(){
   var v=roomLayout(),sc=v.s;
   /* fundo contínuo parede→piso: nenhum vazio escuro ao redor */
-  var wallBottom=v.oy+ROOM.gy*sc;
+  var wallBottom=Math.max(0,Math.min(H,v.oy+ROOM.gy*sc));
   ctx.fillStyle=wallColor;ctx.fillRect(0,0,W,wallBottom);
   ctx.fillStyle=floorColor;ctx.fillRect(0,wallBottom,W,H-wallBottom);
   ctx.save();ctx.translate(v.ox,v.oy);ctx.scale(sc,sc);
@@ -3444,10 +3610,8 @@ function drawHome(){
 }
 
 function drawRuin(){
-  var sc=Math.min(W/ROOM.w,H/ROOM.h);
-  var ox=(W-ROOM.w*sc)/2,oy=Math.max(0,(H-ROOM.h*sc)/2);
-  roomView.s=sc;roomView.ox=ox;roomView.oy=oy;
-  var wallBottom=oy+ROOM.gy*sc;
+  var v=roomLayout(H),sc=v.s,ox=v.ox,oy=v.oy;
+  var wallBottom=Math.max(0,Math.min(H,oy+ROOM.gy*sc));
   ctx.fillStyle='#b8ab98';ctx.fillRect(0,0,W,wallBottom);
   ctx.fillStyle='#8a7358';ctx.fillRect(0,wallBottom,W,H-wallBottom);
   ctx.save();ctx.translate(ox,oy);ctx.scale(sc,sc);
@@ -4542,6 +4706,7 @@ $('loadBtnCreate').onclick=function(){
 var last=performance.now();
 function frame(now){
   var dt=Math.min(0.05,(now-last)/1000);last=now;
+  smoothZoom(dt);
   update(dt);
   drawWorld();
   if(state==='play'&&scene==='world')drawMinimap();
