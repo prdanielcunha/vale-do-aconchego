@@ -2717,6 +2717,7 @@ function drawHero(c,x,y,s,o){
     rr(c,-13+legSwing*0.55,-6,12,6.5,3);c.fill();
     rr(c,2-legSwing*0.55,-6,12,6.5,3);c.fill();
   }
+  if(sideView)drawArm(-1); /* braço de trás atrás do tronco no perfil */
   /* corpo: vestidinho delicado (menina) ou túnica (menino) */
   if(girl){
     c.fillStyle=bodyColor;
@@ -2815,55 +2816,80 @@ function drawHero(c,x,y,s,o){
     }
   }
   if(o.elder){c.fillStyle=o.outfit;c.beginPath();c.moveTo(-15,-26);c.lineTo(15,-26);c.lineTo(20,0);c.lineTo(-20,0);c.closePath();c.fill();}
-  /* braços fofos com manga + arma SEGURADA no punho fechado.
-     Ordem: braço esquerdo, arma, braço direito — o punho cobre o cabo. */
-  /* centro EXATO do punho direito (mesma conta do braço): cabo ancorado aqui */
-  var swR=armSwing*0.55,armRot=0.16+swR*0.03;
-  var handX=13.5+Math.sin(armRot)*21,handY=(-52+swR*0.4)+Math.cos(armRot)*21;
-  function drawArm(sd){
+  /* ===== EMPUNHADURA (rig por camadas, UMA mão por braço) =====
+     A mão que segura é a própria mão do personagem, em 3 camadas:
+     palma (fim do antebraço) -> arma (cabo pelo centro da mão) -> dedos
+     da MESMA mão enrolados na frente do cabo. Nunca uma mão extra. */
+  var wpnKey=eq?eq.weapon:'espada';
+  var holding=!!(o.elder||o.sword);
+  var atkP=o.atkT>0?Math.min(1,(0.22-o.atkT)/0.22):0;
+  var atkWave=o.atkT>0?Math.sin(atkP*Math.PI):0;
+  /* ângulo da arma (gira em torno do encaixe na mão) + quanto o braço acompanha */
+  var wpnAng=0,armExtra=0;
+  if(o.elder){wpnAng=0.045;}
+  else if(holding&&(wpnKey==='arco'||wpnKey==='arcoFloresta')){wpnAng=0;armExtra=-(0.06+1.05*atkWave);}
+  else if(holding&&(wpnKey==='cajado'||wpnKey==='cajadoAurora')){wpnAng=0.14-0.69*atkWave;armExtra=-0.45*atkWave;}
+  else if(holding&&(wpnKey==='martelo'||wpnKey==='enxadaDourada')){
+    wpnAng=o.atkT>0?(-1.9+atkP*2.6):0.55;armExtra=(wpnAng-0.55)*0.38;}
+  else if(holding){wpnAng=o.atkT>0?(-2.1+atkP*2.9):0.62;armExtra=(wpnAng-0.62)*0.38;}
+  /* ponto da mão = fim do antebraço direito (ombro + rotação do braço) */
+  var swR=armSwing*0.55,armRot=0.16+swR*0.03+armExtra;
+  /* canvas: ponto (0,21) girado de armRot cai em (-sin*21, cos*21) — mesmo centro da palma */
+  var handX=13.5-Math.sin(armRot)*21,handY=(-52+swR*0.4)+Math.cos(armRot)*21;
+  function drawArmBack(sd){ /* manga + antebraço + palma (parte de trás da mão) */
     var sw=(sd<0?-armSwing:armSwing)*0.55;
-    c.save();c.translate(sd*13.5,-52+sw*0.4);c.rotate(sd*0.16+sw*0.03);
+    var rot=sd<0?(sd*0.16+sw*0.03):armRot;
+    c.save();c.translate(sd*13.5,-52+sw*0.4);c.rotate(rot);
     c.fillStyle=bodyColor;
     if(girl){c.beginPath();c.arc(0,1,6.6,0,7);c.fill();} /* manga bufante */
     else{rr(c,-4.4,-2,8.8,13,4);c.fill();}
-    c.fillStyle=skin;rr(c,-3.6,7,7.2,13,3.6);c.fill();
-    c.beginPath();c.arc(0,21,4.4,0,7);c.fill(); /* punho fechado */
-    c.strokeStyle='rgba(160,100,60,.55)';c.lineWidth=1.4;
-    c.beginPath();c.arc(0,21,2.8,0.4,2.4);c.stroke(); /* dedinhos */
+    c.fillStyle=skin;rr(c,-3.6,7,7.2,13,3.6);c.fill(); /* antebraço até o pulso */
+    c.beginPath();c.arc(0,21,4.4,0,7);c.fill(); /* palma: centro = encaixe da arma */
     c.restore();
   }
-  drawArm(-1);
-  var wpnKey=eq?eq.weapon:'espada';
+  function drawArm(sd){ /* braço livre: palma + dedinhos da própria mão */
+    var sw=(sd<0?-armSwing:armSwing)*0.55;
+    drawArmBack(sd);
+    c.save();c.translate(sd*13.5,-52+sw*0.4);c.rotate(sd<0?(sd*0.16+sw*0.03):armRot);
+    c.strokeStyle='rgba(160,100,60,.55)';c.lineWidth=1.4;c.lineCap='round';
+    c.beginPath();c.arc(0,21,2.8,0.4,2.4);c.stroke();
+    c.restore();
+  }
+  if(!sideView)drawArm(-1);
+  if(holding)drawArmBack(1);else drawArm(1);
+  /* arma desenhada com o ponto de empunhadura em (0,0) = centro da palma */
   if(o.elder){
-    c.save();c.translate(handX,handY);
+    c.save();c.translate(handX,handY);c.rotate(wpnAng);
     c.strokeStyle='#7a4a21';c.lineWidth=4.6;c.lineCap='round';
-    c.beginPath();c.moveTo(0,24);c.lineTo(3,-46);c.stroke();
-    c.fillStyle='#37e0c8';c.beginPath();c.arc(3,-52,6.6+Math.sin(tGlobal*3)*1.3,0,7);c.fill();
-    c.fillStyle='rgba(255,255,255,.85)';c.beginPath();c.arc(1,-55,2.4,0,7);c.fill();
+    c.beginPath();c.moveTo(0,24);c.lineTo(0,-46);c.stroke();
+    c.fillStyle='#37e0c8';c.beginPath();c.arc(0,-52,6.6+Math.sin(tGlobal*3)*1.3,0,7);c.fill();
+    c.fillStyle='rgba(255,255,255,.85)';c.beginPath();c.arc(-2,-55,2.4,0,7);c.fill();
     c.restore();
   }else if(o.sword&&(wpnKey==='arco'||wpnKey==='arcoFloresta')){
-    c.save();c.translate(handX,handY);
-    c.strokeStyle=wpnKey==='arcoFloresta'?'#2e7d4f':'#8a5a2b';c.lineWidth=4.4;c.lineCap='round';
-    c.beginPath();c.arc(7,0,23,-1.25,1.25);c.stroke();
+    c.save();c.translate(handX,handY);c.rotate(wpnAng);
+    /* madeira passa pelo centro da mão; corda do lado do corpo */
+    c.strokeStyle=wpnKey==='arcoFloresta'?'#2e7d4f':'#8a5a2b';c.lineWidth=4.6;c.lineCap='round';
+    c.beginPath();c.moveTo(-5,-25);c.quadraticCurveTo(7,-13,0,0);
+    c.quadraticCurveTo(7,13,-5,25);c.stroke();
     c.strokeStyle='rgba(255,255,255,.92)';c.lineWidth=1.8;
-    c.beginPath();
-    c.moveTo(7+Math.cos(-1.25)*23,Math.sin(-1.25)*23);
-    c.lineTo(o.atkT>0?-6:7+Math.cos(1.25)*23,Math.sin(1.25)*23);
-    if(o.atkT>0)c.lineTo(7+Math.cos(1.25)*23,Math.sin(1.25)*23);
-    c.stroke();
+    c.beginPath();c.moveTo(-5,-25);
+    if(o.atkT>0)c.lineTo(-15,0);
+    c.lineTo(-5,25);c.stroke();
     if(wpnKey==='arcoFloresta'){c.fillStyle='#57cc74';
-      c.beginPath();c.ellipse(16,-20,6,3.4,-0.6,0,7);c.fill();
-      c.beginPath();c.ellipse(16,20,6,3.4,0.6,0,7);c.fill();}
+      c.beginPath();c.ellipse(-3,-26,6,3.4,-0.6,0,7);c.fill();
+      c.beginPath();c.ellipse(-3,26,6,3.4,0.6,0,7);c.fill();}
     if(o.atkT>0){c.strokeStyle='#c98a4b';c.lineWidth=2.8;
-      c.beginPath();c.moveTo(-14,0);c.lineTo(30,0);c.stroke();
-      c.fillStyle='#e8f2f8';c.beginPath();c.moveTo(38,0);c.lineTo(29,-4);c.lineTo(29,4);c.closePath();c.fill();}
+      c.beginPath();c.moveTo(-15,0);c.lineTo(30,0);c.stroke();
+      c.fillStyle='#e8f2f8';c.beginPath();c.moveTo(38,0);c.lineTo(29,-4);c.lineTo(29,4);c.closePath();c.fill();
+      c.fillStyle='#ff8fb3';c.beginPath();c.moveTo(-15,0);c.lineTo(-20,-4);c.lineTo(-18,0);c.lineTo(-20,4);c.closePath();c.fill();}
+    c.fillStyle='#6e4423';rr(c,-2.7,-7.5,5.4,15,2.7);c.fill(); /* couro da empunhadura, no centro da mão */
     c.restore();
   }else if(o.sword&&(wpnKey==='cajado'||wpnKey==='cajadoAurora')){
-    c.save();c.translate(handX,handY);c.rotate(o.atkT>0?-0.55:0.14);
+    c.save();c.translate(handX,handY);c.rotate(wpnAng);
     c.strokeStyle=wpnKey==='cajadoAurora'?'#b8860b':'#7a4a21';c.lineWidth=4.6;c.lineCap='round';
-    c.beginPath();c.moveTo(0,22);c.lineTo(2,-44);c.stroke();
+    c.beginPath();c.moveTo(0,22);c.lineTo(0,-44);c.stroke();
     var cp=1+Math.sin(tGlobal*4)*0.1;
-    c.save();c.translate(2,-54);c.scale(cp,cp);
+    c.save();c.translate(0,-54);c.scale(cp,cp);
     c.fillStyle=wpnKey==='cajadoAurora'?'#ffd95e':(ownedEquip.cajado&&ownedEquip.cajado.aurora?'#ffd95e':'#c084fc');
     c.beginPath();c.moveTo(0,-14);c.lineTo(8.5,0);c.lineTo(0,14);c.lineTo(-8.5,0);c.closePath();c.fill();
     c.fillStyle='rgba(255,255,255,.85)';
@@ -2872,9 +2898,9 @@ function drawHero(c,x,y,s,o){
       c.fillText('✦',13,-8+Math.sin(tGlobal*4)*2);}
     c.restore();c.restore();
   }else if(o.sword&&(wpnKey==='martelo'||wpnKey==='enxadaDourada')){
-    var mang=o.atkT>0?(-1.9+(0.22-o.atkT)/0.22*2.6):0.55;
-    c.save();c.translate(handX,handY);c.rotate(mang);
-    c.fillStyle='#8a5a2b';c.fillRect(-2.8,-34,5.6,46); /* cabo atravessa o punho */
+    c.save();c.translate(handX,handY);c.rotate(wpnAng);
+    c.fillStyle='#8a5a2b';c.fillRect(-2.8,-34,5.6,46); /* cabo pelo centro da mão */
+    c.fillStyle='#6e4423';c.fillRect(-2.8,9,5.6,3); /* ponta do cabo abaixo da mão */
     if(wpnKey==='enxadaDourada'){
       c.fillStyle='#f5b921';rr(c,-4,-42,26,9,4);c.fill();
       c.beginPath();c.moveTo(22,-42);c.lineTo(30,-30);c.lineTo(20,-33);c.closePath();c.fill();
@@ -2885,10 +2911,9 @@ function drawHero(c,x,y,s,o){
     }
     c.restore();
   }else if(o.sword){
-    var ang=o.atkT>0?(-2.1+(0.22-o.atkT)/0.22*2.9):0.62; /* idle: lâmina para cima, cabo no punho */
-    c.save();c.translate(handX,handY);c.rotate(ang);
-    c.fillStyle='#5b3a20';c.beginPath();c.arc(0,9,3.6,0,7);c.fill(); /* pomo */
-    c.fillStyle='#8a5a2b';c.fillRect(-2.4,-6,4.8,13); /* cabo no punho */
+    c.save();c.translate(handX,handY);c.rotate(wpnAng);
+    c.fillStyle='#5b3a20';c.beginPath();c.arc(0,9.5,3.6,0,7);c.fill(); /* pomo abaixo da mão */
+    c.fillStyle='#8a5a2b';c.fillRect(-2.4,-6,4.8,13); /* cabo pelo centro da mão */
     c.fillStyle=wpnKey==='espadaCristal'?'#c084fc':'#f5b921';c.fillRect(-7.6,-10,15.2,4.6); /* guarda */
     c.fillStyle=wpnKey==='espadaCristal'?'#e9d5ff':'#eef6fb';
     c.beginPath();c.moveTo(-3.8,-10);c.lineTo(0,-46);c.lineTo(3.8,-10);c.closePath();c.fill();
@@ -2898,14 +2923,19 @@ function drawHero(c,x,y,s,o){
       c.fillText('✦',7,-34+Math.sin(tGlobal*4)*2);}
     c.restore();
   }
-  drawArm(1); /* punho direito por cima do cabo: segurando de verdade */
-  if(o.sword||o.elder){ /* dedinhos envolvendo o cabo, no centro do punho */
-    c.fillStyle=skin;c.beginPath();c.arc(handX,handY,4.7,0,7);c.fill();
-    c.strokeStyle='rgba(160,100,60,.7)';c.lineWidth=1.5;c.lineCap='round';
-    [-2.2,0,2.2].forEach(function(off){
-      c.beginPath();c.arc(handX+off,handY,3.4,0.5,2.5);c.stroke();});
-    c.strokeStyle='rgba(120,70,40,.45)';
-    c.beginPath();c.arc(handX,handY,4.7,0,7);c.stroke();
+  if(holding){
+    /* dedos da MESMA mão enrolados na frente do cabo, dentro da silhueta da palma */
+    c.save();c.translate(handX,handY);c.rotate(wpnAng);
+    var fingerW=[5.8,7,5.8];
+    for(var fi=0;fi<3;fi++){
+      var fy=-2.7+fi*2.7,fw=fingerW[fi];
+      c.fillStyle=skin;rr(c,-fw/2,fy-1.25,fw,2.5,1.25);c.fill();
+      c.strokeStyle='rgba(150,90,50,.5)';c.lineWidth=1;c.lineCap='round';
+      c.beginPath();c.moveTo(-fw/2+0.8,fy+1.25);c.lineTo(fw/2-0.8,fy+1.25);c.stroke();
+    }
+    c.fillStyle=shadeHex(skin,-16); /* polegar por cima, do lado do corpo */
+    c.beginPath();c.ellipse(-3.6,-2.2,1.8,2.7,0.55,0,7);c.fill();
+    c.restore();
   }
   /* cabecinha grande e fofa — cabeça, cabelo, rosto e chapéu viram JUNTOS */
   c.save();c.translate(headDX,0);
