@@ -33,7 +33,7 @@
   #game{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated;touch-action:none}
   /* ---------- HUD ---------- */
   .hud{position:absolute;z-index:5;pointer-events:none}
-  #playerCard{top:8px;left:8px;background:rgba(18,38,56,.42);border:1px solid rgba(255,255,255,.35);border-radius:12px;padding:6px 8px;box-shadow:0 2px 10px rgba(10,30,50,.25);width:146px;color:#fff;backdrop-filter:blur(3px)}
+  #playerCard{top:8px;left:8px;background:rgba(15,34,52,.58);border:1px solid rgba(255,255,255,.35);border-radius:12px;padding:6px 8px;box-shadow:0 2px 10px rgba(10,30,50,.25);width:146px;color:#fff;backdrop-filter:blur(3px)}
   #playerCard .row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:800;font-size:12.5px;text-shadow:0 1px 2px rgba(0,0,0,.5)}
   #lvlBadge{background:rgba(245,185,33,.92);border:none;border-radius:999px;padding:0 7px;font-size:10.5px;color:#17324a}
   .bar{height:8px;background:rgba(10,25,40,.55);border:1px solid rgba(255,255,255,.4);border-radius:999px;overflow:hidden;margin-top:4px;position:relative}
@@ -44,7 +44,7 @@
   #dashRow{display:none;align-items:center;gap:7px;margin-top:7px;font-size:11px;font-weight:900;letter-spacing:.04em}
   #dashPip{width:52px;height:9px;border:2px solid #17324a;border-radius:99px;background:#d7e6ee;overflow:hidden}
   #dashPip i{display:block;height:100%;background:#00c2a8;width:100%}
-  #objective{top:9px;left:50%;transform:translateX(-50%);max-width:min(420px,44vw);background:rgba(18,38,56,.45);color:#fff;border:1px solid rgba(255,217,94,.55);border-radius:999px;padding:3px 12px;text-align:center;box-shadow:0 2px 8px rgba(10,30,50,.25);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:auto;cursor:pointer;backdrop-filter:blur(3px)}
+  #objective{top:9px;left:50%;transform:translateX(-50%);max-width:min(420px,44vw);background:rgba(15,34,52,.62);color:#fff;border:1px solid rgba(255,217,94,.55);border-radius:999px;padding:3px 12px;text-align:center;box-shadow:0 2px 8px rgba(10,30,50,.25);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:auto;cursor:pointer;backdrop-filter:blur(3px)}
   #objective.expanded{white-space:normal;border-radius:14px}
   #objective small{display:inline;color:#ffd95e;font-weight:900;font-size:10px;margin-right:5px}
   #objective b{font-size:11.5px;font-weight:700;line-height:1.3}
@@ -83,7 +83,7 @@
   .skillBtn i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:20px;font-weight:900;color:#fff;text-shadow:0 2px 3px #000;background:rgba(23,50,74,.55);border-radius:50%;opacity:0;pointer-events:none}
   .skillBtn.cd i{opacity:1}
   .skillBtn:active{transform:translateY(3px);box-shadow:none}
-  #menuBtn{position:absolute;z-index:7;left:8px;top:104px;width:38px;height:38px;border-radius:50%;border:1.5px solid rgba(255,255,255,.7);background:rgba(18,38,56,.5);color:#fff;font-size:17px;font-weight:900;box-shadow:0 3px 10px rgba(10,30,50,.35);display:none;backdrop-filter:blur(3px)}
+  #menuBtn{position:absolute;z-index:7;left:8px;top:104px;width:42px;height:42px;border-radius:50%;border:1.5px solid rgba(255,255,255,.7);background:rgba(18,38,56,.5);color:#fff;font-size:17px;font-weight:900;box-shadow:0 3px 10px rgba(10,30,50,.35);display:none;backdrop-filter:blur(3px)}
 #safeChip{top:46px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.78);border:2px solid rgba(46,158,79,.8);color:#1d6b38;border-radius:999px;padding:3px 12px;font-weight:900;font-size:12px;display:none;white-space:nowrap}
 #menuGrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
 .menuItem{border:3px solid #17324a;background:#fff;border-radius:14px;padding:13px 8px;font-weight:900;font-size:15px;color:#17324a;min-height:56px;box-shadow:0 3px 0 rgba(23,50,74,.35)}
@@ -106,9 +106,9 @@
   .decorTop{display:flex;align-items:center;gap:8px}
   #decorHint{flex:1;min-width:0;font-size:12.5px;font-weight:800;color:#4c6a82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #comfortText{flex:none;font-size:12.5px;font-weight:900;color:#d14d7e;white-space:nowrap}
-  #decorRemove{flex:none;min-height:36px;padding:5px 11px;font-size:12.5px}
+  #decorRemove{flex:none;min-height:40px;padding:5px 11px;font-size:12.5px}
   #decorRemove:disabled{opacity:.4}
-  #decorClose{flex:none;width:36px;height:36px;border-radius:11px}
+  #decorClose{flex:none;width:40px;height:40px;border-radius:11px}
   #decorCatalog{display:flex;gap:8px;margin-top:6px;overflow-x:auto;overflow-y:hidden;padding:2px 1px 5px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   #decorCatalog::-webkit-scrollbar{display:none}
   .furnBtn{flex:0 0 auto;width:64px;border:3px solid #c8d9e4;background:#fff;border-radius:14px;padding:4px 2px 5px;font-weight:900;font-size:12px;color:#17324a;line-height:1.15;min-height:56px}
@@ -119,14 +119,14 @@
   .decorRow{display:flex;flex-wrap:nowrap;gap:6px;align-items:center;margin-top:6px;font-size:12px;font-weight:900;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
   .decorRow::-webkit-scrollbar{display:none}
   .decorRow>span{flex:none;display:inline-flex;gap:5px;align-items:center}
-  .cSw{flex:none;width:28px;height:28px;border-radius:50%;border:3px solid #17324a;padding:0}
+  .cSw{flex:none;width:32px;height:32px;border-radius:50%;border:3px solid #17324a;padding:0}
   /* fullscreen */
-  #fsBtn{position:absolute;z-index:7;right:10px;top:88px;width:38px;height:38px;border-radius:50%;border:1.5px solid rgba(255,255,255,.7);background:rgba(18,38,56,.5);color:#fff;font-size:17px;font-weight:900;box-shadow:0 3px 10px rgba(10,30,50,.35);display:none;backdrop-filter:blur(3px)}
+  #fsBtn{position:absolute;z-index:7;right:10px;top:88px;width:42px;height:42px;border-radius:50%;border:1.5px solid rgba(255,255,255,.7);background:rgba(18,38,56,.5);color:#fff;font-size:17px;font-weight:900;box-shadow:0 3px 10px rgba(10,30,50,.35);display:none;backdrop-filter:blur(3px)}
   body.in-home #fsBtn{top:10px}
   body.in-home #menuBtn{top:10px;left:10px}
   /* botãozinho discreto de zoom da câmera (pinça também funciona) */
   #zoomCtl{position:absolute;z-index:7;right:10px;top:132px;display:none;flex-direction:column;gap:4px;opacity:.85}
-  #zoomCtl button{width:36px;height:36px;border-radius:50%;border:1.5px solid rgba(255,255,255,.7);
+  #zoomCtl button{width:40px;height:40px;border-radius:50%;border:1.5px solid rgba(255,255,255,.7);
     background:rgba(18,38,56,.5);color:#fff;font-size:20px;font-weight:900;line-height:1;padding:0;
     box-shadow:0 3px 10px rgba(10,30,50,.35);backdrop-filter:blur(3px);touch-action:none}
   #zoomCtl button:active{transform:translateY(2px);box-shadow:none}
@@ -138,7 +138,7 @@
   body.decor-open #toast{bottom:calc(var(--trayH,178px) + 66px)}
   @media (max-width:760px){
     #decorPanel{left:0;right:0;bottom:0;transform:none;width:auto;border-radius:18px 18px 0 0;border-bottom:none;padding:8px 10px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-    #fsBtn{top:66px;width:36px;height:36px}
+    #fsBtn{top:66px;width:40px;height:40px}
     body.in-home #fsBtn{top:10px}
     #zoomCtl{top:108px}
     body.in-home #zoomCtl{top:52px}
@@ -221,16 +221,48 @@
     #preview{width:196px;height:238px}
     .formSide{padding:14px 18px 18px}
     #playerCard{min-width:0;width:138px;padding:5px 8px}
-    #menuBtn{top:100px;width:38px;height:38px}
+    #menuBtn{top:100px;width:42px;height:42px}
     #dashRow{display:none}
     .chip{font-size:11px;padding:2px 7px}
-    #objective{top:60px;max-width:72vw;padding:3px 10px}
+    #objective{top:104px;max-width:68vw;padding:4px 10px}
     #objective b{font-size:10.5px}
     #safeChip{display:none!important}
     #minimap{width:62px;height:47px}
     #muteBtn{top:64px;width:32px;height:32px}
     #bossBar{top:96px}
   }
+  /* ---------- v8: continuar, dica contextual, foco visível ---------- */
+  button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #00a8cc;outline-offset:2px}
+  #continueBox{display:none;margin-bottom:16px;background:linear-gradient(180deg,#eafbe7,#d8f3d0);border:3px solid #2e9e4f;border-radius:16px;padding:13px 14px}
+  #continueBox b{font-size:15px}
+  #continueBox small{display:block;color:#3d6b4a;font-weight:700;font-size:12.5px;margin:2px 0 10px;line-height:1.4}
+  #continueBtn{width:100%;background:linear-gradient(180deg,#4ade80,#22a355);border:3px solid #17324a;border-radius:13px;padding:13px;font-size:18px;font-weight:900;color:#10281a;box-shadow:0 4px 0 #17324a;min-height:54px}
+  #continueBtn:active{transform:translateY(3px);box-shadow:0 1px 0 #17324a}
+  #deleteSaveBtn{margin-top:9px;background:none;border:none;color:#b23a2e;font-weight:800;font-size:13px;padding:8px 4px;min-height:40px;text-decoration:underline}
+  #deleteSaveBtn.arm{color:#fff;background:#c0392b;border-radius:10px;text-decoration:none;padding:8px 12px}
+  #startBtn.arm{background:linear-gradient(180deg,#ffb0a3,#e2604e);color:#3a0f08}
+  #hint{position:absolute;z-index:8;left:50%;bottom:calc(196px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translateX(-50%) translateY(8px);max-width:min(430px,88vw);background:rgba(255,253,244,.96);border:2.5px solid #17324a;border-radius:14px;padding:9px 38px 9px 14px;font-size:13.5px;font-weight:800;line-height:1.4;color:#17324a;box-shadow:0 5px 16px rgba(10,30,50,.35);display:none}
+  #hint.show{display:block;transform:translateX(-50%);animation:hintIn .3s ease-out}
+  @keyframes hintIn{from{opacity:0;transform:translateX(-50%) translateY(8px)}to{opacity:1;transform:translateX(-50%)}}
+  #hint button{position:absolute;top:3px;right:4px;width:32px;height:32px;border:none;background:none;font-weight:900;font-size:15px;color:#4c6a82}
+  @media (pointer:coarse){#hint{bottom:calc(336px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}}
+  @media (prefers-reduced-motion:reduce){#hint,#toast{transition:none}}
+
+  /* v9: UI com profundidade e hierarquia, sem poluir o HUD */
+  .panel{border-radius:24px;box-shadow:0 18px 50px rgba(8,30,55,.45),inset 0 1px 0 #fff}
+  .panel h2{letter-spacing:.01em}
+  .menuItem{border-radius:16px;background:linear-gradient(180deg,#ffffff,#fff3d9);transition:transform .08s}
+  .menuItem:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(23,50,74,.35)}
+  .buyBtn{background:linear-gradient(180deg,#4cc96e,#2e9e4f);border-radius:13px}
+  .buyBtn.sell{background:linear-gradient(180deg,#ffb35c,#f08a2e)}
+  .skillBtn{background:radial-gradient(circle at 35% 30%,rgba(70,110,150,.75),rgba(18,38,56,.62));border-width:2px}
+  .tbtn{box-shadow:0 4px 12px rgba(10,30,50,.4),inset 0 2px 3px rgba(255,255,255,.65)}
+  #dialog{border-radius:20px;box-shadow:0 10px 34px rgba(8,30,55,.4)}
+  .card{border-radius:26px}
+  .previewSide{background:linear-gradient(180deg,#5ec8f2,#aee7ff 55%,#7cc45e 55.2%,#4e9c38)}
+  #startBtn{background:linear-gradient(180deg,#ffd95e,#f5a623)}
+  .opt{border-radius:14px;background:linear-gradient(180deg,#ffffff,#fff8ea)}
+  .opt.sel{background:linear-gradient(180deg,#ffeeb8,#ffd95e)}
 </style>
 </head>
 <body>
@@ -258,7 +290,8 @@
     <button id="zoomOut" aria-label="Afastar a câmera" title="Afastar (−)">−</button>
   </div>
   <div class="hud" id="bossBar"><b>◆ GUARDIÃO DE CRISTAL ◆</b><div class="bar"><i id="bossFill"></i></div></div>
-  <div class="hud" id="toast"></div>
+  <div class="hud" id="toast" role="status" aria-live="polite"></div>
+  <div id="hint" role="status"><span id="hintText"></span><button id="hintClose" aria-label="Fechar dica">✕</button></div>
   <div class="hud" id="prompt"></div>
   <div class="hud" id="dialog"><b id="dlgName">Ancião Bram</b><p id="dlgText"></p><button id="dlgBtn">Continuar</button></div>
   <div class="hud" id="captureCard" role="dialog" aria-label="Capturar Luminho">
@@ -327,10 +360,10 @@
   <div id="touchUI">
     <div id="joy"><div id="joyKnob"></div></div>
     <div class="tbtns">
-      <button class="tbtn" id="btnDash">DASH</button>
-      <button class="tbtn" id="btnAtk">ATACAR</button>
-      <button class="tbtn" id="btnDecor">DECORAR</button>
-      <button class="tbtn" id="btnUse">USAR</button>
+      <button class="tbtn" id="btnDash" aria-label="Dash (avanço rápido)">DASH</button>
+      <button class="tbtn" id="btnAtk" aria-label="Atacar">ATACAR</button>
+      <button class="tbtn" id="btnDecor" aria-label="Decorar a casinha">DECORAR</button>
+      <button class="tbtn" id="btnUse" aria-label="Usar / conversar">USAR</button>
     </div>
   </div>
 
@@ -344,6 +377,12 @@
         <canvas id="preview" width="380" height="460"></canvas>
       </div>
       <div class="formSide">
+        <div id="continueBox">
+          <b id="continueTitle">💾 Progresso salvo neste aparelho</b>
+          <small id="continueSub">O jogo salva sozinho enquanto você joga.</small>
+          <button id="continueBtn">▶ Continuar</button>
+          <button id="deleteSaveBtn">Apagar progresso salvo</button>
+        </div>
         <h2>Crie seu personagem</h2>
         <p>Cuide da fazendinha, decore sua casinha, faça amizade com os Luminhos e explore o vale. Aqui, a aventura alimenta o lar — e o lar fortalece a aventura.</p>
         <label class="lab">Personagem</label>
@@ -552,6 +591,11 @@ var HAIR_STYLES={
 };
 var look={gender:'menino',hair:0,hairColor:HAIR_COLORS[6],outfit:OUTFITS[0],skin:SKIN_COLORS[2],eyes:EYE_COLORS[0]};
 var state='create'; /* create | play */
+function isTouchUI(){return !!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);}
+function keyCap(k){ /* no celular não há tecla E/F: o botão se chama USAR/DECORAR */
+  if(isTouchUI())return '<kbd>'+(k==='F'?'DECORAR':'USAR')+'</kbd>';
+  return '<kbd>'+k+'</kbd>';
+}
 var wasSafe=true;
 var tGlobal=0,shake=0;
 
@@ -560,7 +604,7 @@ var houses=[
  {x:330,y:1120,w:240,h:175,roof:'#e2607e',wall:'#fff3d6',player:true,sign:'♥ Sua casinha'},
  {x:820,y:1180,w:210,h:150,roof:'#c94f38',wall:'#f7e3bd',sign:'Casa do Rui'},
  {x:1400,y:1160,w:230,h:160,roof:'#3f7fbf',wall:'#fdf3d8',sign:'🌱 Sementes da Lina'},
- {x:1030,y:1420,w:200,h:145,roof:'#7c4dff',wall:'#f7e3bd',sign:'🥐 Padaria da Bia'},
+ {x:1030,y:1420,w:200,h:145,roof:'#7c4dff',wall:'#f7e3bd',sign:'🥐 Padaria da Flora'},
  {x:1520,y:1440,w:190,h:140,roof:'#2e9e6b',wall:'#fdf3d8',sign:'🛋 Móveis do Téo'},
  {x:640,y:1450,w:180,h:135,roof:'#e08a2e',wall:'#f7e3bd',sign:'Casa da vovó Cida'},
  {x:1920,y:760,w:205,h:155,roof:'#6b5a7a',wall:'#d8cfc0',sign:'🏚 Casa abandonada',ruin:true}
@@ -632,7 +676,7 @@ var CROPS={
 var plots=[];
 for(var pr=0;pr<3;pr++)for(var pc=0;pc<4;pc++)
   plots.push({x:385+pc*84,y:1425+pr*78,crop:null,stage:0,watered:false,timer:0});
-var flags={talked:false,planted:false,watered:false,harvested:false,sold:false,placedFurn:false,befriended:false,usedSkill:false,metAsinha:false,delivered3:false,orderDone:false};
+var flags={talked:false,planted:false,watered:false,harvested:false,sold:false,placedFurn:false,befriended:false,usedSkill:false,metAsinha:false,delivered3:false,orderDone:false,hintWalk:false,hintPlant:false,hintCapture:false,hintDecor:false};
 var friends=[],projectiles=[];
 /* ---------- v4: Luminhos, comida, drops ---------- */
 var FOODS={
@@ -671,7 +715,7 @@ var npcs=[
   lines:['Bliblí! Sementes fresquinhas, colheita eu compro na hora!','Viu o Asinha nas árvores aqui do lado? O Luminho entregador carrega 3 tipos de itens de uma vez — um item só é sacanagem, tadinho!']},
  {name:'Téo',role:'móveis',x:1560,y:1650,spots:[[1560,1650],[1460,1600],[1660,1610]],gender:'menino',hair:2,skin:'#e0a878',eyes:'#5b3a1e',hairColor:'#e8b13c',outfit:'#ea580c',pitch:540,shop:'furn',
   lines:['Ploft! Móvel bonito deixa a casa forte, pode acreditar.','Estante na parede e suas skills recarregam mais rápido. Ciência do aconchego!']},
- {name:'Bia',role:'padeira',x:1060,y:1640,spots:[[1060,1640],[960,1580],[1160,1600]],gender:'menina',hair:1,skin:'#ffe3c2',eyes:'#2563eb',hairColor:'#d94f30',outfit:'#db2777',pitch:1080,
+ {name:'Flora',role:'padeira',x:1060,y:1640,spots:[[1060,1640],[960,1580],[1160,1600]],gender:'menina',hair:1,skin:'#ffe3c2',eyes:'#2563eb',hairColor:'#d94f30',outfit:'#db2777',pitch:1080,
   lines:['Mnham! Se um Luminho te seguir, é porque ele gostou do seu cheiro de morango.','Dormir cedo faz a plantação acordar maior. Igual pão no forno, só que verde.']},
  {name:'Rui',role:'pescador',x:880,y:1410,spots:[[880,1410],[790,1470],[970,1460]],gender:'menino',hair:4,skin:'#c68642',eyes:'#3a2a4a',hairColor:'#3b2a20',outfit:'#0d9488',pitch:400,
   lines:['Glub… a Bolha d’Água empurra slime E rega canteiro. Dois peixes, uma bolha só.','O Guardião de Cristal no norte só acorda pra quem já viveu o vale. Sem pressa.']}
@@ -744,6 +788,62 @@ function toast(msg,ms){
   var el=$('toast');el.textContent=msg;el.classList.add('show');
   clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.classList.remove('show');},ms||3200);
 }
+/* ---------- salvamento automático neste aparelho ---------- */
+var LS_KEY='vale-do-aconchego-save-v1',lsOK=null,lastAutoSaveAt=0,autoSaveTimer=null;
+function lsAvailable(){
+  if(lsOK!==null)return lsOK;
+  try{
+    var k='__vale_test__';
+    localStorage.setItem(k,'1');localStorage.removeItem(k);
+    lsOK=true;
+  }catch(e){lsOK=false;}
+  return lsOK;
+}
+function readAutoSave(){
+  if(!lsAvailable())return null;
+  try{
+    var raw=localStorage.getItem(LS_KEY);
+    if(!raw)return null;
+    var d=JSON.parse(raw);
+    if(!d||typeof d.code!=='string'||d.code.indexOf('VALE')!==0)return null;
+    return d;
+  }catch(e){return null;}
+}
+function writeAutoSave(){
+  if(state!=='play'||!lsAvailable())return false;
+  try{
+    localStorage.setItem(LS_KEY,JSON.stringify({
+      code:makeSaveCode(),savedAt:Date.now(),
+      name:player.name,day:day,level:player.level}));
+    lastAutoSaveAt=Date.now();
+    return true;
+  }catch(e){lsOK=false;return false;}
+}
+function autosaveSoon(){
+  if(state!=='play')return;
+  clearTimeout(autoSaveTimer);
+  autoSaveTimer=setTimeout(writeAutoSave,900);
+}
+setInterval(function(){if(state==='play')writeAutoSave();},20000);
+document.addEventListener('visibilitychange',function(){if(document.hidden)writeAutoSave();});
+addEventListener('pagehide',writeAutoSave);
+addEventListener('beforeunload',writeAutoSave);
+/* ---------- dicas curtas dos primeiros minutos (uma vez cada, dispensáveis) ---------- */
+var hintTimer=null;
+function showHint(flagKey,text,ms){
+  if(flags[flagKey]||state!=='play')return;
+  if($('toast').classList.contains('show')){ /* nunca empilhar em cima de um toast */
+    setTimeout(function(){showHint(flagKey,text,ms);},1400);return;
+  }
+  flags[flagKey]=true;
+  var el=$('hint');$('hintText').textContent=text;
+  el.classList.add('show');
+  clearTimeout(hintTimer);
+  hintTimer=setTimeout(hideHint,ms||9500);
+  autosaveSoon();
+}
+function hideHint(){$('hint').classList.remove('show');clearTimeout(hintTimer);}
+$('hintClose').onclick=function(){audio();tone(660,.06,'triangle',.04);hideHint();};
 var OBJECTIVES=[
  'Converse com alguém na cidade — siga as plaquinhas das lojas (E)',
  function(){return 'Plante e regue na fazendinha ao lado da sua casinha '+(flags.planted?'✓ plantar':'· plantar')+' '+(flags.watered?'✓ regar':'· regar (E)');},
@@ -771,12 +871,29 @@ function checkQuest(){
   var advanced=false;
   while(quest<9&&QUEST_DONE[quest]()){quest++;advanced=true;}
   if(advanced){updateObjective();sfx.level();
-    toast('Missão cumprida! Nova missão: '+$('objText').textContent,4600);}
+    toast('Missão cumprida! Nova missão: '+$('objText').textContent,4600);
+    autosaveSoon();}
 }
 function updateObjective(){
-  var o=OBJECTIVES[quest];$('objText').textContent=typeof o==='function'?o():o;
+  var o=OBJECTIVES[quest],t=typeof o==='function'?o():o;
+  if(isTouchUI())t=t.replace('(E)','(botão USAR)').replace('F para decorar','DECORAR para arrumar').replace('(teclas 1, 2 ou 3)','(botões redondos de skill)').replace('(menu ☰)','(menu ☰)');
+  $('objText').textContent=t;
 }
+var hudSig='';
 function updateHUD(){
+  var nowSafe=(scene==='world'&&inSafeZone(player.x,player.y));
+  if(nowSafe&&!wasSafe&&state==='play')toast('🕊️ Área segura',1500);
+  wasSafe=nowSafe;
+  var sig=[player.name,player.level,Math.ceil(player.hp),player.maxHp,player.xp,
+    Math.round(player.dashCd*20),Math.floor(mana),Math.floor(energy),energyMax,
+    coins,day,harvest.morango+harvest.abobora+harvest.flor,essence,
+    mats.madeira,mats.pedra,mats.cristal,friends.length,followingFriends().length,
+    companionLimit,selectedSeed,seeds[selectedSeed],reputation,scene,
+    delivery?delivery.phase+Math.ceil(delivery.remain):'',
+    Math.ceil(skillCd.petals),Math.ceil(skillCd.bubble),Math.ceil(skillCd.heal),
+    boss.awake&&!boss.dead?Math.ceil(boss.hp):''].join('|');
+  if(sig===hudSig)return;
+  hudSig=sig;
   $('pName').textContent=player.name;
   $('lvlBadge').textContent='Nv. '+player.level;
   $('hpFill').style.width=Math.max(0,player.hp/player.maxHp*100)+'%';
@@ -792,11 +909,9 @@ function updateHUD(){
   $('energyText').textContent='Energia '+Math.floor(energy);
   $('resCoins').textContent='🪙 '+coins;
   $('resCoinsTop').textContent='🪙 '+coins;
-  $('resDayTop').textContent='☀ Dia '+day;
-  var nowSafe=(scene==='world'&&inSafeZone(player.x,player.y));
-  if(nowSafe&&!wasSafe&&state==='play')toast('🕊️ Área segura',1500);
-  wasSafe=nowSafe;
-  $('resDay').textContent='☀ Dia '+day;
+  var dayIcon=energy/energyMax<0.2?'🌙':energy/energyMax<0.45?'🌇':'☀';
+  $('resDayTop').textContent=dayIcon+' Dia '+day;
+  $('resDay').textContent=dayIcon+' Dia '+day;
   $('resHarvest').textContent='🧺 '+(harvest.morango+harvest.abobora+harvest.flor);
   $('resEssence').textContent='✦ '+essence+' essência';
   $('resMats').textContent='🪵 '+mats.madeira+' · 🪨 '+mats.pedra+' · ◆ '+mats.cristal;
@@ -880,16 +995,82 @@ $('fsBtn').onclick=function(){audio();toggleFullscreen();};
 $('fsBtnCreate').onclick=function(){audio();toggleFullscreen();};
 $('fsHintClose').onclick=function(){$('fsHint').style.display='none';};
 if(isIOS()&&!isStandalone()&&!fsSupported())showFsHint();
-$('startBtn').onclick=function(){
-  audio();
-  var n=$('nameInput').value.trim();player.name=n||(look.gender==='menina'?'Luna':'Kael');
+function enterGame(welcomeMsg){
   state='play';
   $('create').style.display='none';
   syncSceneUI();
   updateObjective();updateHUD();
-  toast('Bem-vindo ao Vale do Aconchego, '+player.name+'! Sua casinha e fazendinha ficam logo aqui ♥',4600);
+  toast(welcomeMsg,5200);
   sfx.level();
+}
+var newGameArmed=false,deleteArmed=false;
+function refreshContinueBox(){
+  var sv=readAutoSave(),box=$('continueBox');
+  newGameArmed=false;deleteArmed=false;
+  var sb=$('startBtn');sb.classList.remove('arm');
+  var db=$('deleteSaveBtn');db.classList.remove('arm');db.textContent='Apagar progresso salvo';
+  if(sv){
+    box.style.display='block';
+    $('continueTitle').textContent='💾 '+(sv.name||'Seu personagem')+' · Dia '+(sv.day||1)+' · Nv. '+(sv.level||1);
+    var when=sv.savedAt?new Date(sv.savedAt):null;
+    $('continueSub').textContent='Progresso salvo automaticamente neste aparelho'+
+      (when?' em '+when.toLocaleDateString('pt-BR')+' às '+when.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'')+
+      '. Continuar não apaga nada.';
+    sb.textContent='Novo jogo →';
+  }else{
+    box.style.display='none';
+    sb.textContent='Morar no Vale →';
+  }
+}
+$('continueBtn').onclick=function(){
+  audio();
+  var sv=readAutoSave();
+  if(!sv){refreshContinueBox();return;}
+  if(loadSaveCode(sv.code)){
+    $('nameInput').value=player.name;
+    enterGame('Bem-vindo de volta, '+player.name+'! Dia '+day+' no Vale do Aconchego ♥ O jogo continua salvando sozinho.');
+    autosaveSoon();
+  }else{
+    toast('Hmm, o progresso salvo neste aparelho não abriu. Ele não foi apagado — se tiver um código de salvamento, cole aqui embaixo para recuperar 💾',6500);
+    tone(220,.2,'sawtooth',.05,-60);
+  }
 };
+$('deleteSaveBtn').onclick=function(){
+  audio();
+  if(!deleteArmed){
+    deleteArmed=true;
+    var db=$('deleteSaveBtn');db.classList.add('arm');
+    db.textContent='Tem certeza? Toque de novo para apagar o progresso salvo';
+    tone(330,.12,'triangle',.05);
+    setTimeout(function(){if(deleteArmed)refreshContinueBox();},6000);
+    return;
+  }
+  try{localStorage.removeItem(LS_KEY);}catch(e){}
+  refreshContinueBox();
+  toast('Progresso salvo apagado. Um novo morador pode criar personagem ♥',4200);
+};
+$('startBtn').onclick=function(){
+  audio();
+  var sv=readAutoSave();
+  if(sv&&!newGameArmed){
+    /* nunca apagar progresso salvo sem confirmação */
+    newGameArmed=true;
+    var sb=$('startBtn');sb.classList.add('arm');
+    sb.textContent='Apagar o progresso de '+(sv.name||'antes')+' e começar do zero? Toque de novo';
+    tone(330,.12,'triangle',.05);
+    setTimeout(function(){if(newGameArmed&&state==='create')refreshContinueBox();},7000);
+    return;
+  }
+  var n=$('nameInput').value.trim();player.name=n||(look.gender==='menina'?'Luna':'Kael');
+  enterGame('Bem-vindo ao Vale do Aconchego, '+player.name+'! Sua casinha e fazendinha ficam logo aqui ♥');
+  writeAutoSave(); /* novo jogo confirmado: o save passa a ser este */
+  setTimeout(function(){
+    showHint('hintWalk',isTouchUI()
+      ?'Ande com o joystick (canto esquerdo) e toque em USAR para conversar e plantar. A missão fica na pill no topo 🎯'
+      :'Ande com WASD ou setas e aperte E para conversar e plantar. A missão fica na pill no topo 🎯',11000);
+  },5400); /* depois do toast de boas-vindas, sem empilhar */
+};
+refreshContinueBox();
 $('objective').onclick=function(){$('objective').classList.toggle('expanded');};
 $('nameInput').addEventListener('keydown',function(e){if(e.key==='Enter')$('startBtn').click();e.stopPropagation();});
 function updateSoundBtns(){
@@ -931,7 +1112,7 @@ addEventListener('keyup',function(e){keys[e.key.toLowerCase()]=false;});
 (function(){
   var joy=$('joy'),knob=$('joyKnob'),id=null;
   function setKnob(dx,dy){knob.style.transform='translate(calc(-50% + '+dx+'px),calc(-50% + '+dy+'px))';}
-  joy.addEventListener('pointerdown',function(e){id=e.pointerId;joy.setPointerCapture(id);move(e);});
+  joy.addEventListener('pointerdown',function(e){id=e.pointerId;try{joy.setPointerCapture(id);}catch(err){}audio();move(e);});
   joy.addEventListener('pointermove',function(e){if(e.pointerId===id)move(e);});
   function end(e){if(e.pointerId===id){id=null;joyVec.x=joyVec.y=0;setKnob(0,0);}}
   joy.addEventListener('pointerup',end);joy.addEventListener('pointercancel',end);
@@ -1004,8 +1185,9 @@ function hurtPlayer(dmg,fromX,fromY){
   }
   updateHUD();
 }
-function gainXp(n){
+function gainXp(n,quiet){
   player.xp+=n;var need=player.level*40;
+  if(!quiet&&player.xp<need)floater(player.x,player.y-66,'+'+n+' XP','#c4b5fd',13);
   if(player.xp>=need){
     player.xp-=need;player.level++;player.dmg+=4;player.maxHp+=14;player.hp=player.maxHp;
     energyMax+=6;energy=energyMax;player.speedMul=(player.speedMul||1)+0.03;
@@ -1140,7 +1322,8 @@ function queueCapture(data){
   if(!captureOpen)setTimeout(showNextCapture,420);
 }
 function showNextCapture(){
-  if(captureOpen||!captureQueue.length||state!=='play')return;
+  if(captureOpen||!captureQueue.length)return;
+  if(state!=='play'||panelOpen||dialogOpen||decorMode){setTimeout(showNextCapture,700);return;}
   pendingCapture=captureQueue.shift();captureOpen=true;
   var d=pendingCapture,comp=COMPANIONS[d.type];
   $('captureTitle').textContent=(d.aurora?'✦ ':'')+comp.name+(d.aurora?' Aurora':'')+' quer ser seu Luminho!';
@@ -1159,6 +1342,7 @@ function showNextCapture(){
 }
 function closeCapture(){
   captureOpen=false;pendingCapture=null;
+  autosaveSoon();
   $('captureCard').style.display='none';
   if(captureQueue.length)setTimeout(showNextCapture,380);
   updateHUD();
@@ -1513,18 +1697,18 @@ function nearestPlot(){
   return best;
 }
 function plotPrompt(pl){
-  if(!pl.crop)return '<kbd>E</kbd> Plantar '+CROPS[selectedSeed].name+' ×'+seeds[selectedSeed];
-  if(pl.stage>=3)return '<kbd>E</kbd> Colher '+CROPS[pl.crop].name+' ✦';
-  if(!pl.watered)return '<kbd>E</kbd> Regar '+CROPS[pl.crop].name+' 💧';
+  if(!pl.crop)return keyCap('E')+' Plantar '+CROPS[selectedSeed].name+' ×'+seeds[selectedSeed];
+  if(pl.stage>=3)return keyCap('E')+' Colher '+CROPS[pl.crop].name+' ✦';
+  if(!pl.watered)return keyCap('E')+' Regar '+CROPS[pl.crop].name+' 💧';
   return CROPS[pl.crop].name+' crescendo… '+(pl.stage+1)+'/4 🌱';
 }
 function elderLine(){
   if(quest===0)return 'Bliblí, '+player.name+'! Bem-vindo ao Vale do Aconchego. Passe nas lojas da cidade e conheça o povo — a Lina vende sementes, o Téo vende móveis.';
-  if(quest===1)return 'Sua fazendinha fica ao lado da casinha. Plante com E, regue com E, e durma na sua cama para o dia virar e a plantação crescer.';
-  if(quest===2)return 'Colheita pronta brilha! Colha com E e venda para a Lina — moedas viram móveis, móveis viram força.';
-  if(quest===3)return 'O Téo tem móveis lindos. Em casa, aperte F para decorar: estante acelera skills, planta fortalece a Luz do Lar.';
+  if(quest===1)return 'Sua fazendinha fica ao lado da casinha. Plante e regue com '+(isTouchUI()?'o botão USAR':'E')+', e durma na sua cama para o dia virar e a plantação crescer.';
+  if(quest===2)return 'Colheita pronta brilha! Colha com '+(isTouchUI()?'USAR':'E')+' e venda para a Lina — moedas viram móveis, móveis viram força.';
+  if(quest===3)return 'O Téo tem móveis lindos. Em casa, '+(isTouchUI()?'toque em DECORAR':'aperte F')+' para decorar: estante acelera skills, planta fortalece a Luz do Lar.';
   if(quest===4)return 'Bichinho daqui não é monstro: vença um com jeitinho e escolha capturar ou deixar ir. No máximo 2 te acompanham; os outros trabalham na fazenda ou descansam na casinha, com comedouro cheio.';
-  if(quest===5)return 'Skills: 1 Pétalas em área, 2 Bolha que empurra e rega, 3 Luz do Lar que cura. Casa aconchegante, skill mais forte!';
+  if(quest===5)return isTouchUI()?'Skills nos botões redondos: Pétalas em área, Bolha que empurra e rega, Luz do Lar que cura. Casa aconchegante, skill mais forte!':'Skills: 1 Pétalas em área, 2 Bolha que empurra e rega, 3 Luz do Lar que cura. Casa aconchegante, skill mais forte!';
   if(quest===6)return 'Você já viu o Asinha? O Luminho entregador mora nas árvores perto da loja da Lina. Um item só é sacanagem: ele carrega 3 tipos de uma vez, até 5 de cada!';
   if(quest===7)return 'Monte a entrega no painel (botão Entregas ou caixa de correio da fazendinha): 3 tipos de itens, e o Asinha vende na cidade por +20% que na loja. Poção de Vento corta o tempo pela metade!';
   if(quest===8)return 'Moradores fazem encomendas no painel de Entregas: pagam bônus e dão reputação 💛, que melhora seus preços.';
@@ -1546,7 +1730,7 @@ function interact(){
       toast('Baú da casa abandonada: +60 🪙, materiais, uma Estante e 1 Essência Aurora ✦ (use no campo de treinamento!)',6800);
       updateHUD();return;
     }
-    toast('Poeira, teias e um brilho no baú ao centro… chegue perto e aperte E ✦');
+    toast('Poeira, teias e um brilho no baú ao centro… chegue perto e '+(isTouchUI()?'toque em USAR':'aperte E')+' ✦');
     return;
   }
   if(scene==='home'){
@@ -1556,7 +1740,7 @@ function interact(){
       var bc=cellCenter(bed.cx,bed.cy);
       if(Math.hypot(player.x-bc.x,player.y-bc.y)<105){sleep();return;}
     }
-    toast('Aperte F (ou DECORAR) para arrumar a casinha ♥');
+    toast(isTouchUI()?'Toque em DECORAR para arrumar a casinha ♥':'Aperte F para arrumar a casinha ♥');
     return;
   }
   if(nearChest()){openChest();return;}
@@ -1601,7 +1785,10 @@ function burst(x,y,color,n){
   for(var i=0;i<n;i++){var a=Math.random()*Math.PI*2,s=40+Math.random()*150;
     particles.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-60,life:.45+Math.random()*.4,t:0,color:color,size:2.5+Math.random()*3.5});}
 }
-function floater(x,y,text,color,size){floaters.push({x:x,y:y,text:text,color:color,size:size||17,t:0});}
+function floater(x,y,text,color,size){
+  if(floaters.length>26)floaters.splice(0,floaters.length-26);
+  floaters.push({x:x,y:y,text:text,color:color,size:size||17,t:0});
+}
 
 /* ---------- colisão ---------- */
 function collide(e){
@@ -1643,6 +1830,7 @@ function collide(e){
 /* ---------- atualização ---------- */
 function update(dt){
   tGlobal+=dt;
+  if(particles.length>240)particles.splice(0,particles.length-240);
   particles=particles.filter(function(p){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=260*dt;return p.t<p.life;});
   floaters=floaters.filter(function(f){f.t+=dt;f.y-=42*dt;return f.t<1.05;});
   if(state!=='play')return;
@@ -1743,43 +1931,53 @@ function update(dt){
   var pr=$('prompt');
   if(dialogOpen||panelOpen||decorMode||captureOpen){pr.style.display='none';}
   else if(scene==='ruin'){
-    if(Math.hypot(player.x-ROOM_DOOR.x,player.y-ROOM_DOOR.y)<92){pr.innerHTML='<kbd>E</kbd> Sair da casa abandonada';pr.style.display='block';}
-    else if(Math.hypot(player.x-RUIN_CHEST.x,player.y-RUIN_CHEST.y)<116){pr.innerHTML='<kbd>E</kbd> '+(ruinLooted?'Baú vazio':'Abrir o baú esquecido ✦');pr.style.display='block';}
+    if(Math.hypot(player.x-ROOM_DOOR.x,player.y-ROOM_DOOR.y)<92){pr.innerHTML=keyCap('E')+' Sair da casa abandonada';pr.style.display='block';}
+    else if(Math.hypot(player.x-RUIN_CHEST.x,player.y-RUIN_CHEST.y)<116){pr.innerHTML=keyCap('E')+' '+(ruinLooted?'Baú vazio':'Abrir o baú esquecido ✦');pr.style.display='block';}
     else{pr.innerHTML='Explore a ruína… o baú brilha ao centro ✦';pr.style.display='block';}
   }
   else if(scene==='home'){
     var bed2=placed.filter(function(f){return f.type==='cama';})[0];
     var nearBed=false;
     if(bed2){var bc2=cellCenter(bed2.cx,bed2.cy);nearBed=Math.hypot(player.x-bc2.x,player.y-bc2.y)<105;}
-    if(Math.hypot(player.x-ROOM_DOOR.x,player.y-ROOM_DOOR.y)<92){pr.innerHTML='<kbd>E</kbd> Sair para o vale';pr.style.display='block';}
-    else if(nearBed){pr.innerHTML='<kbd>E</kbd> Dormir — vira o dia e a plantação cresce 🌙';pr.style.display='block';}
-    else{pr.innerHTML='<kbd>F</kbd> Decorar a casinha ♥';pr.style.display='block';}
+    if(Math.hypot(player.x-ROOM_DOOR.x,player.y-ROOM_DOOR.y)<92){pr.innerHTML=keyCap('E')+' Sair para o vale';pr.style.display='block';}
+    else if(nearBed){pr.innerHTML=keyCap('E')+' Dormir — vira o dia e a plantação cresce 🌙';pr.style.display='block';}
+    else{pr.innerHTML=keyCap('F')+' Decorar a casinha ♥';pr.style.display='block';}
   }
-  else if(nearChest()){pr.innerHTML='<kbd>E</kbd> Abrir o baú';pr.style.display='block';}
+  else if(nearChest()){pr.innerHTML=keyCap('E')+' Abrir o baú';pr.style.display='block';}
   else{
     var pl2=nearestPlot(),npc2=nearestNPC();
     if(nearSignpost()&&(!pl2||signDist()<Math.hypot(player.x-pl2.x,player.y-pl2.y))){
-      pr.innerHTML='<kbd>E</kbd> Pegar a carroça para '+(nearSignpost()==='cidade'?'a cidade 🛒':'a fazendinha 🛒');pr.style.display='block';
+      pr.innerHTML=keyCap('E')+' Pegar a carroça para '+(nearSignpost()==='cidade'?'a cidade 🛒':'a fazendinha 🛒');pr.style.display='block';
     }
-    else if(pl2){pr.innerHTML=plotPrompt(pl2);pr.style.display='block';}
+    else if(pl2){pr.innerHTML=plotPrompt(pl2);pr.style.display='block';
+      if(!pl2.crop&&!flags.planted)showHint('hintPlant','Canteirinho fofo! '+(isTouchUI()?'Toque em USAR':'Aperte E')+' para plantar, depois regue 💧 — a colheita vende para a Lina na cidade.',10000);}
     else if(!flags.metAsinha&&Math.hypot(player.x-asinhaWild.x,player.y-asinhaWild.y)<96){
-      pr.innerHTML='<kbd>E</kbd> Conhecer o Asinha 🐦 o Luminho entregador';pr.style.display='block';}
+      pr.innerHTML=keyCap('E')+' Conhecer o Asinha 🐦 o Luminho entregador';pr.style.display='block';}
     else if(nearLuminhoHouse()){
-      pr.innerHTML='<kbd>E</kbd> 🏠 Casinha dos Luminhos · 🍽️ comedouro ×'+feederTotal()+' — equipe e comidinha';pr.style.display='block';}
+      pr.innerHTML=keyCap('E')+' 🏠 Casinha dos Luminhos · 🍽️ comedouro ×'+feederTotal()+' — equipe e comidinha';pr.style.display='block';}
     else if(Math.hypot(player.x-712,player.y-1408)<88){
-      pr.innerHTML='<kbd>E</kbd> 📬 Caixa de entregas do Asinha';pr.style.display='block';}
+      pr.innerHTML=keyCap('E')+' 📬 Caixa de entregas do Asinha';pr.style.display='block';}
     else if(Math.hypot(player.x-812,player.y-1412)<88){
-      pr.innerHTML='<kbd>E</kbd> 🔨 Bancada — fabricar equipamento';pr.style.display='block';}
-    else if(nearHouseDoor()){pr.innerHTML='<kbd>E</kbd> Entrar na sua casinha ♥';pr.style.display='block';}
-    else if(nearRuinDoor()){pr.innerHTML='<kbd>E</kbd> Explorar a casa abandonada 🏚';pr.style.display='block';}
+      pr.innerHTML=keyCap('E')+' 🔨 Bancada — fabricar equipamento';pr.style.display='block';}
+    else if(nearHouseDoor()){pr.innerHTML=keyCap('E')+' Entrar na sua casinha ♥';pr.style.display='block';}
+    else if(nearRuinDoor()){pr.innerHTML=keyCap('E')+' Explorar a casa abandonada 🏚';pr.style.display='block';}
     else if(Math.hypot(player.x-245,player.y-1462)<96){
-      pr.innerHTML='<kbd>E</kbd> Treinar Luminho 🎯'+(essenceAurora>0?' · Essência Aurora ×'+essenceAurora+' (chance de despertar!)':'');
+      pr.innerHTML=keyCap('E')+' Treinar Luminho 🎯'+(essenceAurora>0?' · Essência Aurora ×'+essenceAurora+' (chance de despertar!)':'');
       pr.style.display='block';
     }
-    else if(nearSignpost()){pr.innerHTML='<kbd>E</kbd> Pegar a carroça para '+(nearSignpost()==='cidade'?'a cidade 🛒':'a fazendinha 🛒');pr.style.display='block';}
-    else if(npc2){pr.innerHTML='<kbd>E</kbd> '+(npc2.shop?'Comprar com ':'Conversar com ')+npc2.name+' ('+npc2.role+')';pr.style.display='block';}
-    else if(nearElder()){pr.innerHTML='<kbd>E</kbd> Falar com o Ancião Bram';pr.style.display='block';}
+    else if(nearSignpost()){pr.innerHTML=keyCap('E')+' Pegar a carroça para '+(nearSignpost()==='cidade'?'a cidade 🛒':'a fazendinha 🛒');pr.style.display='block';}
+    else if(npc2){pr.innerHTML=keyCap('E')+' '+(npc2.shop?'Comprar com ':'Conversar com ')+npc2.name+' ('+npc2.role+')';pr.style.display='block';}
+    else if(nearElder()){pr.innerHTML=keyCap('E')+' Falar com o Ancião Bram';pr.style.display='block';}
     else pr.style.display='none';
+  }
+  if(scene==='world'&&quest>=4&&!flags.befriended&&!flags.hintCapture){
+    for(var hi=0;hi<slimes.length;hi++){
+      var hs=slimes[hi];
+      if(!hs.dead&&Math.hypot(player.x-hs.x,player.y-hs.y)<240){
+        showHint('hintCapture','Um bichinho! Vença com '+(isTouchUI()?'o botão ATACAR':'Espaço')+' e escolha: 💛 Capturar ou Deixar ir. No máximo 2 Luminhos ao seu lado.',10500);
+        break;
+      }
+    }
   }
   /* câmera */
   if(scene==='world'){
@@ -1793,7 +1991,8 @@ function update(dt){
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
 
 function drawGround(ox,oy){
-  ctx.fillStyle='#7cc45e';ctx.fillRect(-4,-4,VWg+8,VHg+8);
+  var gg=ctx.createLinearGradient(0,0,0,VHg);gg.addColorStop(0,'#86cf63');gg.addColorStop(.55,'#74c253');gg.addColorStop(1,'#67b34a');
+  ctx.fillStyle=gg;ctx.fillRect(-4,-4,VWg+8,VHg+8);
   ctx.save();ctx.translate(-ox,-oy);
   /* manchas suaves de grama (sem xadrez) */
   var ts=150,x0=Math.floor(ox/ts),y0=Math.floor(oy/ts);
@@ -1811,11 +2010,21 @@ function drawGround(ox,oy){
     ctx.fillStyle=f.c;for(var k=0;k<4;k++){var a=k*Math.PI/2+0.6;ctx.beginPath();ctx.arc(x+Math.cos(a)*4,y-5+Math.sin(a)*4,3.4,0,7);ctx.fill();}
     ctx.fillStyle='#fff3b0';ctx.beginPath();ctx.arc(x,y-5,2.6,0,7);ctx.fill();});
   /* caminho principal norte-sul + praça */
-  ctx.fillStyle='#ecd9ac';
+  ctx.fillStyle='#c9a86a';
+  rr(ctx,1138-ox,arena.y-oy-4,124,1378,44);ctx.fill();
+  ctx.beginPath();ctx.ellipse(1200-ox,1320-oy,340,224,0,0,7);ctx.fill();
+  ctx.fillStyle='#f0dcb0';
   rr(ctx,1145-ox,arena.y-oy,110,1370,40);ctx.fill();
   ctx.beginPath();ctx.ellipse(1200-ox,1320-oy,330,215,0,0,7);ctx.fill();
   ctx.fillStyle='#dec08a';
   for(var p=0;p<26;p++){var py=arena.y+40+p*52;ctx.beginPath();ctx.ellipse(1200+Math.sin(p*2.4)*34-ox,py-oy,20,11,0,0,7);ctx.fill();}
+  ctx.fillStyle='rgba(160,120,70,.35)';
+  for(var pb=0;pb<70;pb++){var bx=1200+Math.sin(pb*12.9898)*300,by=1320+Math.cos(pb*7.233)*190;
+    if(Math.abs(bx-1200)>320)continue;
+    ctx.beginPath();ctx.ellipse(bx-ox,by-oy,7+(pb%4)*2,4.5,0.4,0,7);ctx.fill();}
+  ctx.fillStyle='rgba(255,250,230,.5)';
+  for(var pc=0;pc<40;pc++){var cx2=1155+((pc*47)%90),cy2=arena.y+30+pc*34;
+    ctx.beginPath();ctx.ellipse(cx2-ox,cy2-oy,5,3,0.3,0,7);ctx.fill();}
   /* caminho da casinha e da fazendinha */
   ctx.fillStyle='#ecd9ac';
   rr(ctx,440-ox,1295-oy,100,150,30);ctx.fill();
@@ -1893,6 +2102,22 @@ function drawGround(ox,oy){
   var grd=ctx.createRadialGradient(lx-60,ly-50,40,lx,ly,lake.rx);
   grd.addColorStop(0,'#7fe0f2');grd.addColorStop(1,'#2b9fd8');
   ctx.fillStyle=grd;ctx.beginPath();ctx.ellipse(lx,ly,lake.rx,lake.ry,0,0,7);ctx.fill();
+  [[-150,40,26],[-96,86,19],[130,-58,23],[178,30,17],[40,104,20]].forEach(function(lp,i){
+    ctx.fillStyle='#3da35d';ctx.beginPath();ctx.ellipse(lx+lp[0],ly+lp[1],lp[2],lp[2]*0.62,0.3,0.5,6.4);ctx.fill();
+    ctx.fillStyle='#57cc74';ctx.beginPath();ctx.ellipse(lx+lp[0]-4,ly+lp[1]-3,lp[2]*0.62,lp[2]*0.36,0.3,0,7);ctx.fill();
+    if(i%2===0){ctx.fillStyle='#ff9ec4';for(var pk=0;pk<5;pk++){var pa=pk*Math.PI*2/5;
+      ctx.beginPath();ctx.arc(lx+lp[0]+Math.cos(pa)*6,ly+lp[1]-6+Math.sin(pa)*4,4.6,0,7);ctx.fill();}
+      ctx.fillStyle='#ffd95e';ctx.beginPath();ctx.arc(lx+lp[0],ly+lp[1]-6,3.4,0,7);ctx.fill();}
+  });
+  ctx.strokeStyle='#2e8b57';ctx.lineWidth=3.4;ctx.lineCap='round';
+  [[-lake.rx+16,30],[-lake.rx+34,52],[lake.rx-22,44],[lake.rx-44,66],[-60,lake.ry-8],[90,lake.ry-14]].forEach(function(rd){
+    ctx.beginPath();ctx.moveTo(lx+rd[0],ly+rd[1]);ctx.quadraticCurveTo(lx+rd[0]-4,ly+rd[1]-26,lx+rd[0]+3,ly+rd[1]-42);ctx.stroke();
+    ctx.fillStyle='#8a5a2b';ctx.beginPath();ctx.ellipse(lx+rd[0]+3,ly+rd[1]-46,4,9,0.15,0,7);ctx.fill();});
+  ctx.fillStyle='rgba(255,255,255,.9)';
+  for(var sp=0;sp<14;sp++){var sx2=lx+Math.sin(sp*9.7+tGlobal*0.7)*lake.rx*0.72,
+      sy2=ly+Math.cos(sp*5.3+tGlobal*0.5)*lake.ry*0.66,tw=0.5+0.5*Math.sin(tGlobal*3+sp*2.1);
+    ctx.globalAlpha=0.25+tw*0.65;ctx.beginPath();ctx.ellipse(sx2,sy2,7+tw*7,2.2,0,0,7);ctx.fill();}
+  ctx.globalAlpha=1;
   ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=3;
   for(var wv=0;wv<5;wv++){var wy=ly-90+wv*44+Math.sin(tGlobal*1.6+wv)*4;
     ctx.beginPath();ctx.arc(lx-120+wv*56,wy,26,0.25,2.4);ctx.stroke();}
@@ -1931,24 +2156,52 @@ function drawHouse(h,ox,oy){
   var x=h.x-ox,y=h.y-oy;
   if(x>VWg+80||y>VHg+80||x+h.w<-80||y+h.h<-80)return;
   ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(x+h.w/2,y+h.h+6,h.w/2,16,0,0,7);ctx.fill();
-  ctx.fillStyle=h.wall;ctx.fillRect(x,y+52,h.w,h.h-52);
+  var wg=ctx.createLinearGradient(0,y+52,0,y+h.h);wg.addColorStop(0,h.wall);wg.addColorStop(1,shadeHex(h.wall,-26));
+  ctx.fillStyle=wg;rr(ctx,x,y+52,h.w,h.h-52,7);ctx.fill();
+  ctx.strokeStyle='rgba(150,100,55,.20)';ctx.lineWidth=2;
+  for(var pl2=1;pl2<4;pl2++){ctx.beginPath();ctx.moveTo(x+6,y+52+pl2*(h.h-52)/4);ctx.lineTo(x+h.w-6,y+52+pl2*(h.h-52)/4);ctx.stroke();}
+  ctx.fillStyle='rgba(122,84,40,.55)';ctx.fillRect(x,y+52,7,h.h-52);ctx.fillRect(x+h.w-7,y+52,7,h.h-52);
   ctx.strokeStyle='rgba(122,84,40,.5)';ctx.lineWidth=3;ctx.strokeRect(x,y+52,h.w,h.h-52);
   /* telhado */
   ctx.fillStyle=h.roof;
   ctx.beginPath();ctx.moveTo(x-16,y+60);ctx.lineTo(x+h.w/2,y-34);ctx.lineTo(x+h.w+16,y+60);ctx.closePath();ctx.fill();
   ctx.fillStyle='rgba(255,255,255,.22)';
   ctx.beginPath();ctx.moveTo(x+h.w/2,y-34);ctx.lineTo(x+h.w+16,y+60);ctx.lineTo(x+h.w/2,y+60);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='rgba(0,0,0,.20)';ctx.lineWidth=3;ctx.lineCap='round';
+  for(var tl=1;tl<=3;tl++){var ty2=y-34+tl*23.5,spread=(h.w/2+16)*(tl/4);
+    ctx.beginPath();ctx.moveTo(x+h.w/2-spread,ty2);ctx.lineTo(x+h.w/2+spread,ty2);ctx.stroke();}
+  ctx.strokeStyle='rgba(255,255,255,.30)';ctx.lineWidth=4;
+  ctx.beginPath();ctx.moveTo(x+h.w/2,y-36);ctx.lineTo(x+h.w/2,y+58);ctx.stroke();
+  ctx.fillStyle=shadeHex(h.roof,-38);rr(ctx,x-18,y+54,h.w+36,11,5);ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.28)';rr(ctx,x-18,y+54,h.w+36,4,2);ctx.fill();
   ctx.fillStyle='#8a5a2b';ctx.fillRect(x+h.w-52,y-16,24,40); /* chaminé */
   ctx.fillStyle='rgba(255,255,255,.8)';
   for(var i=0;i<3;i++){var ph=(tGlobal*0.5+i/3)%1;
     ctx.beginPath();ctx.arc(x+h.w-40+Math.sin(ph*6+i)*5,y-24-ph*44,5+ph*8,0,7);ctx.fill();}
   /* porta e janelas */
   ctx.fillStyle='#7a4a21';rr(ctx,x+h.w/2-21,y+h.h-66,42,66,9);ctx.fill();
+  ctx.strokeStyle='rgba(0,0,0,.28)';ctx.lineWidth=2.4;
+  ctx.beginPath();ctx.moveTo(x+h.w/2-7,y+h.h-62);ctx.lineTo(x+h.w/2-7,y+h.h-4);
+  ctx.moveTo(x+h.w/2+7,y+h.h-62);ctx.lineTo(x+h.w/2+7,y+h.h-4);ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,.20)';rr(ctx,x+h.w/2-17,y+h.h-62,9,54,4);ctx.fill();
+  ctx.fillStyle='#c9a86a';rr(ctx,x+h.w/2-30,y+h.h-2,60,10,4);ctx.fill();
   ctx.fillStyle='#ffd95e';ctx.beginPath();ctx.arc(x+h.w/2+12,y+h.h-32,3.6,0,7);ctx.fill();
   [[x+26,y+78],[x+h.w-62,y+78]].forEach(function(win){
-    ctx.fillStyle='#aee7ff';ctx.fillRect(win[0],win[1],36,36);
-    ctx.strokeStyle='#7a4a21';ctx.lineWidth=4;ctx.strokeRect(win[0],win[1],36,36);
-    ctx.beginPath();ctx.moveTo(win[0]+18,win[1]);ctx.lineTo(win[0]+18,win[1]+36);ctx.stroke();
+    var halo=ctx.createRadialGradient(win[0]+18,win[1]+18,4,win[0]+18,win[1]+18,44);
+    halo.addColorStop(0,'rgba(255,214,120,.55)');halo.addColorStop(1,'rgba(255,214,120,0)');
+    ctx.fillStyle=halo;ctx.beginPath();ctx.arc(win[0]+18,win[1]+18,44,0,7);ctx.fill();
+    var wgr=ctx.createLinearGradient(0,win[1],0,win[1]+36);
+    wgr.addColorStop(0,'#ffe9a8');wgr.addColorStop(1,'#ffb35c');
+    ctx.fillStyle=wgr;rr(ctx,win[0],win[1],36,36,5);ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,.75)';
+    ctx.beginPath();ctx.moveTo(win[0]+6,win[1]+32);ctx.lineTo(win[0]+18,win[1]+4);ctx.lineTo(win[0]+25,win[1]+4);ctx.lineTo(win[0]+13,win[1]+32);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='#7a4a21';ctx.lineWidth=4;rr(ctx,win[0],win[1],36,36,5);ctx.stroke();
+    ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(win[0]+18,win[1]);ctx.lineTo(win[0]+18,win[1]+36);
+    ctx.moveTo(win[0],win[1]+18);ctx.lineTo(win[0]+36,win[1]+18);ctx.stroke();
+    ctx.fillStyle='#8a5a2b';rr(ctx,win[0]-3,win[1]+36,42,9,3);ctx.fill();
+    ['#ff6fa5','#ffd95e','#ff8a5c'].forEach(function(fc,fi){
+      ctx.fillStyle=fc;ctx.beginPath();ctx.arc(win[0]+7+fi*11,win[1]+35,4.6,0,7);ctx.fill();
+      ctx.fillStyle='#3da35d';ctx.beginPath();ctx.ellipse(win[0]+12+fi*11,win[1]+38,5,3,0.5,0,7);ctx.fill();});
   });
   if(h.sign){
     ctx.font='800 11.5px Trebuchet MS';ctx.textAlign='center';
@@ -1985,14 +2238,32 @@ function drawTree(tr,ox,oy){
   if(x<-90||y<-150||x>VWg+90||y>VHg+60)return;
   var s=tr.s,sway=Math.sin(tGlobal*1.3+tr.x*0.01)*2;
   ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(x,y+4,30*s,10*s,0,0,7);ctx.fill();
-  ctx.fillStyle='#7a4a21';ctx.fillRect(x-6*s,y-44*s,12*s,46*s);
-  var greens=['#2e9e4f','#37b85c','#57cc74'];
-  [[0,-86,40],[-30,-62,30],[30,-62,30],[0,-54,34]].forEach(function(b,i){
-    ctx.fillStyle=greens[i%3];
-    ctx.beginPath();ctx.arc(x+b[0]*s+sway*(i===0?1:0.4),y+b[1]*s,b[2]*s,0,7);ctx.fill();
+  ctx.fillStyle='#6e4423';
+  ctx.beginPath();ctx.moveTo(x-8*s,y+2*s);ctx.quadraticCurveTo(x-5*s,y-30*s,x-4*s,y-50*s);
+  ctx.lineTo(x+5*s,y-50*s);ctx.quadraticCurveTo(x+7*s,y-24*s,x+9*s,y+2*s);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#54331a';ctx.lineWidth=3.4*s;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(x,y-38*s);ctx.quadraticCurveTo(x-20*s,y-52*s,x-28*s,y-66*s);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x,y-42*s);ctx.quadraticCurveTo(x+18*s,y-56*s,x+27*s,y-68*s);ctx.stroke();
+  ctx.fillStyle='rgba(255,220,170,.35)';ctx.fillRect(x-5*s,y-46*s,3.4*s,44*s);
+  var blobs=[[0,-88,42],[-32,-64,31],[32,-64,31],[0,-54,36],[-16,-76,30],[17,-78,29]];
+  ctx.fillStyle='#1f7a3d';
+  blobs.forEach(function(b){ctx.beginPath();ctx.arc(x+b[0]*s+sway*0.5,y+(b[1]+5)*s,b[2]*s,0,7);ctx.fill();});
+  var greens=['#2e9e4f','#37b85c','#46c468','#57cc74','#3cb55e','#4cc96e'];
+  blobs.forEach(function(b,i){
+    ctx.fillStyle=greens[i%6];
+    ctx.beginPath();ctx.arc(x+b[0]*s+sway*(i===0?1:0.45),y+b[1]*s,b[2]*s,0,7);ctx.fill();
   });
-  ctx.fillStyle='rgba(255,255,255,.28)';
-  ctx.beginPath();ctx.arc(x-13*s+sway,y-96*s,15*s,0,7);ctx.fill();
+  ctx.fillStyle='rgba(255,255,220,.34)';
+  [[-15,-100,16],[12,-92,11],[-30,-72,9]].forEach(function(hl){
+    ctx.beginPath();ctx.ellipse(x+hl[0]*s+sway,y+hl[1]*s,hl[2]*s,hl[2]*0.62*s,-0.5,0,7);ctx.fill();});
+  ctx.fillStyle='rgba(20,90,40,.35)';
+  [[-8,-58],[20,-60],[0,-70]].forEach(function(dk){
+    ctx.beginPath();ctx.ellipse(x+dk[0]*s,y+dk[1]*s,10*s,6*s,0.4,0,7);ctx.fill();});
+  if(tr.hue<=0.72&&tr.hue>0.45){ctx.fillStyle='#ffb7d5';
+    [[-24,-84],[8,-102],[26,-72],[-4,-66],[16,-52]].forEach(function(a){
+      for(var pk2=0;pk2<4;pk2++){var pa2=pk2*Math.PI/2;
+        ctx.beginPath();ctx.arc(x+(a[0]+Math.cos(pa2)*3.4)*s,y+(a[1]+Math.sin(pa2)*3.4)*s,3*s,0,7);ctx.fill();}
+      ctx.fillStyle='#fff3b0';ctx.beginPath();ctx.arc(x+a[0]*s,y+a[1]*s,2.2*s,0,7);ctx.fill();ctx.fillStyle='#ffb7d5';});}
   if(tr.hue>0.72){ctx.fillStyle='#ff5a4e';
     [[-18,-70],[14,-84],[22,-56],[-6,-50]].forEach(function(a){
       ctx.beginPath();ctx.arc(x+a[0]*s,y+a[1]*s,4.4*s,0,7);ctx.fill();});}
@@ -2196,7 +2467,10 @@ function drawHero(c,x,y,s,o){
   if(o.dir!=='up'){
     var side=o.dir==='down'?0:5;
     var eyeXs=o.dir==='down'?[-7.5,7.5]:[6.5];
-    eyeXs.forEach(function(ex){
+    var blinking=((tGlobal+Math.abs(x)*0.013)%3.9)<0.13&&!o.moving;
+    if(blinking){c.strokeStyle='#3a2430';c.lineWidth=2.2;c.lineCap='round';
+      eyeXs.forEach(function(ex){c.beginPath();c.arc(ex+side*0.4,-72.5,3.8,0.25,Math.PI-0.25);c.stroke();});}
+    if(!blinking)eyeXs.forEach(function(ex){
       c.fillStyle='#ffffff';
       c.beginPath();c.ellipse(ex+side*0.4,-72,4.1,5.2,0,0,7);c.fill();
       c.fillStyle=eyeCol;
@@ -2391,6 +2665,11 @@ function drawHero(c,x,y,s,o){
       c.fillStyle='#fff3b0';c.beginPath();c.arc(fx3,fy3,2.2,0,7);c.fill();
     }
   }
+  /* brilho do cabelo + luz de contorno quente */
+  if(!o.elder){c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=2.6;c.lineCap='round';
+    c.beginPath();c.arc(-2,-86,13.5,Math.PI*1.12,Math.PI*1.62);c.stroke();
+    c.strokeStyle='rgba(255,214,150,.55)';c.lineWidth=2.2;
+    c.beginPath();c.arc(0,-73,18.6,-0.9,0.55);c.stroke();}
   if(o.hurt){c.fillStyle='rgba(255,60,40,.32)';rr(c,-20,-112,40,112,14);c.fill();}
   c.restore();
 }
@@ -2598,8 +2877,10 @@ function drawWorld(){
   });
   /* partículas e números */
   particles.forEach(function(p){
+    var px2=p.x-ox,py2=p.y-oy;
+    if(px2<-30||py2<-30||px2>VW+30||py2>VH+30)return;
     ctx.globalAlpha=1-p.t/p.life;ctx.fillStyle=p.color;
-    ctx.beginPath();ctx.arc(p.x-ox,p.y-oy,p.size,0,7);ctx.fill();
+    ctx.beginPath();ctx.arc(px2,py2,p.size,0,7);ctx.fill();
   });
   ctx.globalAlpha=1;
   floaters.forEach(function(f){
@@ -2609,6 +2890,28 @@ function drawWorld(){
     ctx.strokeText(f.text,f.x-ox,f.y-oy);ctx.fillStyle=f.color;ctx.fillText(f.text,f.x-ox,f.y-oy);
   });
   ctx.globalAlpha=1;
+  /* entardecer: a luz do vale esquenta e escurece conforme a energia acaba */
+  var dusk=Math.max(0,(0.45-Math.max(0,Math.min(1,energy/energyMax)))/0.45);
+  if(dusk>0){
+    ctx.fillStyle='rgba(255,122,60,'+(dusk*0.15).toFixed(3)+')';ctx.fillRect(0,0,VW,VH);
+    ctx.fillStyle='rgba(38,28,92,'+(dusk*0.15).toFixed(3)+')';ctx.fillRect(0,0,VW,VH);
+  }
+  /* pólen dourado flutuando (vagalumes ao entardecer) — partículas limitadas */
+  var ambN=30;
+  for(var amb=0;amb<ambN;amb++){
+    var axp=((amb*197.3+tGlobal*(9+amb%5))%(VW+60))-30;
+    var ayp=((amb*131.7+Math.sin(tGlobal*0.9+amb*1.7)*16)%(VH+40)+VH+40)%(VH+40)-20;
+    var tw2=0.35+0.65*Math.abs(Math.sin(tGlobal*1.8+amb*2.3));
+    ctx.globalAlpha=(dusk>0.25?0.85:0.5)*tw2;
+    ctx.fillStyle=dusk>0.25?'#ffe98a':'#fff6c9';
+    ctx.beginPath();ctx.arc(axp,ayp,dusk>0.25?2.3:1.8,0,7);ctx.fill();
+    if(dusk>0.25){ctx.globalAlpha=0.18*tw2;ctx.beginPath();ctx.arc(axp,ayp,6.5,0,7);ctx.fill();}
+  }
+  ctx.globalAlpha=1;
+  var sun=ctx.createRadialGradient(VW*0.82,-VH*0.12,10,VW*0.82,-VH*0.12,Math.max(VW,VH)*0.85);
+  sun.addColorStop(0,dusk>0.25?'rgba(255,150,80,.30)':'rgba(255,240,180,.24)');
+  sun.addColorStop(1,'rgba(255,240,180,0)');
+  ctx.fillStyle=sun;ctx.fillRect(0,0,VW,VH);
   /* vinheta leve */
   var vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.45,W/2,H/2,Math.max(W,H)*0.78);
   vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(10,35,60,.20)');
@@ -2642,10 +2945,76 @@ function drawMinimap(){
 }
 function drawPreview(){
   pvx.clearRect(0,0,380,460);
-  pvx.fillStyle='rgba(0,0,0,.14)';pvx.beginPath();pvx.ellipse(190,404,86,17,0,0,7);pvx.fill();
+  /* cenário pintado da criação: céu, sol, nuvens, colinas, casinha, árvores e flores */
+  var sky=pvx.createLinearGradient(0,0,0,300);
+  sky.addColorStop(0,'#5ec8f2');sky.addColorStop(.7,'#aee7ff');sky.addColorStop(1,'#dff6ff');
+  pvx.fillStyle=sky;pvx.fillRect(0,0,380,300);
+  var sunG=pvx.createRadialGradient(318,58,6,318,58,86);
+  sunG.addColorStop(0,'rgba(255,236,160,.95)');sunG.addColorStop(.35,'rgba(255,217,94,.55)');sunG.addColorStop(1,'rgba(255,217,94,0)');
+  pvx.fillStyle=sunG;pvx.beginPath();pvx.arc(318,58,86,0,7);pvx.fill();
+  pvx.fillStyle='#ffd95e';pvx.beginPath();pvx.arc(318,58,27,0,7);pvx.fill();
+  pvx.fillStyle='rgba(255,255,255,.92)';
+  [[66,58,1],[196,38,.75],[118,102,.6]].forEach(function(cl,i){
+    var cxp=cl[0]+Math.sin(tGlobal*0.35+i*2)*7;
+    [[0,0,30],[26,4,23],[-27,5,21],[4,-13,22]].forEach(function(b){
+      pvx.beginPath();pvx.ellipse(cxp+b[0]*cl[2],cl[1]+b[1]*cl[2],b[2]*cl[2],b[2]*0.58*cl[2],0,0,7);pvx.fill();});
+  });
+  pvx.fillStyle='#9ad97e';pvx.beginPath();pvx.ellipse(40,318,220,74,0,Math.PI,0);pvx.fill();
+  pvx.fillStyle='#7cc45e';pvx.beginPath();pvx.ellipse(356,326,230,84,0,Math.PI,0);pvx.fill();
+  var gr=pvx.createLinearGradient(0,272,0,460);
+  gr.addColorStop(0,'#7cc45e');gr.addColorStop(1,'#4e9c38');
+  pvx.fillStyle=gr;pvx.fillRect(0,296,380,164);
+  pvx.fillStyle='rgba(255,255,220,.16)';
+  pvx.beginPath();pvx.ellipse(90,372,120,34,0.2,0,7);pvx.fill();
+  pvx.beginPath();pvx.ellipse(320,420,110,30,-0.15,0,7);pvx.fill();
+  /* casinha ao fundo */
+  pvx.fillStyle='rgba(0,0,0,.15)';pvx.beginPath();pvx.ellipse(58,330,52,10,0,0,7);pvx.fill();
+  pvx.fillStyle='#fff3d6';pvx.fillRect(18,276,80,52);
+  pvx.fillStyle='#e2604e';pvx.beginPath();pvx.moveTo(8,280);pvx.lineTo(58,240);pvx.lineTo(108,280);pvx.closePath();pvx.fill();
+  pvx.strokeStyle='rgba(0,0,0,.18)';pvx.lineWidth=3;
+  pvx.beginPath();pvx.moveTo(28,266);pvx.lineTo(88,266);pvx.stroke();
+  pvx.fillStyle='#ffe9a8';pvx.fillRect(28,292,18,18);pvx.fillRect(70,292,18,18);
+  pvx.strokeStyle='#7a4a21';pvx.lineWidth=3;pvx.strokeRect(28,292,18,18);pvx.strokeRect(70,292,18,18);
+  pvx.fillStyle='#7a4a21';pvx.fillRect(50,298,17,30);
+  pvx.fillStyle='rgba(255,255,255,.85)';
+  for(var sm=0;sm<3;sm++){var sph=(tGlobal*0.45+sm/3)%1;
+    pvx.globalAlpha=0.75-sph*0.55;pvx.beginPath();pvx.arc(88+Math.sin(sph*6)*5,244-sph*40,5+sph*8,0,7);pvx.fill();}
+  pvx.globalAlpha=1;
+  /* árvore florida */
+  pvx.fillStyle='#6e4423';pvx.fillRect(322,282,13,52);
+  [[328,244,44],[296,266,32],[360,266,32],[328,276,36]].forEach(function(b,i){
+    pvx.fillStyle=['#2e9e4f','#37b85c','#46c468','#57cc74'][i];
+    pvx.beginPath();pvx.arc(b[0]+Math.sin(tGlobal*1.2+i)*2,b[1],b[2],0,7);pvx.fill();});
+  pvx.fillStyle='rgba(255,255,220,.4)';pvx.beginPath();pvx.ellipse(308,226,19,11,-0.5,0,7);pvx.fill();
+  pvx.fillStyle='#ffb7d5';
+  [[300,240],[344,222],[364,258],[318,272],[286,268]].forEach(function(a){
+    for(var pk=0;pk<4;pk++){var pa=pk*Math.PI/2;
+      pvx.beginPath();pvx.arc(a[0]+Math.cos(pa)*4.4,a[1]+Math.sin(pa)*4.4,3.9,0,7);pvx.fill();}
+    pvx.fillStyle='#fff3b0';pvx.beginPath();pvx.arc(a[0],a[1],2.8,0,7);pvx.fill();pvx.fillStyle='#ffb7d5';});
+  /* caminho de pedrinhas + flores no gramado */
+  pvx.fillStyle='#f0dcb0';
+  pvx.beginPath();pvx.moveTo(158,460);pvx.quadraticCurveTo(178,404,190,372);
+  pvx.quadraticCurveTo(204,404,226,460);pvx.closePath();pvx.fill();
+  pvx.fillStyle='rgba(160,120,70,.4)';
+  [[182,438],[204,424],[190,402],[198,384]].forEach(function(st){
+    pvx.beginPath();pvx.ellipse(st[0],st[1],10,5.5,0.3,0,7);pvx.fill();});
+  ['#ff6fa5','#ffd95e','#c084fc','#ffffff','#ff8a5c'].forEach(function(fc,fi){
+    for(var fj=0;fj<5;fj++){var fx2=22+((fi*71+fj*53)%336),fy2=344+((fi*37+fj*29)%98);
+      if(Math.abs(fx2-190)<44&&fy2>380)continue;
+      pvx.fillStyle=fc;
+      for(var fk=0;fk<4;fk++){var fa=fk*Math.PI/2+0.6;
+        pvx.beginPath();pvx.arc(fx2+Math.cos(fa)*4.4,fy2+Math.sin(fa)*4.4,3.8,0,7);pvx.fill();}
+      pvx.fillStyle='#fff3b0';pvx.beginPath();pvx.arc(fx2,fy2,2.9,0,7);pvx.fill();}
+  });
+  pvx.fillStyle='#fff6c9';
+  for(var pp=0;pp<16;pp++){var pxp=(pp*67+tGlobal*14)%380,pyp=120+((pp*43)%300)+Math.sin(tGlobal*1.6+pp)*7;
+    pvx.globalAlpha=0.35+0.55*Math.abs(Math.sin(tGlobal*2+pp*2.1));
+    pvx.beginPath();pvx.arc(pxp,pyp,2.1,0,7);pvx.fill();}
+  pvx.globalAlpha=1;
+  pvx.fillStyle='rgba(20,50,30,.24)';pvx.beginPath();pvx.ellipse(190,408,88,17,0,0,7);pvx.fill();
   var dirs=['down','right','down','left'];
   var phase=Math.floor(tGlobal/1.6)%4;
-  drawHero(pvx,190,414,3.05,{hair:look.hair,hairColor:look.hairColor,outfit:look.outfit,gender:look.gender,skin:look.skin,eyes:look.eyes,
+  drawHero(pvx,190,418,3.25,{hair:look.hair,hairColor:look.hairColor,outfit:look.outfit,gender:look.gender,skin:look.skin,eyes:look.eyes,
     dir:dirs[phase],face:dirs[phase]==='left'?-1:1,walk:tGlobal*9,moving:true,sword:true,atkT:0});
   pvx.font='900 30px Trebuchet MS';pvx.textAlign='center';
   pvx.lineWidth=6;pvx.strokeStyle='rgba(23,50,74,.8)';
@@ -2664,7 +3033,7 @@ function cycleSeed(){
   var order=['morango','abobora','flor'];
   selectedSeed=order[(order.indexOf(selectedSeed)+1)%3];
   tone(880,.06,'triangle',.05);updateHUD();
-  toast('Semente selecionada: '+CROPS[selectedSeed].name+' ×'+seeds[selectedSeed]+' (Q troca)',1800);
+  toast('Semente selecionada: '+CROPS[selectedSeed].name+' ×'+seeds[selectedSeed]+(isTouchUI()?'':' (Q troca)'),1800);
 }
 function spendEnergy(n){
   if(energy<n){toast('Você está cansado… durma na sua cama para virar o dia 🌙',3600);return false;}
@@ -2698,7 +3067,7 @@ function doPlot(pl){
     toast(CROPS[pl.crop].name+' crescendo… durma ou espere um pouquinho 🌱',2400);
     return;
   }
-  checkQuest();updateHUD();
+  checkQuest();updateHUD();autosaveSoon();
 }
 function updatePlots(dt){
   plots.forEach(function(pl){
@@ -3123,6 +3492,7 @@ function sleep(){
   sfx.level();
   floater(player.x,player.y-100,'🌙 Dia '+day,'#c7d2fe',24);
   burst(player.x,player.y-50,'#c7d2fe',24);
+  autosaveSoon();
   toast('Bom dia! Dia '+day+' ☀ Você e os Luminhos descansaram (casinha 💤) — energia e vida cheias'+(grew?'; '+grew+' canteiro(s) cresceram durante a noite 🌱':'; regue os canteiros para crescerem ao dormir')+'. Novas encomendas dos moradores no painel de Entregas 📦',5600);
   updateHUD();
 }
@@ -3132,9 +3502,11 @@ function toggleDecor(force){
   if(want&&scene!=='home'){toast('Entre na sua casinha para decorar ♥ (porta com plaquinha rosa)',3600);return;}
   if(want)resetRoomZoom(); /* decorar sempre com a casinha inteira visível */
   decorMode=want;selectedPlaced=-1;dragFurn=null;
+  if(!want)autosaveSoon();
   $('decorPanel').style.display=decorMode?'block':'none';
   syncSceneUI();
-  if(decorMode){renderDecor();sfx.talk();requestAnimationFrame(measureTray);}
+  if(decorMode){renderDecor();sfx.talk();requestAnimationFrame(measureTray);
+    showHint('hintDecor','Escolha um móvel na bandeja e toque no piso para colocar. Você anda livre enquanto decora — toque num móvel colocado para mover ou remover ♥',11000);}
 }
 function renderDecor(){
   var cat=$('decorCatalog');cat.innerHTML='';
@@ -3350,15 +3722,18 @@ function shopAction(act){
     if(harvest[key]<=0)return;
     var gain=harvest[key]*CROPS[key].sell;
     coins+=gain;harvest[key]=0;flags.sold=true;
+    floater(player.x,player.y-72,'+'+gain+' 🪙','#ffd95e',18);
     sfx.coin();toast('Vendeu por '+gain+' 🪙! A Lina fez “bliblí” de alegria.',3200);
   }else if(kind==='sellEssence'){
     if(essence<=0)return;
-    coins+=essence*6;essence=0;sfx.coin();
+    var gainE=essence*6;coins+=gainE;essence=0;sfx.coin();
+    floater(player.x,player.y-72,'+'+gainE+' 🪙','#ffd95e',18);
     toast('Essência vendida! Slimes amigos ganham petisco hoje ✦',3000);
   }else if(kind==='sellMat'){
     if(mats[key]<=0)return;
     var price={madeira:4,pedra:5,cristal:12}[key];
-    coins+=mats[key]*price;mats[key]=0;sfx.coin();
+    var gainM=mats[key]*price;coins+=gainM;mats[key]=0;sfx.coin();
+    floater(player.x,player.y-72,'+'+gainM+' 🪙','#ffd95e',18);
     toast('Materiais vendidos! O vale agradece 🪵🪨◆',3000);
   }else if(kind==='buyPotion'){
     if(coins<POTIONS[key].price)return;
@@ -3394,7 +3769,7 @@ function shopAction(act){
     coins-=FURN[key].price;furnOwned[key]++;
     sfx.coin();toast(FURN[key].name+' no inventário! Em casa, F para colocar ♥',3600);
   }
-  renderShop();checkQuest();updateHUD();
+  renderShop();checkQuest();updateHUD();autosaveSoon();
 }
 
 /* ---------- interior da casinha ---------- */
@@ -3924,7 +4299,7 @@ function usePotion(k){
   if(k==='mana'){mana=Math.min(100,mana+60);floater(player.x,player.y-92,'+60 mana','#7dd3fc',19);}
   if(k==='energia'){energy=Math.min(energyMax,energy+60);floater(player.x,player.y-92,'+60 energia ⚡','#ffd95e',19);}
   if(k==='resistencia'){resistT=30;floater(player.x,player.y-92,'🛡 resistência 30s','#a5f3fc',18);}
-  if(k==='experiencia'){floater(player.x,player.y-92,'+30 XP ⭐','#ffd95e',19);gainXp(30);}
+  if(k==='experiencia'){floater(player.x,player.y-92,'+30 XP ⭐','#ffd95e',19);gainXp(30,true);}
   if(k==='vento'){
     if(delivery){delivery.remain=Math.max(1,delivery.remain/2);delivery.wind=true;
       toast('💨 Poção de Vento! O Asinha pegou o vento a favor — tempo restante pela metade!',4200);}
@@ -3965,7 +4340,7 @@ function openMenu(){
     ' · 🍽️ comidinha ×'+foodTotal()+' (comedouro ×'+feederTotal()+') · 💛 reputação '+reputation+' · 🏮 lampiões ×'+lanternOwned;
   updateSoundBtns();
   $('menuLanternSub').textContent=lanternOwned>0?'colocar aqui (×'+lanternOwned+' guardados)':'compre com o Téo 🛋';
-  $('menuSeedSub').textContent='atual: '+CROPS[selectedSeed].name+' ×'+seeds[selectedSeed]+' (Q)';
+  $('menuSeedSub').textContent='atual: '+CROPS[selectedSeed].name+' ×'+seeds[selectedSeed]+(isTouchUI()?'':' (Q)');
   sfx.talk();
 }
 function closeMenu(){menuOpen=false;panelOpen=false;$('menuPanel').style.display='none';}
@@ -4044,6 +4419,7 @@ function equipLabel(key){
   return EQUIP[key].icon+' '+EQUIP[key].name+(o&&o.aurora?' Aurora ✦':o&&o.rarity>0?' · '+RARITIES[o.rarity].name:'');
 }
 function gainEquip(key,rarity,aurora,source){
+  autosaveSoon();
   var cur=ownedEquip[key];
   var score=rarity+(aurora?4:0),curScore=cur?cur.rarity+(cur.aurora?4:0):-1;
   if(score<=curScore){
@@ -4322,11 +4698,11 @@ function drawWildAsinha(ox,oy){
 function generateOrders(){
   var pool=[
     {npc:'Lina',items:{'crop:morango':4,'crop:flor':2}},
-    {npc:'Bia',items:{'crop:morango':3,'crop:abobora':2}},
+    {npc:'Flora',items:{'crop:morango':3,'crop:abobora':2}},
     {npc:'Téo',items:{'mat:madeira':5,'mat:pedra':3}},
     {npc:'Rui',items:{'crop:flor':3,'essencia':2}},
     {npc:'Lina',items:{'crop:abobora':3,'mat:cristal':2}},
-    {npc:'Bia',items:{'crop:flor':2,'crop:morango':5}},
+    {npc:'Flora',items:{'crop:flor':2,'crop:morango':5}},
     {npc:'Téo',items:{'mat:cristal':2,'mat:madeira':4}},
     {npc:'Rui',items:{'essencia':3,'crop:abobora':2}}
   ];
@@ -4394,6 +4770,7 @@ function finishDelivery(){
   var d=delivery;delivery=null;
   var tip=Math.random()<0.3?10+Math.floor(Math.random()*16):0;
   coins+=d.value+tip;
+  floater(player.x,player.y-76,'+'+(d.value+tip)+' 🪙','#ffd95e',19);
   if(d.bird.assignment==='comigo'){d.bird.x=player.x-46;d.bird.y=player.y-38;}
   else{d.bird.x=MAILBOX.x-44;d.bird.y=MAILBOX.y-58;}
   sfx.chirp('asinha');
@@ -4412,7 +4789,7 @@ function finishDelivery(){
     if(d.types>=3)flags.delivered3=true;
     toast('🐦 Asinha voltou da cidade! Vendeu '+d.types+' tipo(s) por +'+(d.value+tip)+' 🪙'+(tip?' (gorjeta de '+tip+'!)':'')+' — entrega rende +20% que a loja.'+gift,6800);
   }
-  checkQuest();updateHUD();
+  checkQuest();updateHUD();autosaveSoon();
 }
 /* ---------- painel de entregas ---------- */
 function renderDelivery(title,sub,body){
@@ -4455,7 +4832,7 @@ function renderDelivery(title,sub,body){
   }
   html+='<h3 style="margin:18px 0 4px">💛 Encomendas dos moradores <small style="color:#4c6a82">(renovam ao dormir)</small></h3>';
   orders.forEach(function(o,i){
-    var npcName=['Lina','Bia','Téo','Rui'].indexOf(o.npc)>=0?o.npc:'Morador';
+    var npcName=['Lina','Flora','Téo','Rui'].indexOf(o.npc)>=0?o.npc:'Morador';
     var npc=npcs.filter(function(n){return n.name===npcName;})[0];
     var nearNpc=npc&&scene==='world'&&Math.hypot(player.x-npc.x,player.y-npc.y)<150;
     html+='<div class="shopRow"><div class="info"><b>'+(o.done?'✓ ':'')+escHtml(o.npc)+' quer: '+orderItemsText(o)+'</b>'+
@@ -4564,13 +4941,15 @@ function loadSaveCode(code){
     coins=d.coins|0;day=Math.max(1,d.day|0);energyMax=d.energyMax||100;
     energy=Math.min(energyMax,d.energy||energyMax);mana=Math.min(100,d.mana||100);
     essence=d.essence|0;essenceAurora=d.essenceAurora|0;skillStones=d.skillStones|0;
-    ['morango','abobora','flor'].forEach(function(k){seeds[k]=d.seeds[k]|0;harvest[k]=d.harvest[k]|0;});
-    ['madeira','pedra','cristal'].forEach(function(k){mats[k]=d.mats[k]|0;});
-    Object.keys(POTIONS).forEach(function(k){potions[k]=d.potions[k]|0;});
-    gear={mochilinha:!!d.gear.mochilinha,saco:!!d.gear.saco};
+    var dSeeds=d.seeds||{},dHarvest=d.harvest||{},dMats=d.mats||{},dPotions=d.potions||{},
+        dGear=d.gear||{},dFlags=d.flags||{},dFurn=d.furnOwned||{};
+    ['morango','abobora','flor'].forEach(function(k){seeds[k]=dSeeds[k]|0;harvest[k]=dHarvest[k]|0;});
+    ['madeira','pedra','cristal'].forEach(function(k){mats[k]=dMats[k]|0;});
+    Object.keys(POTIONS).forEach(function(k){potions[k]=dPotions[k]|0;});
+    gear={mochilinha:!!dGear.mochilinha,saco:!!dGear.saco};
     reputation=d.reputation|0;quest=Math.max(0,Math.min(9,d.quest|0));
-    Object.keys(flags).forEach(function(k){flags[k]=!!d.flags[k];});
-    Object.keys(FURN).forEach(function(k){furnOwned[k]=d.furnOwned[k]|0;});
+    Object.keys(flags).forEach(function(k){flags[k]=!!dFlags[k];});
+    Object.keys(FURN).forEach(function(k){furnOwned[k]=dFurn[k]|0;});
     placed=Array.isArray(d.placed)?d.placed.filter(function(f){return FURN[f.type];}):placed;
     /* saves antigos: casinha era 960×620 (9×5); remapeia para 620×980 (6×6) */
     (function(){
@@ -4611,10 +4990,13 @@ function loadSaveCode(code){
     drops=[];captureQueue=[];pendingCapture=null;captureOpen=false;$('captureCard').style.display='none';
     ruinLooted=!!d.ruinLooted;equipCount=d.equipCount|0;kills=d.kills|0;
     if(Array.isArray(d.orders)&&d.orders.length){
-      var validNpc=['Lina','Bia','Téo','Rui'];
+      var validNpc=['Lina','Flora','Téo','Rui'];
+      var OLD_BAKER='B'+'ia'; /* saves antigos: encomenda da antiga padeira migra para a Flora */
       var validKeys={};DELIVERABLES.forEach(function(it){validKeys[it.key]=true;});
       var cleanOrders=d.orders.slice(0,3).map(function(o){
-        if(!o||validNpc.indexOf(o.npc)<0||!o.items)return null;
+        if(!o||!o.items)return null;
+        if(o.npc===OLD_BAKER)o={npc:'Flora',items:o.items,reward:o.reward,done:o.done};
+        if(validNpc.indexOf(o.npc)<0)return null;
         var items={};
         Object.keys(o.items).forEach(function(k){
           if(validKeys[k])items[k]=Math.max(1,Math.min(20,o.items[k]|0));
@@ -4659,18 +5041,27 @@ function loadSaveCode(code){
   }catch(e){return false;}
 }
 function renderSave(title,sub,body){
-  title.textContent='💾 Código de salvamento';
-  sub.textContent='Guarde seu código num lugar seguro (anote ou mande para você mesmo): é ele que traz seu progresso de volta.';
+  title.textContent='💾 Salvar progresso';
+  sub.textContent=lsAvailable()
+    ?'O jogo salva sozinho neste aparelho (botão Continuar na tela inicial). O código abaixo é a cópia de segurança para outro aparelho ou navegador.'
+    :'Aqui o salvamento automático não está disponível, então guarde seu código num lugar seguro: é ele que traz seu progresso de volta.';
   body.innerHTML=
     '<label class="lab">Seu código de agora (dia '+day+', '+escHtml(player.name)+' Nv.'+player.level+')</label>'+
     '<textarea class="saveBox" id="saveCodeOut" readonly>'+makeSaveCode()+'</textarea>'+
+    (lsAvailable()?'<p style="color:#2e7d4f;font-weight:800;font-size:13.5px;margin:0 0 4px">💾 Salvamento automático ligado'+(lastAutoSaveAt?' · último às '+new Date(lastAutoSaveAt).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'')+'</p>':'')+
     '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'+
+    (lsAvailable()?'<button class="buyBtn" id="autoSaveNowBtn">💾 Salvar agora</button>':'')+
     '<button class="buyBtn" id="copySaveBtn">📋 Copiar código</button>'+
     '<button class="buyBtn sell" id="regenSaveBtn">Gerar de novo</button></div>'+
     '<label class="lab" style="margin-top:20px">Carregar um código guardado</label>'+
     '<textarea class="saveBox" id="saveCodeIn" placeholder="Cole aqui um código VALE4.… (VALE3 antigo também funciona)"></textarea>'+
     '<div style="margin-top:10px"><button class="buyBtn" id="loadSaveBtn">💾 Carregar progresso</button></div>'+
     '<p style="color:#4c6a82;font-size:13px;line-height:1.5">O código guarda personagem, nível, moedas, inventário, fazenda, casa e móveis, Luminhos (equipe de 1 ou 2, função de cada um, fome, felicidade, raridade e Aurora), comidinhas e comedouro, dia, missões, encomendas e reputação. Códigos VALE3 antigos também carregam.</p>';
+  var asn=$('autoSaveNowBtn');
+  if(asn)asn.onclick=function(){
+    if(writeAutoSave()){toast('💾 Salvo neste aparelho! Na próxima vez, toque em Continuar.',4200);sfx.coin();renderSave(title,sub,body);}
+    else toast('Não consegui salvar neste aparelho agora — copie o código abaixo para garantir 💾',5200);
+  };
   $('copySaveBtn').onclick=function(){
     var ta=$('saveCodeOut');ta.select();ta.setSelectionRange(0,ta.value.length);
     function done(){toast('📋 Código copiado! Guarde bem — ele é o seu save.',4200);sfx.coin();}
@@ -4681,7 +5072,7 @@ function renderSave(title,sub,body){
   $('regenSaveBtn').onclick=function(){renderSave(title,sub,body);tone(880,.06,'triangle',.05);};
   $('loadSaveBtn').onclick=function(){
     if(loadSaveCode($('saveCodeIn').value)){
-      closeAlbum();sfx.level();
+      closeAlbum();sfx.level();writeAutoSave();
       toast('💾 Progresso carregado! Bem-vindo de volta, '+player.name+' (dia '+day+').',5200);
     }else{
       toast('Hmm, esse código não parece válido — confira se colou ele inteiro, começando com VALE4. (VALE3 antigo também funciona) 💾',5200);
@@ -4693,9 +5084,8 @@ $('loadBtnCreate').onclick=function(){
   audio();
   if(loadSaveCode($('loadCodeCreate').value)){
     $('nameInput').value=player.name;
-    $('startBtn').click();
-    updateObjective();updateHUD();
-    toast('💾 Progresso carregado! Bem-vindo de volta, '+player.name+' (dia '+day+').',5600);
+    enterGame('💾 Progresso carregado! Bem-vindo de volta, '+player.name+' (dia '+day+').');
+    writeAutoSave();
   }else{
     toast('Hmm, esse código não parece válido — confira se colou ele inteiro, começando com VALE4. (VALE3 antigo também funciona) 💾',5200);
   }
