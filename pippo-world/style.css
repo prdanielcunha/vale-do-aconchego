@@ -180,3 +180,9 @@ body[data-activity=garden] .far{background:#9fbe8e;bottom:25%;height:30%;opacity
 /* Fase 1: dica do jardim sem ficar atrás do botão de regar */
 body[data-activity=garden] #hint{left:47%;width:51%;text-align:left;padding-right:14px}
 @media(max-width:500px){body[data-activity=garden] #hint{left:48%;width:50%;font-size:11px}}
+
+/* Regra de jogabilidade MillionsNest: sem selecao nem zoom do navegador */
+*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+input,textarea{-webkit-user-select:text;user-select:text}
+html{touch-action:manipulation;overscroll-behavior:none}
+img{-webkit-user-drag:none}
