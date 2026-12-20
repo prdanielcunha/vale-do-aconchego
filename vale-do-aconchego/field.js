@@ -2,8 +2,55 @@
  const M=ValeFieldModel,V=ValeWaters;
  let objects={}, wood={}, mode='',turn=0,aim=null,offset=[0,0,1],stock={},catches=0,cast=null,reserve=[];
  const element=(tag,label)=>Object.assign(document.createElement(tag), label?{textContent:label}:{});
- const tools={cultivar:'Cultivar',hoe:'Arar',axe:'Machado',dirt:'Trilha de terra',stone:'Piso de pedra',fence:'Cerca',irrigator:'Irrigador',erase:'Retirar'};
+ const tools={cultivar:'Cultivar',hoe:'Arar',axe:'Machado',dirt:'Trilha de terra',stone:'Piso de pedra',fence:'Cerca',irrigator:'Irrigador',shelter:'Cabana',erase:'Retirar'};
  const names={...tools,flower:'Jardineira',bench:'Banco',lamp:'Luz de vitral'};
+ const step=ValeGroundLight.create(), reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
+ let flash=null;
+ function stepLight(){
+    const [i,j]=M.cell(player.x,player.y);
+    const danger=!inSafeZone(player.x,player.y)&&slimes.some(s=>!s.dead&&s.behavior==='chase'&&Math.hypot(s.x-player.x,s.y-player.y)<265);
+    const deck=V.support(player.x,player.y), road=!!ValeMap.onRoad(player.x,player.y,24);
+    const blocked=state!=='play'||scene!=='world'||!!player.cast||player.dashT>0||danger||
+       panelOpen||menuOpen||dialogOpen||(!deck&&!!V.waterAt(player.x,player.y,0));
+    const kind=road||deck||objects[key(i,j)]?.t==='stone'?'stone':objects[key(i,j)]?.t==='dirt'||plotAt(i,j)?'earth':'grass';
+    const result=step.tick({i,j,time:tGlobal,moving:player.moving,legal:true,blocked,reduced:reduce.matches});
+    flash=result&&{...result,kind};
+ }
+ function groundGrid(g,ox,oy){
+   const [i0,j0]=M.cell(ox,oy),[i1,j1]=M.cell(ox+VWg,oy+VHg);
+   const picks=['#a5d265','#b5d87c','#98c46a','#afd270','#9bc765','#c6df81','#a3cd6a'];
+   for(let i=i0-1;i<=i1+1;i++)for(let j=j0-1;j<=j1+1;j++){
+      if(!writable(i,j))continue;
+      const [x,y]=M.at(i,j),q=Math.abs(i*7919+j*47);
+      g.globalAlpha=.24;g.fillStyle=picks[q%picks.length];
+      g.fillRect(x-32,y-27,64,54);g.globalAlpha=1;
+      g.strokeStyle='#56734055';g.lineWidth=.85;g.strokeRect(x-32,y-27,64,54);
+      if((i+j)%3!==1){
+        g.beginPath();g.moveTo(x-30,y+11);g.lineTo(x-30,y-25);g.lineTo(x+11+q%10,y-25);
+        g.strokeStyle='#cef49491';g.lineWidth=1.2;g.stroke();
+      }
+   }
+ }
+ function drawGroundLight(ox,oy){
+   const g=ctx;
+   g.save();g.translate(-ox,-oy);
+   if(flash&&scene==='world'){
+     const {i,j,alpha,kind}=flash,[x,y]=M.at(i,j);
+     g.globalAlpha=alpha*.39;
+     ValeGroundLight.corners(g,x,y,27,22,14,kind==='grass'?'#345b32':'#604739',5.5,false);
+     g.globalAlpha=alpha;
+     ValeGroundLight.corners(g,x,y,27,22,14,kind==='grass'?'#e2ff9c':kind==='earth'?'#ffd18c':'#fff3c7',2.8,false);
+   }
+   if(mode){
+     const [i,j]=aim||front(),[x,y]=M.at(i,j);
+     if(writable(i,j)&&Math.hypot(x-player.x,y-player.y)<=169){
+       g.globalAlpha=.17;g.fillStyle='#ffe682';g.fillRect(x-30,y-25,60,50);g.globalAlpha=1;
+       g.strokeStyle='#ffe28d';g.lineWidth=1.5;g.strokeRect(x-30,y-25,60,50);
+       ValeGroundLight.corners(g,x,y,30,25,11,'#fff1ab',2.7,true);
+     }
+   }
+   g.restore();
+ }
  const wrap=$('wrap'), open=element('button','Terreno'), tray=element('section'),status=element('output'), row=element('div');
  open.className='vf-entry';open.hidden=true;
  tray.className='vf-tray';tray.hidden=true;tray.setAttribute('aria-label','Ferramentas de terreno');
@@ -23,20 +70,26 @@
    mode=id;aim=null;tray.hidden=!id;wrap.classList.toggle('vf-edit',!!id);open.setAttribute('aria-expanded',String(!!id));
    for(const key in tools)controls[key].setAttribute('aria-pressed',String(key===id));
    controls.rotate.hidden=id!=='fence';syncSeed();
-   say(id?((id==='stone'?'1 pedra por peça. ':id==='fence'?'1 madeira por peça. ':id==='dirt'?'Sem custo. ':'')+'Toque numa célula perto do herói ou use E.'):'');
+   say(id?((id==='shelter'?'Cabana: 12 madeiras e 4 pedras. Escolha uma clareira com espaço livre. ':id==='stone'?'1 pedra por peça. ':id==='fence'?'1 madeira por peça. ':id==='dirt'?'Sem custo. ':'')+'Toque numa célula perto do herói ou use E.'):'');
    return true;
  }
  const key=(i,j)=>i+','+j;
  const co=k=>k.split(',').map(Number);
  const node=Object.fromEntries(M.nodes.map(([i,j,t])=>[key(i,j),t]));
  const plotAt=(i,j)=>plots.find(p=>p.i===i&&p.j===j);
- function nearArea(){return state==='play'&&scene==='world'&&((player.x>50&&player.x<925&&player.y>1860&&player.y<3090)||(player.x>1400&&player.x<1860&&player.y>2220&&player.y<2920));}
+ function nearArea(){return state==='play'&&scene==='world'&&(ValeBosque.glade(player.x,player.y)|| (player.x>50&&player.x<925&&player.y>1860&&player.y<3090)||(player.x>1400&&player.x<1860&&player.y>2220&&player.y<2920));}
  function front(){
    const d=currentAim();
    return M.cell(player.x+d.x*46,player.y+d.y*39);
  }
  function notify(t){if(mode)say(t);else toast(t,2300);return false;}
  function save(){updateHUD();}
+ function shelters(){
+   return Object.entries(objects).filter(([,o])=>o.t==='shelter').map(([k])=>[k,ValeBosque.shelter(...M.at(...co(k)))]);
+ }
+ function blockedByShelter(x,y,k){
+   return shelters().some(([base,o])=>base!==k&&x+30>o.l&&x-30<o.r&&y+24>o.t&&y-24<o.b);
+ }
  function treeState(k){return wood[k]||null;}
  function treeThere(k){return !!node[k]&&(!wood[k]||(wood[k].regrow>0&&day>=wood[k].regrow));}
  function stumpThere(k){return !!(node[k]&&wood[k]?.regrow>day);}
@@ -47,6 +100,8 @@
    aim=[i,j];const [x,y]=M.at(i,j),k=key(i,j),p=plotAt(i,j),o=objects[k];
    if(!writable(i,j))return notify(M.zone(x,y)<0?'Área protegida. Vila, margens e pontos de história não mudam.':'Área fechada. Libere a expansão com a Lina.');
    if(Math.hypot(player.x-x,player.y-y)>149)return notify('Chegue mais perto desta célula.');
+   if(blockedByShelter(x,y,k))return notify('Esta parte do terreno faz parte da fundação da cabana.');
+   if(o?.t==='shelter'&&mode!=='erase')return notify('Célula ocupada pela cabana.');
    if(mode==='cultivar'){
       if(!p)return notify('Are o chão antes de cultivar.');
       doPlot(p);syncSeed();say(p.crop?(p.stage>=3?'Pronta para colher.':p.watered?'Crescendo…':'Use outra vez para regar.'):'Solo pronto para uma semente.');return true;
@@ -57,13 +112,21 @@
       return notify('Use o machado numa árvore ou num toco.');
    }
    if(mode==='erase'){
-      if(o){delete objects[k];if(o.t==='stone')mats.pedra++;if(o.t==='fence')mats.madeira++;save();say('Peça retirada.');return true;}
+      if(o){delete objects[k];if(o.t==='stone')mats.pedra++;if(o.t==='fence')mats.madeira++;if(o.t==='shelter'){mats.madeira+=12;mats.pedra+=4;}save();say('Peça retirada.');return true;}
       if(p&&!p.crop){plots.splice(plots.indexOf(p),1);save();say('Solo voltou a ser gramado.');return true;}
       return notify(p?'Colha antes de desfazer o canteiro.':'Nada para retirar aqui.');
    }
    if(treeThere(k)||stumpThere(k))return notify('Retire a árvore e o toco com o machado primeiro.');
    if(mode==='fence'&&o?.t==='fence'){o.r=turn;save();say('Orientação da cerca atualizada.');return true;}
    if(o||p)return notify('Célula ocupada. Retire a peça ou use outro espaço.');
+   if(mode==='shelter'){
+      const b=ValeBosque.shelter(x,y);
+      if(![[b.l-7,b.t-7],[b.r+7,b.t-7],[b.l-7,b.b+7],[b.r+7,b.b+7]].every(([a,c])=>ValeBosque.glade(a,c)))return notify('Encontre espaço livre no meio de uma clareira do bosque.');
+      if(!checkWorldFoundation(b.l,b.t,b.r-b.l,b.b-b.t).ok)return notify('Toda a fundação precisa estar livre de árvores, objetos, canteiros, água e trilhas.');
+      if(mats.madeira<12||mats.pedra<4)return notify('Você precisa de 12 madeiras e 4 pedras.');
+      mats.madeira-=12;mats.pedra-=4;objects[k]={t:'shelter',r:0};
+      sfx.chest();save();say('Cabana construída. A clareira continua livre para cercas e canteiros.');return true;
+   }
    if(mode==='hoe'){
       if(!spendEnergy(2))return false;
       plots.push({i,j,x,y,crop:null,stage:0,watered:false,timer:0});
@@ -120,7 +183,7 @@
    if(mode&&(!nearArea()||panelOpen||menuOpen||dialogOpen))choose('');
    const visible=nearArea()&&!panelOpen&&!dialogOpen&&!menuOpen;
    open.hidden=!visible;
-   if(visible)controls.irrigator.disabled=!boss.dead;
+   if(visible){controls.irrigator.disabled=!boss.dead;controls.shelter.hidden=!ValeBosque.glade(player.x,player.y);}
    if(aim&&Math.hypot(player.x-M.at(...aim)[0],player.y-M.at(...aim)[1])>149)aim=null;
    if(cast&&(!nearFish()||Math.hypot(player.x-cast.x,player.y-cast.y)>34||tGlobal>cast.bite+1.65)){
       cast=null;toast('A linha se soltou. Lance de novo.',1600);
@@ -142,7 +205,7 @@
  function occupancy(){
    const result=plots.map(p=>({l:p.x-27,r:p.x+27,t:p.y-20,b:p.y+20}));
    for(const k of Object.keys(objects)){
-     const [x,y]=M.at(...co(k));result.push({l:x-26,r:x+26,t:y-21,b:y+21});
+     const [x,y]=M.at(...co(k));result.push(objects[k].t==='shelter'?ValeBosque.shelter(x,y):{l:x-26,r:x+26,t:y-21,b:y+21});
    }
    for(const k of Object.keys(node)){
      if(!treeThere(k)&&!stumpThere(k))continue;
@@ -214,6 +277,7 @@
  function draw(ox,oy,z){
    offset=[ox,oy,z];const g=ctx;
    g.save();g.translate(-ox,-oy);
+   groundGrid(g,ox,oy);
    fishingLine(g);
    for(const [k,{t}] of Object.entries(objects)){
       if(t!=='stone'&&t!=='dirt')continue;
@@ -232,7 +296,8 @@
      const [i,j]=aim||front();
      for(let a=i-2;a<=i+2;a++)for(let b=j-2;b<=j+2;b++){
        const [x,y]=M.at(a,b);if(Math.hypot(player.x-x,player.y-y)>169)continue;
-       g.strokeStyle=writable(a,b)?'rgba(246,231,158,.72)':'rgba(252,162,149,.50)';g.lineWidth=a===i&&b===j?3:1;
+       g.strokeStyle=writable(a,b)?'rgba(246,231,158,.72)':'rgba(252,162,149,.50)';g.lineWidth=a===i&&b===j?2:1;
+       if(a===i&&b===j&&writable(a,b))continue;
        g.strokeRect(x-31,y-26,62,52);
      }
    }g.restore();
@@ -245,7 +310,8 @@
       if(!visible(x,y,ox,oy,h))continue;
       if(treeThere(k))list.push({y,f:()=>{
         const g=ctx;oval(g,x-ox+1,y-oy,31,9,'#22392855');
-        if(im.tree.complete&&im.tree.naturalWidth){g.save();g.globalAlpha=window.ValeCoverView?.alpha(x,y,h,width)??1;g.drawImage(im.tree,x-ox-width/2,y-oy-h,width,h);g.restore();}
+        if(ValeBosque.bounds(x,y)){g.save();g.globalAlpha=window.ValeCoverView?.alpha(x,y,h,width)??1;ValeBosque.pine(g,x-ox,y-oy,h,x|0,matchMedia('(prefers-reduced-motion: reduce)').matches?0:ValeLife.wind(tGlobal,x));g.restore();}
+        else if(im.tree.complete&&im.tree.naturalWidth){g.save();g.globalAlpha=window.ValeCoverView?.alpha(x,y,h,width)??1;g.drawImage(im.tree,x-ox-width/2,y-oy-h,width,h);g.restore();}
       }});
       else if(stumpThere(k))list.push({y,f:()=>{
         const a=x-ox,b=y-oy,g=ctx;
@@ -257,7 +323,8 @@
      if(t==='stone'||t==='dirt')continue;const [x,y]=M.at(...co(k));if(!visible(x,y,ox,oy))continue;
      list.push({y,f:()=>{
        const g=ctx;g.save();g.translate(x-ox,y-oy);oval(g,0,6,29,7,'#30432d55');
-       if(t==='fence'){
+       if(t==='shelter'){g.globalAlpha=buildingAlpha({x:x-43,y:y-75,w:86,h:92});ValeBosque.paintShelter(g);}
+       else if(t==='fence'){
           if(Math.hypot(player.x-x,player.y-y)<47)g.globalAlpha=.43;
           if(r)g.transform(.51,.60,0,1,0,0);
           for(const h of [-18,-5]){
@@ -285,7 +352,7 @@
    }
  }
  function trunks(){return Object.keys(node).filter(treeThere).map(k=>[...M.at(...co(k)),14]);}
- window.ValeField={occupancy,draw,depth,tick,choose,act,front,get active(){return !!mode;},use:()=>act(...(aim||front())),
+ window.ValeField={occupancy,draw,stepLight,drawGroundLight,depth,tick,choose,act,front,get active(){return !!mode;},use:()=>act(...(aim||front())),
    hasIrrigator:()=>Object.values(objects).some(o=>o.t==='irrigator'),
    nearFish,fishing,prompt,trunks,pack,load,irrigates,sell,fishValue,get fishes(){return fishCount();},get stock(){return {...stock};},get catches(){return catches;},treeState};
 })();

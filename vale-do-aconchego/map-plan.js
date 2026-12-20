@@ -3,6 +3,7 @@
 (() => {
  const n=typeof module==='object'&&module.exports,T=n?require('./terrain-config'):window.ValeTerrain;
  const W=n?require('./water-model'):window.ValeWaters,C=n?require('./cover'):window.ValeCover;
+ const B=n?require('./bosque'):window.ValeBosque;
  const size=[2400,3120],bridge=T.bridge;
  const buildings=[
   {id:'home',x:276,y:1630,w:270,h:174,spriteW:1.34,spriteH:1.30,roof:'#e2607e',wall:'#fff3d6',player:true,sign:'♥ Sua casinha'},
@@ -24,6 +25,9 @@
  };
  const routes=[
   {id:'sitio-ponte',width:47,p:[[405,1842],[501,1856],[603,1841],[711,1797],[813,1774],[842,1703],[841,1580],[836,1467],[833,1358],[846,1314],[871,1284],[977,1284],[1082,1284],[1148,1300],[1247,1337]]},
+  {id:'entrada-poente',width:31,p:[[841,1580],[822,1541],[791,1497],[766,1440],[733,1405],[656,1388],[594,1355],[554,1326]]},
+  {id:'trilha-do-bosque',width:29,p:[[554,1326],[484,1306],[429,1297],[381,1288],[341,1296]]},
+  {id:'trilha-do-ambar',width:28,p:[[554,1326],[605,1304],[649,1265],[647,1210],[609,1183],[549,1174]]},
   {id:'vendinha',width:32,p:[[842,1703],[800,1700],[756,1681],[716,1673]]},
   {id:'vila-norte',width:46,p:[[1247,1337],[1310,1318],[1345,1267],[1352,1196],[1350,1125],[1357,1074],[1343,1014],[1240,995],[1206,932],[1205,766],[1205,637],[1200,582]]},
   {id:'vila-rui',width:40,p:[[1247,1337],[1312,1398],[1354,1478],[1368,1562],[1363,1654],[1384,1730],[1396,1814],[1387,1889],[1347,1935],[1277,1943],[1233,1926]]},
@@ -141,7 +145,8 @@
  function scenery(){
    if(placed)return placed;
    const stones=banks(),fixed=stones.map(([x,y])=>[x,y,23]).concat([[cart.cityX,cart.cityY,14]]);
-   const trees=decorate(treeHints,treeRadius,104,fixed);
+   const base=decorate(treeHints,treeRadius,104,fixed);
+   const trees=base.concat(decorate(B.canopy,treeRadius,28,fixed.concat(base.map(([x,y,h])=>[x,y,treeRadius([x,y,h])]))).filter(([x,y])=>B.bounds(x,y)&&!B.glade(x,y,1)));
    const reserved=fixed.concat(trees.map(q=>[q[0],q[1],treeRadius(q)]));
    const props=decorate(propHints,propRadius,72,reserved);
    placed={stones,trees,props,reserved:reserved.concat(props.map(q=>[q[0],q[1],propRadius(q)]))};

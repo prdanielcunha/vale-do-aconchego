@@ -1,0 +1,9 @@
+#combatLock{position:absolute;z-index:17;right:max(env(safe-area-inset-right,0px),12px);bottom:max(255px,calc(env(safe-area-inset-bottom,0px) + 249px));width:44px;height:44px;border:1px solid #c1cfbc99;border-radius:50%;background:#193642ef;color:#f6eed3;font:850 24px/1 system-ui;touch-action:none}
+#combatLock[hidden]{display:none!important}
+#combatLock[aria-pressed=true]{color:#ffe39a;border-color:#eaca79}
+#wrap.combat-aiming .aiming{outline:2px solid #a8f2ef;outline-offset:3px}
+#btnAtk,.skillBtn{touch-action:none}
+@media(pointer:fine) and (min-width:651px){#combatLock{bottom:66px}}
+@media(max-height:530px) and (orientation:landscape){#combatLock{bottom:auto;right:62px;top:12px}}
+body.vale-touch #combatLock{right:var(--ring-right,15px);bottom:calc(var(--ring-bottom,20px) + 152px)}
+@media(max-height:530px) and (orientation:landscape){body.vale-touch #combatLock{right:64px;bottom:auto;top:12px}}

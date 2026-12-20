@@ -32,7 +32,7 @@
     const d=store.read();
     if(current===null){
       const slot=firstFree(d);
-      if(slot<0)throw Error('Os seis espaços estão ocupados. Abra Salvamentos para exportar uma cópia.');
+      if(slot<0)throw Error('Os seis espaços estão ocupados. Abra Minhas partidas para exportar uma cópia.');
       store.save(slot,record(),{newSlot:true,makeActive:true});current=slot;
     }else{
       if(!d.slots[current])throw Error('O espaço ativo não está mais disponível. Exporte um código antes de sair.');
@@ -44,7 +44,7 @@
     if(stopping||current===null||state!=='play'||modal.open||document.hidden||!prefs.due(options.minutes,lastWrite,Date.now()))return;
     try{saveNow();}catch{
       lastWrite=Date.now();
-      say('O salvamento automático falhou. Exporte uma cópia em Salvamentos.');
+      say('O salvamento automático falhou. Exporte uma cópia em Minhas partidas.');
     }
   }
   setInterval(timedSave,1000);
@@ -62,13 +62,15 @@
   function firstFree(d){return d.slots.indexOf(null);}
   function title(){
     const sv=recent(),box=$('continueBox');
-    box.style.display=sv?'block':'none';
-    entrySaveBtn.hidden=!!sv;
+    box.hidden=!sv;
+    $('create').dataset.hasSave=String(!!sv);
+    $('startBtn').className=sv?'entry-secondary':'entry-primary';
+    $('startBtn').textContent=sv?'Nova aventura':'Entrar no Vale';
     if(sv){
       $('continueTitle').textContent=sv.title;
-      $('continueSub').textContent=sv.name+' · Dia '+sv.day+' · Nível '+sv.level;
+      $('continueSub').textContent=sv.title+' · Dia '+sv.day;
     }
-    $('startBtn').textContent=sv?'Começar outro jogo':'Morar no Vale';
+
   }
   function prepare(code){
     const raw=String(code||'').trim(),parts=raw.split('.');
@@ -104,7 +106,7 @@
     }catch(e){
       if(!lsAvailable()&&state==='create'){
         player.name=$('nameInput').value.trim().slice(0,14)||(look.gender==='menina'?'Luna':'Kael');
-        enterGame('Salvamento local indisponível. Use Salvamentos para copiar um código antes de sair.');
+        enterGame('Salvamento local indisponível. Use Minhas partidas para copiar um código antes de sair.');
       }else say(e.message||'Não consegui criar o espaço. Nenhum progresso foi substituído.');
     }
   }
@@ -136,7 +138,7 @@
   function shell(){
     modal.replaceChildren();
     const header=el('header','desk-header');
-    const a=el('div');a.append(el('small','desk-eyebrow','VITRAL VIVO · DIÁRIO DO VALE'),el('h2','',pane==='saves'?'Salvamentos':pane==='settings'?'Configurações':pane==='camera'?'Câmera':pane==='status'?'Herói e efeitos':'Inventário'));
+    const a=el('div');a.append(el('small','desk-eyebrow','VITRAL VIVO · DIÁRIO DO VALE'),el('h2','',pane==='saves'?'Minhas partidas':pane==='settings'?'Configurações':pane==='camera'?'Câmera':pane==='status'?'Herói e efeitos':'Inventário'));
     a.lastChild.id='deskTitle';
     const x=button('×',close,'desk-close');x.setAttribute('aria-label','Fechar');
     header.append(a,x);
@@ -185,7 +187,7 @@
     const first=el('div','desk-summary');
     const here=current!==null?data.slots[current]:null;
     first.append(el('strong','',here?(options.minutes?'Automático a cada '+options.minutes+' min':'Salvamento automático desligado'):'Seu progresso, do seu jeito'),
-      el('p','',here?'Espaço '+(current+1)+' · '+here.title+' · neste aparelho':ongoing?'Sem espaço ativo. Guarde uma cópia do código.':'Até seis jogos independentes neste navegador. O jogo público não usa estes espaços.'));
+      el('p','',here?'Espaço '+(current+1)+' · '+here.title+' · neste aparelho':ongoing?'Sem espaço ativo. Guarde uma cópia do código.':'Até seis jogos independentes neste navegador. A prévia e o jogo oficial não compartilham espaços.'));
     if(ongoing)first.append(button('Salvar agora',quick,'primary'));
     first.append(button('Configurações',()=>show('settings')));
     body.append(first);
@@ -340,7 +342,7 @@
   function settings(body){
     const intro=el('div','desk-summary');
     const save=button('Salvar agora',quick,'primary');save.hidden=state!=='play';
-    intro.append(el('strong','','Seu progresso'),el('p','','Os salvamentos ficam neste navegador. Para levar a partida a outro aparelho, exporte o código em Salvamentos.'),save,button('Ver e restaurar salvamentos',()=>show('saves')));
+    intro.append(el('strong','','Seu progresso'),el('p','','Os salvamentos ficam neste navegador. Para levar a partida a outro aparelho, exporte o código em Minhas partidas.'),save,button('Ver e restaurar salvamentos',()=>show('saves')));
     const row=el('label','desk-field','Salvar automaticamente'),select=el('select');
     for(const n of ValeOptions.intervals){
       const opt=el('option','',n?'A cada '+n+(n===1?' minuto':' minutos'):'Desligado');opt.value=String(n);select.append(opt);
@@ -408,10 +410,7 @@
   $('bagBtn').onclick=()=>show('inventory');
   $('startBtn').onclick=start;
   $('saveSlotsTitle').onclick=()=>show('saves');
-  const entrySaveBtn=button('Salvamentos',()=>show('saves'),'desk-title-link');
-  $('startBtn').after(entrySaveBtn);
   $('continueBtn').onclick=()=>safe(()=>{const d=store.read(),sv=recent();const i=d.active??d.slots.findIndex(v=>v&&v.code===sv?.code);loadAt(i);});
-  $('loadBtnCreate').onclick=()=>safe(()=>importCode($('loadCodeCreate').value));
   window.ValeDesk={recent,title,show,syncHUD,syncStatus,isOpen:()=>modal.open,persistSound:()=>{try{options=prefs.set({muted});}catch{}}};
   title();
   try{const resume=sessionStorage.getItem(later);if(resume!==null){sessionStorage.removeItem(later);safe(()=>loadAt(+resume));}}catch{}

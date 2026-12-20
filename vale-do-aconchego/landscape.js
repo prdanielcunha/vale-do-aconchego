@@ -120,6 +120,7 @@
  const lg=land.getContext('2d',{alpha:false}),wg=wet.getContext('2d');
  wg.translate(0,-yMin);
  texture(lg);
+ window.ValeBosque?.floor(lg,(x,y)=>plan.accepts(x,y,9));
  Sunstone.network(lg,plan.sweeps,plan.pads);
  for(const [x,y] of decor)if(plan.accepts(x,y,15))grassPatch(lg,x,y,(x*2+y)%5);
  // A quiet home court, a distinct roadside market court, and planted verges between fields.
@@ -243,8 +244,11 @@
  function draw(ox,oy){
   cull(ctx,land,ox,oy);cull(ctx,wet,ox,oy,yMin);waterMotion(ox,oy);
   ctx.save();ctx.translate(-ox,-oy);
-  if(visible(bridge.x-ox,bridge.y-oy,145))bridgeBack(ctx);
-  for(const [x,y,title] of [[197,1879,'Oficina'],[450,1925,'Seu sítio ↓'],[258,2374,'Lago dos Salgueiros'],[1167,1611,'Pesca no Riacho'],[1638,2254,'Prado Livre ↓']]){
+  if(visible(bridge.x-ox,bridge.y-oy,145)){
+    if(window.ValeMillBridge){ctx.restore();window.ValeMillBridge.deck(ctx,ox,oy);ctx.save();ctx.translate(-ox,-oy);}
+    else bridgeBack(ctx);
+  }
+  for(const [x,y,title] of [[197,1879,'Oficina'],[450,1925,'Seu sítio ↓'],[258,2374,'Lago dos Salgueiros'],[1167,1611,'Pesca no Riacho'],[1638,2254,'Prado Livre ↓'],[786,1470,'Bosque do Poente ↖'],[250,1261,'Clareira dos Cedros'],[553,1084,'Clareira do Âmbar']]){
     if(visible(x-ox,y-oy,130))label(ctx,x,y,title,true);
   }
   ctx.restore();
@@ -320,13 +324,18 @@
   for(const [x,y,h] of trees)if(visible(x-ox,y-oy,h)){
     add(y,()=>{
       VitralFinish.shadow(ctx,x-ox+9,y-oy+2,49,15);
-      ctx.save();ctx.globalAlpha=window.ValeCoverView?.alpha(x,y,h,h*.83)??1;im(ctx,'tree',x-ox,y-oy,h*.83,h);ctx.restore();
+      ctx.save();ctx.globalAlpha=window.ValeCoverView?.alpha(x,y,h,h*.83)??1;
+      if(window.ValeBosque?.bounds(x,y))window.ValeBosque.pine(ctx,x-ox,y-oy,h,x|0,reduce.matches?0:(window.ValeLife?.wind(tGlobal,x)||0));
+      else im(ctx,'tree',x-ox,y-oy,h*.83,h);
+      ctx.restore();
     });
   }
   for(const [x,y] of riverRocks)if(visible(x-ox,y-oy,112)){
     add(y,()=>im(ctx,'bank-rocks',x-ox,y-oy+6,45,26));
   }
-  if(visible(bridge.x-ox,bridge.y-oy,145))add(bridge.y+47,()=>{
+  if(visible(bridge.x-ox,bridge.y-oy,145)&&window.ValeMillBridge)
+    add(window.ValeMillBridge.depth,()=>window.ValeMillBridge.front(ctx,ox,oy));
+  else if(visible(bridge.x-ox,bridge.y-oy,145))add(bridge.y+47,()=>{
     const {left:l,right:r,y}=bridge;ctx.save();ctx.translate(-ox,-oy);
     // The facade is drawn below the deck so the arch reads in the world camera.
     const mid=(l+r)*.5,imR=43,base=y+70;
@@ -390,9 +399,30 @@
   g.beginPath();g.arc(0,0,34,0,Math.PI*2);g.lineWidth=5;g.strokeStyle='#bb8650';g.stroke();
   ellipse(g,0,0,9,9,'#f0c887');ellipse(g,0,0,4,4,'#90633d');
   g.restore();
-  for(let i=0;i<6;i++){
-    const k=reduce.matches?.4:(tGlobal*1.28+i*.17)%1;
-    ellipse(g,-15+k*29,31+k*17,8+k*11,2+k*2,'rgba(190,251,246,'+(1-k)*.75+')',-.12);
+  // One feed: the wooden flume falls onto the wheel, then into one tailrace.
+  const t=reduce.matches?0:tGlobal;
+  const inlet=[11,-43], exit=[33,-41], toe=[44,42];
+  fill(g,[[10,-47],[31,-48],[37,-42],[36,-36],[11,-40]],'#553625');
+  fill(g,[[12,-47],[32,-48],[37,-43],[22,-39],[12,-41]],'#c48b4d');
+  line(g,[inlet,[27,-43],exit],'#5ee4e0',3);
+  g.save();
+  g.beginPath();g.moveTo(28,-39);g.bezierCurveTo(35,-31,31,8,36,43);g.lineTo(48,44);
+  g.bezierCurveTo(42,19,42,-27,35,-40);g.closePath();
+  const water=g.createLinearGradient(30,0,48,0);
+  water.addColorStop(0,'#0b6f85');water.addColorStop(.45,'#32d3dc');water.addColorStop(.69,'#a1faf1');water.addColorStop(1,'#39aebc');
+  g.fillStyle=water;g.fill();g.clip();
+  for(let i=0;i<10;i++){
+    const p=(t*1.6+i*.183)%1, x=31+9*p+(i%4)*2.7+Math.sin(p*12+i)*1.1, y=-42+88*p;
+    line(g,[[x,y],[x+.9,y+7+(i%3)*3]],i%3===0?'#e4fff1bb':'#87e6eaa3',1.45);
+  }
+  g.restore();
+  for(let i=0;i<7;i++){
+    const q=(t*.92+i*.153)%1;
+    ellipse(g,toe[0]-q*49,toe[1]+q*15,4+q*8,1+q*2,'rgba(194,250,246,'+(.68*(1-q))+')',-.13);
+  }
+  for(let i=0;i<7;i++){
+    const q=(t*1.9+i*.143)%1, v=(i-3)*4;
+    ellipse(g,toe[0]+v*q,toe[1]-23*q*(1-q)*4,1.2+q,1.45,'rgba(223,255,242,'+(.64*(1-q))+')');
   }
   g.restore();
  }

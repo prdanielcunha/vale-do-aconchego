@@ -2,7 +2,7 @@
 (() => {
   const images={};
   for(const key of ['cottage','mill','tree','portal','lamp','crystals','hero-front','hero-side','hero-back','luna-front','luna-side','luna-back','gota','folha','guardiao','bram','lina','teo','flora','rui','asinha']){
-    const img=new Image();img.src='./assets/'+key+'.webp';images[key]=img;
+    const img=new Image();img.src='./assets/'+(key==='mill'?'moinho-calha':key)+'.webp';images[key]=img;
   }
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
   const loaded=k=>images[k]?.complete&&images[k].naturalWidth>0;
@@ -104,7 +104,7 @@
     draw(ctx,k,x,y,h.w*(h.spriteW||1.22),h.h*(h.spriteH||1.45));
     ctx.restore();
     if(!h.ruin)window.ValleyGlass?.facade(ctx,k,x,y,h.w*(h.spriteW||1.22),h.h*(h.spriteH||1.45));
-    if(k==='mill')window.ValeLandscape?.wheel(x+57,y-71);
+    if(k==='mill')window.ValeLandscape?.wheel(x+60,y-69);
     nameTag(x,y+13,h.sign||'', '#fdf0c9');
     return true;
   }
@@ -204,6 +204,23 @@
     if(movingArt&&pose!=='back'){
       c.save();if(o.dir==='left')c.scale(-1,1);
       ValeArms.draw(c,movingArt,w,h,o.cast,pose,true);c.restore();
+    }
+    const cls=window.ValeClasses?.id;
+    if(cls&&cls!=='guard'&&!o.cast&&o.gender){
+      const flip=o.dir==='left'?-1:1;
+      c.save();c.scale(s*flip,s);c.translate(pose==='back'?21:26,-42);
+      if(cls==='ranger'){
+        c.beginPath();c.moveTo(1,-27);c.quadraticCurveTo(-13,-2,0,20);c.strokeStyle='#40354a';c.lineWidth=5;c.stroke();c.strokeStyle='#d7ac6b';c.lineWidth=2.5;c.stroke();
+        c.beginPath();c.moveTo(1,-27);c.lineTo(3,-1);c.lineTo(0,20);c.strokeStyle='#f7e8be';c.lineWidth=1;c.stroke();
+      }else if(cls==='rogue'){
+        pts(c,[[-3,8],[0,-10],[12,-23],[9,-3],[4,11]],'#bdacd8');
+        pts(c,[[-3,7],[8,10],[6,13],[-5,10]],'#624469');
+      }else{
+        c.beginPath();c.moveTo(-1,28);c.lineTo(3,-25);c.strokeStyle='#593e39';c.lineWidth=5;c.stroke();c.strokeStyle='#bea078';c.lineWidth=2;c.stroke();
+        pts(c,[[3,-41],[10,-31],[5,-20],[-3,-26]],cls==='weaver'?'#87e6bb':'#c893ea');
+        pts(c,[[3,-41],[10,-31],[3,-30],[-3,-26]],cls==='weaver'?'#deffdc':'#f1d3ff');
+      }
+      c.restore();
     }
     c.restore();return true;
   }
