@@ -187,3 +187,108 @@ body.in-home #bagBtn{top:10px}
 #create .desk-title-link[hidden]{display:none!important}
 #valeDesk{overflow:auto;touch-action:pan-y}
 #valeDesk textarea{touch-action:auto}
+
+/* Vitral v6: the skills share an 84px radial track centered on the basic attack. */
+#skillBar b svg,#touchUI .tbtn b svg{display:block;width:1.25em;height:1.25em;fill:currentColor;margin:auto;filter:drop-shadow(0 2px 1px #111b3399)}
+@media (pointer:coarse),(max-width:650px){
+ body.vale-touch #wrap{--ring-right:15px;--ring-bottom:calc(17px + var(--ui-base));--attack-size:70px;--spell-size:48px;--control-width:169px}
+ body.vale-touch #touchUI .tbtns,body.vale-touch #skillBar{position:absolute;right:var(--ring-right);bottom:var(--ring-bottom);width:var(--control-width);height:146px;pointer-events:none}
+ body.vale-touch #skillBar{filter:none}
+ body.vale-touch #btnAtk{right:0;bottom:0;width:var(--attack-size);height:var(--attack-size);color:#fff4ce;background:radial-gradient(circle at 32% 23%,#d2a967,#8d512e 52%,#452c33)!important;box-shadow:inset 0 0 0 4px #39263a92,0 3px 0 #312c38,0 8px 14px #0d1b3980!important;border:2px solid #f0d496!important}
+ body.vale-touch #btnAtk b{font-size:25px}
+ body.vale-touch #btnAtk small,body.vale-touch #btnDash small{font-size:8px;text-transform:uppercase;letter-spacing:.07em}
+ body.vale-touch #skillBar .skillBtn{height:var(--spell-size);width:var(--spell-size);padding:0;border:1.5px solid var(--gem-edge);color:var(--gem-text);border-radius:50%;font-size:21px;background:radial-gradient(circle at 33% 23%,var(--gem-lit),var(--gem-base) 53%,#203046);box-shadow:inset 0 0 0 3px #23283d90,0 3px 0 #212f40,0 6px 11px #13243788}
+ body.vale-touch #skillBar #skillPetals{right:95px;bottom:37px;--gem-edge:#f6c0dc;--gem-text:#ffe2f0;--gem-lit:#c4669b;--gem-base:#733268}
+ body.vale-touch #skillBar #skillBubble{right:66px;bottom:78px;--gem-edge:#a5e8ef;--gem-text:#bef4fa;--gem-lit:#4fa9cd;--gem-base:#22547f}
+ body.vale-touch #skillBar #skillHeal{right:16px;bottom:95px;--gem-edge:#ffe19a;--gem-text:#fff1a9;--gem-lit:#caa652;--gem-base:#706034}
+ body.vale-touch #btnDash{right:94px;bottom:-1px;width:44px;height:36px;border-radius:14px;color:#defaff;background:linear-gradient(145deg,#386c78,#253c58);box-shadow:inset 0 0 0 2px #9ac7c633,0 4px 7px #12274279}
+ body.vale-touch #btnDash::before{content:'';position:absolute;inset:-4px -2px}
+ body.vale-touch #btnDash b{font-size:13px}
+ body.vale-touch #btnDash small{margin-top:1px}
+ body.vale-touch #skillBar .skillBtn:active,body.vale-touch #touchUI button:active{transform:scale(.94)}
+ body.vale-touch #skillBar .skillBtn.cd{filter:saturate(.7);opacity:1;box-shadow:inset 0 0 0 2px #132139,0 2px 5px #13243790}
+ body.vale-touch #skillBar .skillBtn i:not(:empty){background:#121b2bd9;color:#fff9e4;border:1px solid #f8dca3a0;border-radius:12px;padding:1px 4px;line-height:1.1;font-weight:850}
+}
+
+/* v7 inventory: progress, equipped slots and direct item actions. */
+#valeDesk .desk-equipped{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-block:.25rem .8rem}
+#valeDesk .desk-equipped-slot{min-width:0;padding:8px;background:#e8ecdb;border:1px solid #b9c8ac;border-radius:10px}
+#valeDesk .desk-equipped-slot small{display:block;text-transform:uppercase;letter-spacing:.08em;font-size:.65rem;color:#37564b}
+#valeDesk .desk-equipped-slot strong{display:block;margin-top:3px;font-size:.81rem;line-height:1.2}
+#valeDesk .desk-item-active{background:#f3f7e7;border-color:#72977c;box-shadow:inset 3px 0 #72977c}
+#valeDesk .desk-item-state{display:inline-block;margin-top:4px;color:#345746;font-size:.68rem;font-weight:850;letter-spacing:.045em}
+#valeDesk .desk-item .desk-item-action{flex:none;display:grid;justify-items:end;gap:4px}
+#valeDesk .desk-item-action button{white-space:normal;max-width:6.5rem;min-height:44px;font-size:.74rem;line-height:1.1}
+#valeDesk .desk-item .desk-item-main{overflow-wrap:anywhere}
+#valeDesk .desk-item-action button:disabled{background:#e9ecd8;color:#536145;cursor:default}
+#valeDesk .desk-feed{display:flex;align-items:center;gap:6px;margin:0 0 10px;color:#2c4e53;font-size:.81rem;font-weight:700}
+#valeDesk .desk-feed select{min-width:0;min-height:44px;border:1px solid #a18c67;border-radius:8px;background:#fffaf0;color:#243e4d;font-size:16px}
+/* In-game save buttons share the menu/inventory line, away from the attack controls. */
+#saveTools{position:absolute;z-index:7;left:107px;top:104px;display:flex;gap:6px}
+#saveTools[hidden]{display:none!important}
+body.in-home #saveTools{top:10px}
+#saveTools button{min-width:44px;min-height:44px;display:grid;place-items:center;padding:0 10px;border-radius:16px;border:1px solid #dbc18d;background:#20394fee;color:#fff2ce;font:800 .79rem system-ui;box-shadow:0 3px 9px #11293c49}
+#saveTools #quickSaveBtn{background:#f3e4b6;color:#243c43}
+#saveTools button:focus-visible{outline:3px solid #ffe399;outline-offset:2px}
+#valeDesk select{width:100%;color:#28404c;background:#fffaf1;border:1px solid #ac9270;border-radius:10px;padding:10px;font:inherit}
+#valeDesk .desk-toggle{display:flex;justify-content:space-between;align-items:center;padding:12px 0;font:700 .9rem system-ui}
+#valeDesk .desk-toggle input{width:22px;height:22px;accent-color:#325b5e}
+#valeDesk .desk-summary .desk-btn+.desk-btn{margin-left:6px}
+@media (max-width:700px){
+ body:not(.in-home) #objective{top:156px;left:116px;transform:none;max-width:min(calc(100vw - 172px),25rem);text-align:left}
+ body:not(.in-home) #hint{top:224px}
+ body.vale-touch:not(.in-home):has(#bossBar[style*="block"]) #hint{top:244px}
+}
+
+/* Vale em Foco: utility lane above, thumb controls below, world in between. */
+#hudRail{position:absolute;z-index:7;right:max(8px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));display:grid;gap:5px;width:44px}
+#hudRail[hidden]{display:none!important}
+#hudRail button,#hudRail #menuBtn,#hudRail #bagBtn{display:grid!important;position:static;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:12px;background:transparent;box-shadow:none;color:#fff2d1;isolation:isolate;position:relative;cursor:pointer;touch-action:manipulation}
+#hudRail button::before{content:"";position:absolute;z-index:-1;inset:4px;background:#203642df;border:1px solid #e6c98faa;border-radius:11px;box-shadow:0 3px 7px #132a3970}
+#hudRail button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#hudRail button:active::before{background:#465a55;inset:3px}
+#hudRail button:focus-visible{outline:2px solid #fff0aa;outline-offset:-1px}
+#hudRail #quickSaveBtn .check,#hudRail #quickSaveBtn[data-saved] .disk{display:none}
+#hudRail #quickSaveBtn[data-saved] .check{display:block}
+#hudRail #quickSaveBtn[data-saved]::before{background:#31574b;border-color:#d3e7ae}
+#quickSaved{position:absolute;z-index:7;right:58px;top:max(17px,calc(env(safe-area-inset-top) + 9px));font:800 .77rem system-ui;color:#fcf4d2;background:#244538e8;border-radius:10px;padding:5px 9px;pointer-events:none}
+#quickSaved:empty{clip-path:inset(50%);padding:0}
+body[data-hud-focus="combat"] #hudRail button::before{inset:7px;background:#213842ae;box-shadow:none}
+body[data-hud-focus="combat"] #hudRail button svg{width:15px;height:15px}
+body[data-hud-focus="combat"] #hudRail #quickSaveBtn[data-saved]::before{background:#31574b}
+#wrap>#fsBtn,#wrap>#zoomCtl,#wrap>#captureModeBtn{display:none!important}
+#wrap>#minimapBox{display:none!important}
+body[data-hud-style="expanded"][data-hud-focus="explore"] #wrap>#minimapBox{display:block!important;left:9px;right:auto;top:101px}
+#wrap>#objective{display:none!important}
+#wrap.vale-show-objective>#objective{display:block!important;left:9px;top:70px;right:auto;transform:none;text-align:left;max-width:min(61vw,32rem);padding:5px 9px;background:#1f3643d9}
+body[data-hud-style="expanded"] #wrap.vale-show-objective>#objective{top:76px}
+#wrap>#controlsHint,#wrap>#safeChip{display:none!important}
+#playerCard{top:max(8px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));width:126px;padding:5px 8px;border-radius:10px;background:#1c3343e6}
+#playerCard .row{font-size:.73rem}
+#playerCard .bar{height:9px;margin:5px 0}
+#playerCard #hpText{font-size:.59rem;line-height:9px}
+#playerCard #xpBar,#playerCard #manaBar,#playerCard #energyBar,#playerCard #dashRow,#playerCard>div:last-child,#playerCard #deliveryStatus{display:none!important}
+body[data-hud-focus="combat"] #playerCard #manaBar,body[data-hud-focus="action"] #playerCard #energyBar,body[data-hud-focus="edit"] #playerCard #energyBar{display:block!important}
+body[data-hud-style="expanded"][data-hud-focus="explore"] #playerCard>div:last-child{display:flex!important}
+#playerCard #manaBar span,#playerCard #energyBar span{font-size:.59rem;line-height:9px}
+#bossBar{top:max(7px,env(safe-area-inset-top));width:min(42vw,420px);left:54%}
+#bossBar b{font-size:clamp(.53rem,2vw,.87rem);letter-spacing:.04em}
+#bossBar .bar{height:10px}
+#captureQueueBtn{left:auto;right:56px;top:8px;min-height:44px;border-radius:15px;font-size:.71rem;padding-inline:8px}
+body[data-hud-focus="combat"] #captureQueueBtn,body[data-hud-focus="panel"] #captureQueueBtn,body[data-hud-focus="edit"] #captureQueueBtn{display:none!important}
+#menuObjectiveLine{display:grid;gap:4px;margin:10px 0;padding:10px 12px;border:1px solid #bca987;background:#f4ecd7;color:#263a42;border-radius:10px;font-size:.82rem}
+#menuObjectiveLine strong{font-size:.71rem;letter-spacing:.06em;text-transform:uppercase}
+#menuPanel #menuInv,#menuPanel #resRow{display:none!important}
+@media (pointer:coarse),(max-width:650px){
+ body.vale-touch #hint{top:116px;bottom:auto}
+ body.vale-touch:not(.in-home):has(#bossBar[style*="block"]) #hint{top:115px}
+ body.vale-touch[data-hud-focus="combat"] #hint{display:none!important}
+ body.vale-touch[data-hud-focus="action"] #btnUse{background:#fff0bb;border-color:#e7b86b;box-shadow:0 3px 9px #1a36447b}
+ body.vale-touch:not([data-hud-focus="combat"]) #skillBar .skillBtn:not(:active),body.vale-touch:not([data-hud-focus="combat"]) #btnAtk:not(:active),body.vale-touch:not([data-hud-focus="combat"]) #btnDash:not(:active){opacity:.72;box-shadow:none}
+ body.vale-touch #wrap #skillBar .skillBtn.cd{opacity:.96}
+}
+@media(max-width:370px){
+ #playerCard{width:104px}
+ #captureQueueBtn{top:51px}
+ #bossBar{left:54%;width:40vw}
+}

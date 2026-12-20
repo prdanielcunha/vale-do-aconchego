@@ -29,6 +29,21 @@
     return f<.60 ? {along:step*(.5-f/.60),lift:0}
       :{along:step*(-.5+.5-.5*Math.cos(Math.PI*liftPhase)),lift:Math.sin(liftPhase*Math.PI)};
   }
-  const api={input,aim,direction,hit,foot};
+  const timing={blade:[.37,.115],heavy:[.49,.16],arrow:[.39,.14],magic:[.38,.13],petals:[.45,.14],bubble:[.40,.13],heal:[.51,.16]};
+  function motion(kind,elapsed){
+    const [duration,release]=timing[kind]||timing.blade;
+    const clamp=x=>Math.max(0,Math.min(1,x)),ease=x=>x*x*(3-2*x);
+    const windup=ease(clamp(elapsed/release)),follow=ease(clamp((elapsed-release)/(duration-release)));
+    const lift=windup*(1-follow);
+    return {lift,windup,follow,sweep:-1.13*windup+2.35*follow,done:elapsed>=duration,active:elapsed>=release};
+  }
+  // Directional skills share the same terrain clipping for damage and the visible wave.
+  function radial(cover,x,y,r,n=40){
+    return Array.from({length:n},(_,i)=>{
+      const angle=i*Math.PI*2/n,dx=Math.cos(angle)*r,dy=Math.sin(angle)*r;
+      return Math.min(1,Math.max(0,(cover(x,y,x+dx,y+dy)?.t??1)-.006));
+    });
+  }
+  const api={input,aim,direction,hit,foot,timing,motion,radial};
   if(typeof module==='object'&&module.exports)module.exports=api;else window.ValeAction=api;
 })();

@@ -1,0 +1,68 @@
+/* Keep top controls still. Reset inherited offsets from the pre-rail HUD. */
+:root{--panel-gap:10px;--safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);--safe-l:env(safe-area-inset-left,0px);--safe-r:env(safe-area-inset-right,0px);--panel-top:max(var(--panel-gap),var(--safe-t));--panel-bottom:max(var(--panel-gap),var(--safe-b))}
+#hudRail{top:calc(var(--safe-t) + 5px);right:calc(var(--safe-r) + 5px);gap:1px}
+#hudRail button,#hudRail #bagBtn,#hudRail #menuBtn,body.in-home #hudRail #bagBtn,body.in-home #hudRail #menuBtn{inset:auto;position:relative;color:#fff4dc}
+#hudRail button::before,body[data-hud-focus="combat"] #hudRail button::before,#hudRail button:active::before{inset:5px;border:0;box-shadow:none;background:#263d43;border-radius:10px}
+#hudRail button:active::before{background:#3d5754}
+#hudRail button svg,body[data-hud-focus="combat"] #hudRail button svg{width:17px;height:17px}
+#hudRail #quickSaveBtn[data-saved]::before{background:#315b47}
+#quickSaved{top:calc(var(--safe-t) + 14px);right:calc(var(--safe-r) + 52px)}
+#playerCard{cursor:pointer;pointer-events:auto;touch-action:manipulation;width:142px;max-width:44vw;padding:6px 7px;background:#1b3446f5}
+#playerCard:focus-visible{outline:2px solid #fade99;outline-offset:2px}
+#playerCard .row{gap:4px}
+#playerCard #pName{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#playerCard #lvlBadge{flex-shrink:0}
+#playerCard .hero-meter{display:grid;grid-template-columns:26px minmax(0,1fr);align-items:center;gap:3px;margin-top:4px}
+#playerCard .hero-meter small{font-size:.56rem;font-weight:850;color:#fff5df}
+#playerCard .hero-meter .bar,#playerCard #xpBar,#playerCard #manaBar{display:block!important;height:10px;margin:0;background:#101f2c;border-color:#547084}
+#playerCard #xpBar>i{background:linear-gradient(90deg,#9666d8,#d6a4ef)}
+#playerCard .hero-meter span{font-size:.56rem;line-height:8px;white-space:nowrap}
+#playerCard>.legacy-hero-meters[hidden],#playerCard>#heroEffects[hidden]{display:none!important}
+#playerCard>#heroEffects:not([hidden]){display:flex!important;flex-wrap:wrap;gap:3px;margin-top:4px}
+.hero-chip{font:800 .56rem/1.2 system-ui;border-radius:6px;padding:2px 5px;background:#49605b;color:#edf8d7}
+.hero-chip.alert{background:#684331;color:#ffe4ae}
+#wrap.vale-show-objective>#objective,body[data-hud-style="expanded"] #wrap.vale-show-objective>#objective{top:calc(max(8px,var(--safe-t)) + 98px)}
+body[data-hud-style="expanded"][data-hud-focus="explore"] #wrap>#minimapBox{top:calc(max(8px,var(--safe-t)) + 133px)}
+@media(max-width:390px){#playerCard{width:126px}#bossBar{left:57%;width:35vw}}
+/* Every dialog is bounded by the visible viewport with room for the notches. */
+#wrap .panel:not(#decorPanel),#valeDesk{
+ box-sizing:border-box;
+ max-width:calc(var(--view-w,100vw) - max(10px,var(--safe-l)) - max(10px,var(--safe-r)));
+ max-height:min(720px,calc(var(--view-h,100dvh) - var(--panel-top) - var(--panel-bottom)));
+ overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;
+ -webkit-overflow-scrolling:touch;overflow-wrap:anywhere;
+}
+#wrap .panel:not(#decorPanel){left:0;right:0;top:var(--panel-top);bottom:var(--panel-bottom);transform:none;margin:auto;height:fit-content;width:min(530px,calc(100% - 20px));padding:0 12px 13px;border-width:1px;border-radius:16px}
+#wrap .panel:not(#decorPanel)>.panelHead{position:sticky;z-index:2;top:0;margin:0 -12px 8px;padding:9px 12px;background:#fffdf4;border-bottom:1px solid #d7c9ac;align-items:center}
+#wrap .panel>.panelHead>*{min-width:0}
+#wrap .panel>.panelHead h2{font-size:clamp(1rem,4.3vw,1.25rem)}
+#wrap .panel>.panelHead p{font-size:.77rem}
+#wrap .panel>.panelHead .xBtn{flex:0 0 44px;min-height:44px;padding:0}
+#wrap .panel .shopRow{min-width:0;flex-wrap:wrap}
+#wrap .panel .shopRow .info{min-width:min(130px,100%);flex:1}
+#wrap .panel canvas,#wrap .panel img{max-width:100%;height:auto}
+#menuPanel #menuGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:7px}
+#menuPanel .menuItem{min-width:0;min-height:44px;padding:7px 6px;border:1px solid #c8aa7d;border-radius:9px;background:#fff9eb;color:#223e4e;font-size:.77rem;line-height:1.15}
+#menuPanel .menuItem small{font-size:.66rem;line-height:1.15;margin-top:3px}
+#menuPanel #menuObjectiveLine{margin:7px 0;padding:7px 9px}
+#valeDesk{position:fixed;inset:var(--panel-top) 0 var(--panel-bottom);margin:auto;width:min(520px,calc(100% - 20px));height:fit-content;border-radius:16px;padding:0}
+#valeDesk .desk-header{padding:8px 12px;gap:8px}
+#valeDesk .desk-header>div{min-width:0}
+#valeDesk .desk-header h2{font-size:clamp(1rem,5vw,1.3rem)}
+#valeDesk .desk-close{flex:0 0 44px;min-height:44px}
+#valeDesk .desk-body{padding:9px 10px 13px}
+#valeDesk .desk-tabs,#valeDesk .desk-actions{display:flex;flex-wrap:wrap;max-width:100%;gap:5px}
+#valeDesk .desk-tabs button,#valeDesk .desk-actions button{white-space:normal;min-height:44px;padding:4px 9px}
+#valeDesk .desk-field textarea,#valeDesk .desk-field input,#valeDesk .desk-field select{max-width:100%;min-width:0}
+#valeDesk .desk-status{padding:5px 10px}
+#valeDesk .desk-equipped{grid-template-columns:repeat(3,minmax(0,1fr))}
+#valeDesk .desk-hero-stats{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;margin:8px 0;font-size:.85rem}
+#valeDesk .desk-hero-stats dd{margin:0;font-weight:800;text-align:right}
+#valeDesk .desk-effect-list{padding:0;list-style:none;font-size:.82rem}
+#valeDesk .desk-effect-list li{background:#eef0de;padding:6px 8px;border-radius:7px;margin:4px 0}
+#valeDesk .desk-effect-list li.alert{background:#f5e4c5}
+@media(max-width:390px){
+ #valeDesk .desk-item{display:grid;grid-template-columns:32px minmax(0,1fr);gap:5px}
+ #valeDesk .desk-icon{width:32px;height:32px}
+ #valeDesk .desk-item .desk-item-action{grid-column:2;justify-self:start;display:flex;align-items:center;gap:8px}
+}

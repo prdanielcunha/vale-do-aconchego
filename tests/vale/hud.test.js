@@ -1,0 +1,15 @@
+const A=require('node:assert/strict'),H=require('../../vale-do-aconchego/hud-focus'),P=require('../../vale-do-aconchego/save-options');
+const base={playing:true,world:true};
+A.equal(H.choose(base),'explore');A.equal(H.choose({...base,context:true}),'action');
+A.equal(H.choose({...base,context:true,combat:true}),'combat');
+A.equal(H.choose({...base,editing:true,combat:true}),'edit');
+A.equal(H.choose({...base,editing:true,combat:true,blocked:true}),'panel');
+A.equal(H.choose({...base,world:false,combat:true}),'explore');
+A(!H.objective({focus:'combat',style:'expanded',shown:true}));
+A(H.objective({focus:'explore',style:'compact',shown:true}));
+A(!H.objective({focus:'explore',style:'compact',shown:false}));
+A(H.objective({focus:'explore',style:'expanded',shown:false}));
+const data=new Map(),o=P.create({getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)});
+o.set({minutes:5});o.set({hud:'expanded'});A.equal(o.read().minutes,5);
+A.equal(o.read().hud,'expanded');A.throws(()=>o.set({hud:'glitched'}));
+console.log('Context priorities, objective visibility and independent display preference passed.');

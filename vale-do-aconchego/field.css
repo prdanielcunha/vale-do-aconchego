@@ -1,0 +1,11 @@
+.vf-entry,.vf-tray button{border:1px solid #e5bd7d;border-radius:9px;background:#244452;color:#fff1cd;font:750 13px system-ui;box-shadow:0 3px #102c36;padding:7px 10px}
+.vf-entry{position:absolute;z-index:18;left:12px;bottom:max(153px,calc(env(safe-area-inset-bottom) + 147px))}
+.vf-entry[hidden],.vf-tray[hidden],.vf-tray button[hidden]{display:none!important}
+.vf-tray{position:absolute;z-index:21;left:50%;transform:translateX(-50%);bottom:max(93px,calc(env(safe-area-inset-bottom) + 88px));width:min(94%,525px);background:#173840f2;border:1px solid #d0ad76;border-radius:12px;padding:8px;color:#fff4d7;box-shadow:0 8px 22px #172e4680}
+.vf-tools{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}.vf-tray button{padding:6px 8px;min-height:32px}
+.vf-tray button[aria-pressed=true]{background:#f1cd89;color:#183738;box-shadow:0 2px #876640}.vf-tray button:disabled{opacity:.46}
+.vf-tray output{display:block;text-align:center;font:600 13px/1.3 system-ui;min-height:19px;margin-top:7px}
+.vf-edit .vf-entry,.vf-edit #quickSeed,.vf-edit #btnAtk,.vf-edit #btnDash,.vf-edit #skillBar,.vf-edit #btnUse,.vf-edit #prompt,.vf-edit #captureModeBtn{display:none!important}
+@media(max-width:560px){.vf-entry{left:12px;bottom:max(163px,calc(env(safe-area-inset-bottom) + 151px))}.vf-tray{bottom:max(137px,calc(env(safe-area-inset-bottom) + 127px))}}
+body.vale-touch #wrap.vf-edit #skillBar,body.vale-touch #wrap.vf-edit #skillBar .skillBtn{display:none!important;visibility:hidden!important;pointer-events:none!important}
+body:has(.vf-entry:not([hidden])) #quickSeed{display:none!important}

@@ -1,12 +1,12 @@
 (()=>{'use strict';
-const key='vale-vitral-vivo:build:v1',lot=Object.freeze({x:336,y:1687,cols:6,rows:2,size:46}), size=lot.cols*lot.rows;
+const key='vale-vitral-vivo:build:v1',lot=Object.freeze({x:388,y:2285,cols:6,rows:2,size:46}), size=lot.cols*lot.rows;
 const types={path:['Piso de pedra','▧','#e5c7a1'],fence:['Cerca','╫','#ae744b'],flower:['Jardineira','✿','#b381a5'],lamp:['Luz de vitral','✦','#e7b770'],bench:['Banco','▰','#a96d53'],irrigator:['Irrigador','◆','#7bd7d0']};
 const clean=()=>({v:1,unlocked:false,cells:Array(size).fill(null)}),clone=x=>JSON.parse(JSON.stringify(x));
 function normalize(x){if(x?.v!==1||!Array.isArray(x.cells)||x.cells.length!==size)return clean();let irrigatorSeen=false;return {v:1,unlocked:x.unlocked===true,cells:x.cells.map(c=>{if(!c||!Object.hasOwn(types,c.t)||![0,1,2,3].includes(c.r))return null;if(c.t==='irrigator'){if(x.unlocked!==true||irrigatorSeen)return null;irrigatorSeen=true;}return {t:c.t,r:c.r};})};}
 let data=clean();
 let active=false,history=[],tool='path',sel=-1,rot=0,move=false,msg='',saved=true,last,oldPanel;
 function persist(){saved=window.lsAvailable?.()!==false;}
-function commit(f,t){history.push(clone(data.cells));if(history.length>32)history.shift();f();persist();window.autosaveSoon?.();say(t);}
+function commit(f,t){history.push(clone(data.cells));if(history.length>32)history.shift();f();persist();say(t);}
 function say(t){msg=t;update();}
 function el(tag,c,t){const n=document.createElement(tag);n.className=c||'';if(t)n.textContent=t;return n;}
 function btn(c,t,f){const n=el('button',c,t);n.type='button';n.addEventListener('click',f);return n;}
@@ -23,7 +23,7 @@ const controls=el('div','vb-tools');controls.setAttribute('role','group');contro
 const rotate=btn('','Girar',()=>{if(data.cells[sel]&&!move){commit(()=>{data.cells[sel].r=(data.cells[sel].r+1)%4;},'Peça girada.');}else{rot=(rot+1)%4;say('Rotação da próxima peça: '+rot*90+' graus.');}});
 const mover=btn('','Mover',()=>{move=!move;say(move?'Escolha uma casa vazia para mover.':'Movimento cancelado.');});
 const erase=btn('','Retirar',()=>{const i=sel;sel=-1;move=false;commit(()=>{data.cells[i]=null;},'Peça retirada.');});
-const undo=btn('','Desfazer',()=>{if(!history.length)return;data.cells=history.pop();sel=-1;move=false;persist();window.autosaveSoon?.();say('Última alteração desfeita.');});
+const undo=btn('','Desfazer',()=>{if(!history.length)return;data.cells=history.pop();sel=-1;move=false;persist();say('Última alteração desfeita.');});
 controls.append(rotate,mover,erase,undo);panel.append(controls);
 const status=el('p','vb-status');status.setAttribute('role','status');panel.append(status);
 const foot=el('footer','vb-foot'),save=el('span','vb-save');foot.append(save,btn('vb-done','Voltar ao vale',close));panel.append(foot);
@@ -39,7 +39,7 @@ function close(){if(!active)return;active=false;window.panelOpen=oldPanel;overla
 window.addEventListener('keydown',e=>{if(!active)return;e.stopImmediatePropagation();if(e.key==='Escape'){e.preventDefault();close();return;}
 if(e.key==='Tab'){const a=[...panel.querySelectorAll('button:not([disabled])')],i=a.indexOf(document.activeElement);if((e.shiftKey&&i<=0)||(!e.shiftKey&&i>=a.length-1)){e.preventDefault();a[e.shiftKey?a.length-1:0].focus();}return;}
 const step={ArrowUp:-lot.cols,ArrowDown:lot.cols,ArrowLeft:-1,ArrowRight:1}[e.key],i=slots.indexOf(document.activeElement);if(step&&i>=0){e.preventDefault();slots[Math.max(0,Math.min(size-1,i+step))].focus();}},true);
-function refresh(){const p=window.player;access.hidden=!(p&&p.x>270&&p.x<820&&p.y>1270&&p.y<1798&&window.state==='play'&&window.scene==='world'&&!window.panelOpen&&!window.dialogOpen);}
+function refresh(){const p=window.player;access.hidden=!(p&&p.x>270&&p.x<820&&p.y>1890&&p.y<2430&&window.state==='play'&&window.scene==='world'&&!window.panelOpen&&!window.dialogOpen);}
 refresh();setInterval(refresh,180);update();
 function draw(ox,oy){const g=window.ctx;if(!g)return;const a=lot.x-ox,b=lot.y-oy,s=lot.size;
 function box(x,y,w,h,r,color,edge){g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=color;g.fill();if(edge){g.strokeStyle=edge;g.stroke();}}

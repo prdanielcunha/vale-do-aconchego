@@ -4,7 +4,10 @@
     setItem:(k,v)=>window.localStorage.setItem(k,v)
   });
   const later='vale-vitral-resume-v4';
-  let current=null, pane='', from=null, tab='farm', message='';
+  const prefs=ValeOptions.create({getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)});
+  let options=prefs.read(), lastWrite=Date.now(), stopping=false;
+  muted=options.muted;updateSoundBtns();document.body.dataset.hudStyle=options.hud;
+  let current=null, pane='', from=null, tab='farm', message='', feedId=null;
   const modal=document.createElement('dialog');
   modal.id='valeDesk';modal.setAttribute('aria-labelledby','deskTitle');
   document.body.append(modal);
@@ -24,11 +27,37 @@
     try{fn();}catch(e){say(e.name==='QuotaExceededError'?'O espaço do navegador acabou. Copie um código de segurança antes de sair.':e.message||'Não foi possível salvar neste aparelho.');}
   }
   function record(){return {code:makeSaveCode(),savedAt:Date.now(),name:player.name,day,level:player.level};}
-  function autosave(){
-    if(current===null||state!=='play')return false;
-    try {const d=store.read();if(!d.slots[current])return false;
-      store.save(current,record(),{replace:true,makeActive:true});return true;
-    }catch{return false;}
+  function saveNow(){
+    if(stopping||state!=='play')throw Error('Abra um jogo para salvar.');
+    const d=store.read();
+    if(current===null){
+      const slot=firstFree(d);
+      if(slot<0)throw Error('Os seis espaços estão ocupados. Abra Salvamentos para exportar uma cópia.');
+      store.save(slot,record(),{newSlot:true,makeActive:true});current=slot;
+    }else{
+      if(!d.slots[current])throw Error('O espaço ativo não está mais disponível. Exporte um código antes de sair.');
+      store.save(current,record(),{replace:true,makeActive:true});
+    }
+    lastWrite=Date.now();title();
+  }
+  function timedSave(){
+    if(stopping||current===null||state!=='play'||modal.open||document.hidden||!prefs.due(options.minutes,lastWrite,Date.now()))return;
+    try{saveNow();}catch{
+      lastWrite=Date.now();
+      say('O salvamento automático falhou. Exporte uma cópia em Salvamentos.');
+    }
+  }
+  setInterval(timedSave,1000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)timedSave();});
+  let savedMark;
+  function quick(){
+    try{
+      saveNow();
+      if(modal.open){say('Progresso salvo neste navegador.');return;}
+      $('quickSaveBtn').dataset.saved='true';$('quickSaved').textContent='Salvo';
+      clearTimeout(savedMark);
+      savedMark=setTimeout(()=>{delete $('quickSaveBtn').dataset.saved;$('quickSaved').textContent='';},1900);
+    }catch(e){if(!modal.open)show('saves');say(e.message||'Não foi possível salvar. Exporte uma cópia.');}
   }
   function firstFree(d){return d.slots.indexOf(null);}
   function title(){
@@ -53,16 +82,15 @@
     if(!sv)throw Error('Este espaço está vazio.');
     prepare(sv.code);
     if(state==='play'){
-      if(current!==null&&!autosave())throw Error('Não consegui guardar o progresso aberto. Copie o código antes de trocar.');
       sessionStorage.setItem(later,String(i));
-      // Stop the pagehide writer after switching the target; it must not overwrite the destination.
-      current=null;
+      // Restoring the current slot must never replace it with the unsaved session.
+      stopping=true;
       location.reload();return;
     }
     if(!loadSaveCode(sv.code))throw Error('Não consegui abrir este progresso. Ele não foi apagado.');
-    store.activate(i);current=i;close();
+    store.activate(i);current=i;lastWrite=Date.now();close();
     $('nameInput').value=player.name;
-    enterGame('Bem-vindo de volta, '+player.name+'.');autosaveSoon();
+    enterGame('Bem-vindo de volta, '+player.name+'.');
   }
   function start(){
     if(state!=='create')return;
@@ -70,8 +98,8 @@
       const i=firstFree(store.read());
       if(i<0){show('saves');say('Os seis espaços estão ocupados. Exporte e libere um deles para começar outro jogo.');return;}
       player.name=$('nameInput').value.trim().slice(0,14)||(look.gender==='menina'?'Luna':'Kael');
-      window.VitralBuild?.clear();
-      store.save(i,record(),{newSlot:true,makeActive:true});current=i;
+      window.ValeField?.load(null,[],0);
+      store.save(i,record(),{newSlot:true,makeActive:true});current=i;lastWrite=Date.now();
       close();enterGame('Bem-vindo ao Vale, '+player.name+'.');
     }catch(e){
       if(!lsAvailable()&&state==='create'){
@@ -92,20 +120,23 @@
   });
   modal.addEventListener('click',e=>{if(e.target===modal)close();});
   function show(name){
-    if(!modal.open){from=document.activeElement;modal.showModal();}
+    const open=modal.open;
+    if(!open)from=document.activeElement;
     if(state==='play'){panelOpen=true;keys={};joyVec.x=joyVec.y=0;}
     pane=name;message='';draw();
+    if(!open)modal.showModal();
+    modal.querySelector('.desk-close')?.focus({preventScroll:true});
   }
   let lastHUD='';
   function syncHUD(){
     const hidden=state!=='play'||panelOpen||dialogOpen||menuOpen||decorMode;
-    const sig=String(hidden);
-    if(sig!==lastHUD){$('bagBtn').hidden=hidden;lastHUD=sig;}
+    const sig=String(hidden)+'/'+menuOpen;
+    if(sig!==lastHUD){$('hudRail').hidden=hidden&&!menuOpen;lastHUD=sig;}
   }
   function shell(){
     modal.replaceChildren();
     const header=el('header','desk-header');
-    const a=el('div');a.append(el('small','desk-eyebrow','VITRAL VIVO · DIÁRIO DO VALE'),el('h2','',pane==='saves'?'Salvamentos':'Inventário'));
+    const a=el('div');a.append(el('small','desk-eyebrow','VITRAL VIVO · DIÁRIO DO VALE'),el('h2','',pane==='saves'?'Salvamentos':pane==='settings'?'Configurações':pane==='camera'?'Câmera':pane==='status'?'Herói e efeitos':'Inventário'));
     a.lastChild.id='deskTitle';
     const x=button('×',close,'desk-close');x.setAttribute('aria-label','Fechar');
     header.append(a,x);
@@ -153,9 +184,10 @@
     const ongoing=state==='play';
     const first=el('div','desk-summary');
     const here=current!==null?data.slots[current]:null;
-    first.append(el('strong','',here?'Salvamento automático ativo':'Seu progresso, do seu jeito'),
+    first.append(el('strong','',here?(options.minutes?'Automático a cada '+options.minutes+' min':'Salvamento automático desligado'):'Seu progresso, do seu jeito'),
       el('p','',here?'Espaço '+(current+1)+' · '+here.title+' · neste aparelho':ongoing?'Sem espaço ativo. Guarde uma cópia do código.':'Até seis jogos independentes neste navegador. O jogo público não usa estes espaços.'));
-    if(ongoing&&here)first.append(button('Salvar agora',()=>{if(writeAutoSave()){message='Progresso salvo agora.';draw();}else say('Não foi possível salvar. Exporte seu código antes de sair.');},'primary'));
+    if(ongoing)first.append(button('Salvar agora',quick,'primary'));
+    first.append(button('Configurações',()=>show('settings')));
     body.append(first);
     const list=el('div','desk-slots');
     data.slots.forEach((sv,i)=>{
@@ -171,7 +203,11 @@
       top.append(pin,text);card.append(top);
       const actions=el('div','desk-actions'),inline=el('div','desk-inline');card.append(actions,inline);
       if(sv){
-        if(current!==i)actions.append(button('Continuar',()=>safe(()=>loadAt(i)),'primary'));
+        if(ongoing)actions.append(button('Restaurar',()=>{
+          miniForm(inline,'',null,()=>loadAt(i),'Restaurar salvamento');
+          inline.prepend(el('p','','Abrir “'+sv.title+'”? O progresso ainda não salvo da partida atual será descartado.'));
+        },'primary'));
+        else actions.append(button('Continuar',()=>safe(()=>loadAt(i)),'primary'));
         actions.append(button('Renomear',()=>miniForm(inline,'Nome do salvamento',sv.title,name=>{store.rename(i,name);message='Nome atualizado.';title();draw();},'Salvar nome')));
         if(ongoing&&current!==i)actions.append(button('Substituir',()=>{miniForm(inline,'',null,()=>{
           store.save(i,record(),{name:sv.title,replace:true});message='Cópia atualizada. Seu espaço ativo não mudou.';draw();
@@ -182,7 +218,7 @@
         card.append(detail('Copiar código deste espaço',d=>{const f=formField(d,'textarea','Código de segurança',sv.code);f.readOnly=true;d.append(button('Copiar código',()=>copy(f)));}));
       }else if(ongoing){
         actions.append(button('Salvar cópia aqui',()=>miniForm(inline,'Nome da cópia (opcional)','',name=>{
-          store.save(i,record(),{name,newSlot:true,makeActive:current===null});if(current===null)current=i;
+          store.save(i,record(),{name,newSlot:true,makeActive:current===null});if(current===null){current=i;lastWrite=Date.now();}
           message='Progresso guardado no espaço '+(i+1)+'.';draw();
         },'Salvar cópia')));
       }
@@ -191,10 +227,8 @@
     body.append(list);
     if(ongoing)body.append(detail('Exportar o jogo aberto',d=>{const f=formField(d,'textarea','Código de segurança',record().code);f.readOnly=true;d.append(button('Copiar código',()=>copy(f)));}));
     body.append(detail('Importar um código',d=>{const f=formField(d,'textarea','Cole o código VALE4 ou VALE3');d.append(button('Importar em um espaço vazio',()=>safe(()=>importCode(f.value)),'primary'));}));
-    if(ongoing)body.append(button('Voltar à tela inicial',()=>safe(()=>{
-      if(current!==null&&!writeAutoSave())throw Error('Não consegui salvar. Copie seu código antes de sair.');
-      if(current===null)throw Error('Guarde seu progresso em um espaço antes de sair.');
-      location.reload();
+    if(ongoing)body.append(button('Salvar e voltar à tela inicial',()=>safe(()=>{
+      saveNow();stopping=true;location.reload();
     })));
   }
   const categories={farm:'Fazenda',materials:'Materiais',supplies:'Consumíveis',gear:'Equipamentos',home:'Decoração'};
@@ -206,26 +240,75 @@
       b.setAttribute('aria-pressed',String(tab===key));b.dataset.tab=key;nav.append(b);
     }
     const balance=el('div','desk-summary');
-    balance.append(el('strong','',coins.toLocaleString('pt-BR')+' moedas'),el('p','','Abra uma categoria para ver onde cada item é usado.'));
+    balance.append(el('strong','',coins.toLocaleString('pt-BR')+' moedas'),
+      el('p','','Vida '+Math.ceil(player.hp)+'/'+player.maxHp+' · Mana '+Math.ceil(mana)+'/100 · Energia '+Math.ceil(energy)+'/'+energyMax));
     body.append(balance,nav);
     const rows=[];
-    const add=(icon,name,desc,n)=>{if(n>0)rows.push({icon,name,desc,n});};
+    const add=(icon,name,desc,n,action=null)=>{if(n>0)rows.push({icon,name,desc,n,action});};
+    function apply(id,fn,msg){
+      const before=modal.scrollTop;fn();updateHUD();
+      message=msg;draw();
+      modal.scrollTop=before;
+      (modal.querySelector('[data-action="'+id+'"]:not(:disabled)')||modal.querySelector('[data-tab="'+tab+'"]'))?.focus({preventScroll:true});
+    }
+    function potionWhy(k){
+      if(k==='vida'&&player.hp>=player.maxHp)return 'Vida cheia';
+      if(k==='mana'&&mana>=100)return 'Mana cheia';
+      if(k==='energia'&&energy>=energyMax)return 'Energia cheia';
+      if(k==='resistencia'&&resistT>0)return 'Efeito ativo';
+      if(k==='vento'&&(windArmed||delivery?.wind))return 'Efeito ativo';
+      return '';
+    }
     if(tab==='farm'){
       const cropIcons={morango:'🍓',abobora:'🎃',flor:'✿'};
       for(const [id,c] of Object.entries(CROPS)){
-        add('◈','Semente de '+c.name,'Plante e regue no canteiro.',seeds[id]);
+        add('◈','Semente de '+c.name,'Plante e regue no canteiro.',seeds[id],{
+          id:'seed-'+id,label:selectedSeed===id?'Selecionada':'Selecionar',disabled:selectedSeed===id,active:selectedSeed===id,
+          run:()=>apply('seed-'+id,()=>{selectedSeed=id;},c.name+' será usada no próximo plantio.')
+        });
         add(cropIcons[id],c.name,'Colheita. Venda na vendinha da Lina.',harvest[id]);
       }
+      for(const [id,f] of Object.entries(ValeWaters.fish))add('◇',f.name,'Peixe do vale. A Lina paga '+f.price+' moedas por unidade.',ValeField.stock[id]||0);
     }else if(tab==='materials'){
       for(const [k,v] of Object.entries(MAT_INFO))add(v.icon,v.name,materialDesc[k]||'Material de fabricação.',mats[k]);
       add('✦','Essência','Use para fabricar poções.',essence);
       add('✧','Essência Aurora','Use no treinamento de Luminhos.',essenceAurora);
       add('◆','Pedra de Habilidade','Melhora habilidades dos Luminhos no álbum.',skillStones);
     }else if(tab==='supplies'){
-      for(const [k,v] of Object.entries(POTIONS))add('⚗',v.name,v.desc,potions[k]);
-      for(const [k,v] of Object.entries(FOODS))add(v.icon,v.name,v.desc+' · alimento de Luminho.',foods[k]);
+      for(const [k,v] of Object.entries(POTIONS)){
+        const why=potionWhy(k);
+        add('⚗',v.name,v.desc,potions[k],{id:'potion-'+k,label:why||'Usar',disabled:!!why,
+          run:()=>{if(potions[k]>0&&!potionWhy(k))apply('potion-'+k,()=>usePotion(k),v.name+' usada.');}});
+      }
+      const pets=followingFriends();
+      const target=pets.find(fr=>String(fr.id)===feedId)||pets[0];
+      if(pets.length>1){
+        const lbl=el('label','desk-feed','Dar comida para '),select=el('select');
+        for(const fr of pets){const opt=el('option','',fr.name);opt.value=String(fr.id);select.append(opt);}
+        select.value=String(target.id);select.onchange=()=>{feedId=select.value;draw();modal.querySelector('.desk-feed select')?.focus();};
+        lbl.append(select);body.append(lbl);
+      }
+      for(const [k,v] of Object.entries(FOODS)){
+        const why=!target?'Sem Luminho seguindo':target.satiety>=100?'Luminho sem fome':'';
+        add(v.icon,v.name,v.desc+' · alimento de Luminho'+(target?' · '+target.name+': saciedade '+Math.round(target.satiety)+'/100.':'.'),
+          foods[k],{id:'feed-'+k,label:why||'Alimentar',disabled:!!why,
+          run:()=>{if(followingFriends().includes(target)&&target.satiety<100&&foods[k]>0)
+            apply('feed-'+k,()=>feedFriendFromBag(target,k),target.name+' comeu '+v.name+'.');}});
+      }
     }else if(tab==='gear'){
-      for(const k of Object.keys(ownedEquip)){const v=EQUIP[k];if(v&&k!=='nenhum')add(v.icon,v.name,(equip[v.slot]===k?'Equipado · ':'')+v.desc,1);}
+      const active=el('div','desk-equipped');active.setAttribute('aria-label','Equipamento atual');
+      for(const [slot,label] of Object.entries({weapon:'Arma',armor:'Roupa',hat:'Cabeça'})){
+        const k=equip[slot],v=EQUIP[k];const u=el('div','desk-equipped-slot');u.append(el('small','',label),el('strong','',k==='nenhum'?'Sem chapéu':(v?.name||'Vazio')));active.append(u);
+      }
+      body.append(active);
+      for(const k of Object.keys(ownedEquip)){
+        const v=EQUIP[k];if(!v||k==='nenhum')continue;
+        const on=equip[v.slot]===k,ch=v.slot==='hat'&&on;
+        const cmp=equipCompareText(k);
+        add(v.icon,v.name,v.desc+' · '+equipStatText(k)+(on?'':' · '+cmp),1,
+          {id:'wear-'+k,label:ch?'Retirar':on?'Equipado':'Equipar',disabled:on&&!ch,active:on,
+            run:()=>{if(ownedEquip[k])apply('wear-'+k,()=>{equip[v.slot]=ch?'nenhum':k;sfx.heart();},ch?'Chapéu retirado.':v.name+' equipado.');}});
+      }
       for(const [k,v] of Object.entries(ACCESSORIES))add(v.icon,v.name,v.desc,ownedAccessories[k]);
       add('🎒','Mochilinha do Asinha','Leva mais tipos em cada entrega.',Number(gear.mochilinha));
       add('▧','Saco Reforçado','Leva mais unidades por pilha.',Number(gear.saco));
@@ -238,14 +321,90 @@
     }
     if(!rows.length){body.append(el('p','desk-empty','Você ainda não tem itens nesta categoria.'));return;}
     const list=el('div','desk-items');list.setAttribute('role','list');
-    rows.forEach(({icon,name,desc,n})=>{
-      const c=el('article','desk-item');c.setAttribute('role','listitem');
+    rows.forEach(({icon,name,desc,n,action})=>{
+      const c=el('article','desk-item'+(action?.active?' desk-item-active':''));c.setAttribute('role','listitem');
       const a=el('span','desk-icon',icon);a.setAttribute('aria-hidden','true');
-      const b=el('div');b.append(el('strong','',name),el('small','',desc));c.append(a,b,el('span','desk-qty','×'+n));list.append(c);
+      const b=el('div','desk-item-main');b.append(el('strong','',name),el('small','',desc));
+      if(action?.active)b.append(el('span','desk-item-state',action.id.startsWith('seed-')?'✓ SEMENTE ATIVA':'✓ EQUIPADO'));
+      c.append(a,b);
+      const right=el('div','desk-item-action');right.append(el('span','desk-qty','×'+n));
+      if(action){
+        const k=button(action.label,action.run,action.disabled?'':'primary');
+        k.disabled=Boolean(action.disabled);k.dataset.action=action.id;
+        k.setAttribute('aria-label',action.label+': '+name);right.append(k);
+      }
+      c.append(right);list.append(c);
     });
     body.append(list);
   }
-  function draw(){const b=shell();if(pane==='inventory')inventory(b);else saves(b);}
+  function settings(body){
+    const intro=el('div','desk-summary');
+    const save=button('Salvar agora',quick,'primary');save.hidden=state!=='play';
+    intro.append(el('strong','','Seu progresso'),el('p','','Os salvamentos ficam neste navegador. Para levar a partida a outro aparelho, exporte o código em Salvamentos.'),save,button('Ver e restaurar salvamentos',()=>show('saves')));
+    const row=el('label','desk-field','Salvar automaticamente'),select=el('select');
+    for(const n of ValeOptions.intervals){
+      const opt=el('option','',n?'A cada '+n+(n===1?' minuto':' minutos'):'Desligado');opt.value=String(n);select.append(opt);
+    }
+    select.value=String(options.minutes);
+    select.onchange=()=>{
+      try{options=prefs.set({minutes:+select.value});lastWrite=Date.now();say(options.minutes?'Salvamento automático ativado.':'Salvamento automático desligado.');}
+      catch(e){select.value=String(options.minutes);say('Não foi possível guardar a configuração.');}
+    };
+    row.append(select);
+    const sound=el('label','desk-toggle','Som do jogo'),check=el('input');check.type='checkbox';check.checked=!muted;
+    check.onchange=()=>{try{options=prefs.set({muted:!check.checked});muted=options.muted;updateSoundBtns();say('Som atualizado.');}catch{check.checked=!muted;say('Não foi possível guardar a configuração.');}};
+    const display=el('label','desk-field','Interface da partida'),mode=el('select');mode.id='hudPreference';
+    for(const [id,name] of [['compact','Compacta e contextual'],['expanded','Com mapa e objetivo visíveis']]){
+      const opt=el('option','',name);opt.value=id;mode.append(opt);
+    }
+    mode.value=options.hud;
+    mode.onchange=()=>{try{options=prefs.set({hud:mode.value});document.body.dataset.hudStyle=options.hud;say('Interface atualizada.');}catch{mode.value=options.hud;say('Não foi possível guardar a configuração.');}};
+    display.append(mode);
+    sound.append(check);body.append(intro,row,display,sound);
+  }
+  function currentEffects(){
+    return ValeHeroStatus.effects({resistance:resistT,wind:windArmed,windTrip:delivery?.wind&&delivery.remain,guarded:player.iframe,energy});
+  }
+  let statusSig='',detailSig='';
+  function syncStatus(){
+    const list=currentEffects(), compact=list.map(x=>[x.id,x.time].join(':')).join('|'), preview=$('heroEffects');
+    if(statusSig!==compact){
+      statusSig=compact;preview.hidden=!list.length;
+      preview.replaceChildren(...list.map(x=>{
+        const n=el('span','hero-chip '+x.kind,x.icon+(x.time?' '+x.time:''));
+        n.title=x.short;n.setAttribute('aria-label',x.short+(x.time?' '+x.time:''));return n;
+      }));
+    }
+    const info=modal.querySelector('#deskEffectList');
+    if(info&&(detailSig!==compact||!info.childNodes.length)){detailSig=compact;fillEffects(info,list);}
+  }
+  function fillEffects(list,items){
+    list.replaceChildren();
+    if(!items.length){list.append(el('li','','Nenhum efeito ativo no momento.'));return;}
+    for(const x of items)list.append(el('li',x.kind,x.icon+' '+x.short+(x.time?' · '+x.time:'')+': '+x.detail));
+  }
+  function heroStatus(body){
+    const intro=el('div','desk-summary');
+    intro.append(el('strong','',player.name+' · Nível '+player.level+' · '+heroTitle()),
+      el('p','','Vida '+Math.ceil(player.hp)+' / '+player.maxHp+' · Mana '+Math.floor(mana)+' / 100 · XP '+player.xp+' / '+player.level*40));
+    const stats=el('dl','desk-hero-stats');
+    for(const [name,value] of [['Energia',Math.floor(energy)+' / '+energyMax],['Ataque',player.dmg+weaponDmgBonus()],['Defesa',totalDef()],['Aconchego',comfort()],['Dia',day],['Moedas',coins.toLocaleString('pt-BR')]])stats.append(el('dt','',name),el('dd','',String(value)));
+    const list=el('ul','desk-effect-list');list.id='deskEffectList';fillEffects(list,currentEffects());
+    body.append(intro,stats,el('h3','','Efeitos ativos'),list);
+  }
+  function camera(body){
+    const box=el('div','desk-summary');
+    box.append(el('strong','','Ajuste a distância da câmera'),el('p','','No celular, você também pode aproximar ou afastar com dois dedos.'));
+    const row=el('div','desk-actions');
+    row.append(button('Aproximar',()=>changeZoom(1.18)),button('Afastar',()=>changeZoom(1/1.18)));
+    if(fsSupported())row.append(button('Tela cheia',()=>{toggleFullscreen();close();}));
+    box.append(row);body.append(box);
+    function changeZoom(factor){const was=panelOpen;try{panelOpen=false;nudgeZoom(factor);say('Zoom ajustado.');}finally{panelOpen=was;}}
+  }
+  function draw(){const b=shell();if(pane==='inventory')inventory(b);else if(pane==='settings')settings(b);else if(pane==='camera')camera(b);else if(pane==='status')heroStatus(b);else saves(b);}
+  $('quickSaveBtn').onclick=quick;
+  $('playerCard').onclick=()=>{if(state==='play'&&!panelOpen&&!dialogOpen&&!menuOpen)show('status');};
+  $('playerCard').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();$('playerCard').click();}};
   $('bagBtn').onclick=()=>show('inventory');
   $('startBtn').onclick=start;
   $('saveSlotsTitle').onclick=()=>show('saves');
@@ -253,7 +412,7 @@
   $('startBtn').after(entrySaveBtn);
   $('continueBtn').onclick=()=>safe(()=>{const d=store.read(),sv=recent();const i=d.active??d.slots.findIndex(v=>v&&v.code===sv?.code);loadAt(i);});
   $('loadBtnCreate').onclick=()=>safe(()=>importCode($('loadCodeCreate').value));
-  window.ValeDesk={recent,title,autosave,show,isOpen:()=>modal.open,syncHUD};
+  window.ValeDesk={recent,title,show,syncHUD,syncStatus,isOpen:()=>modal.open,persistSound:()=>{try{options=prefs.set({muted});}catch{}}};
   title();
   try{const resume=sessionStorage.getItem(later);if(resume!==null){sessionStorage.removeItem(later);safe(()=>loadAt(+resume));}}catch{}
 })();
