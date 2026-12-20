@@ -11,7 +11,7 @@
 <meta name="color-scheme" content="light">
 <link rel="icon" href="data:,">
 <title>Reino de Cristal · Vitral Vivo</title>
-<meta name="vale-release" content="25.0.1">
+<meta name="vale-release" content="29.0.0">
 <style>
   /* regra de jogabilidade: segurar/tocar duas vezes nunca seleciona nem dá zoom do navegador */
   *,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent;
@@ -288,8 +288,8 @@
   #previewTurn button{width:46px;height:42px;border-radius:50%;border:2.5px solid #17324a;background:rgba(255,253,244,.92);font-weight:900;font-size:17px;color:#17324a;box-shadow:0 3px 0 rgba(23,50,74,.4)}
 </style>
 <link rel="stylesheet" href="./vitral.css?v=23.0.0"><link rel="stylesheet" href="./view-fit.css?v=23.0.0"><link rel="stylesheet" href="./build.css?v=23.0.0">
-<link rel="stylesheet" href="./classes.css?v=25.0.0"><link rel="stylesheet" href="./combat.css?v=23.0.0"><link rel="stylesheet" href="./entry.css?v=23.0.0"><script src="./target-core.js?v=23.0.0"></script><script src="./bosque.js?v=23.0.0"></script><script src="./vale-audio.js?v=23.0.0"></script><script src="./vale-life.js?v=23.0.0"></script><script src="./action-core.js?v=23.0.0"></script><script src="./hero-status.js?v=23.0.0"></script><script src="./save-options.js?v=23.0.0"></script>
-<script src="./terrain-config.js?v=23.0.0"></script><script src="./water-model.js?v=23.0.0"></script><script src="./cover.js?v=23.0.0"></script><script src="./map-plan.js?v=23.0.0"></script><script src="./field-model.js?v=23.0.0"></script><link rel="stylesheet" href="./field.css?v=23.0.0"><script src="./town-market.js?v=23.0.0"></script>
+<link rel="stylesheet" href="./classes.css?v=28.0.1"><link rel="stylesheet" href="./talents.css?v=29.0.0"><link rel="stylesheet" href="./combat.css?v=23.0.0"><link rel="stylesheet" href="./entry.css?v=23.0.0"><script src="./target-core.js?v=23.0.0"></script><script src="./bosque.js?v=23.0.0"></script><script src="./vale-audio.js?v=23.0.0"></script><script src="./vale-life.js?v=23.0.0"></script><script src="./action-core.js?v=23.0.0"></script><script src="./hero-status.js?v=23.0.0"></script><script src="./save-options.js?v=23.0.0"></script>
+<script src="./terrain-config.js?v=23.0.0"></script><script src="./water-model.js?v=27.0.1"></script><script src="./cover.js?v=23.0.0"></script><script src="./map-plan.js?v=23.0.0"></script><script src="./field-model.js?v=23.0.0"></script><link rel="stylesheet" href="./field.css?v=23.0.0"><script src="./town-market.js?v=23.0.0"></script>
 </head>
 <body>
 <div id="wrap">
@@ -356,7 +356,7 @@
       <button class="menuItem" id="menuSeed">🌱 Semente<small id="menuSeedSub">trocar (Q)</small></button>
       <button class="menuItem" id="menuSound">🔊 Som<small id="menuSoundSub">ligado — toque para silenciar</small></button>
     </div>
-    <label class="class-option">Classe de combate<select id="classMenu" aria-label="Trocar classe em área segura"></select><small>Troque em área segura, sem alterar sua fazenda.</small></label><div id="menuInv" style="margin-top:14px"></div>
+    <button type="button" id="classMenu" class="class-open"><span>Classe de combate</span><strong id="classCurrentMenu">Aventureiro</strong><b aria-hidden="true">›</b></button><button type="button" id="talentMenu" class="class-open"><span>Talentos e runas</span><strong>Árvore de classe</strong><b aria-hidden="true">›</b></button><div id="menuInv" style="margin-top:14px"></div>
     <div id="resRow">
       <span class="chip" id="resCoins">🪙 0</span><span class="chip" id="resDay">Dia 1</span>
       <span class="chip" id="resHarvest">🧺 0</span><span class="chip" id="resEssence">✦ 0</span>
@@ -399,7 +399,30 @@
     </div>
   </div>
 
-  <div id="create">
+  <dialog id="classGallery" class="class-gallery" aria-labelledby="galleryTitle">
+ <header class="gallery-top"><div><p>REINO DE CRISTAL</p><h2 id="galleryTitle">Escolha sua classe</h2></div><button id="classGalleryClose" type="button" aria-label="Fechar classes">×</button></header>
+ <nav id="classCards" aria-label="Escolher classe"></nav>
+ <div class="gallery-body">
+   <div class="gallery-stage">
+     <span class="stage-label">CAMPO DE TREINO</span><canvas id="galleryHero" width="520" height="300" aria-label="Demonstração visual da classe"></canvas>
+     <button id="classGalleryDemo" type="button">▶ Ver golpe</button>
+   </div>
+   <div class="gallery-detail">
+     <div class="gallery-copy"><small id="classRole"></small><h3 id="className"></h3><p id="classSummary"></p></div>
+     <p class="moves-label" id="movesLabel">TOQUE PARA TESTAR NO PALCO</p>
+     <div id="classSkills" role="group" aria-labelledby="movesLabel"></div>
+     <p id="classMoveInfo" aria-live="polite"></p>
+   </div>
+ </div>
+ <footer class="gallery-bottom"><button id="classGalleryClassic" type="button">Modo clássico</button><button id="classGalleryApply" type="button">Escolher classe</button></footer>
+</dialog>
+
+<dialog id="talentDialog" class="talent-dialog" aria-labelledby="talentTitle">
+  <header><div><span>REINO DE CRISTAL · PROGRESSÃO</span><h2 id="talentTitle">Talentos e runas</h2></div><button id="talentClose" type="button" aria-label="Fechar">×</button></header>
+  <div id="talentBody"></div>
+  <footer id="talentNotice" aria-live="polite"></footer>
+</dialog>
+<div id="create">
     <div class="card">
       <header class="previewSide">
         <div class="title-lockup"><span class="sub">VALE DO ACONCHEGO</span><h1>Reino de<br>Cristal</h1></div>
@@ -422,7 +445,7 @@
             <div class="entry-field"><span>Traje</span><div class="opts" id="outfitColors" role="group" aria-label="Cor do traje"></div></div>
           </div>
           <div hidden aria-hidden="true"><div id="hairOpts"></div><div id="hairColors"></div><div id="skinColors"></div><div id="eyeColors"></div></div>
-          <div id="classEntry" class="class-option"><label for="classChoice">Classe de combate</label><select id="classChoice"></select><small id="classDesc"></small></div><div class="entry-actions">
+          <button type="button" id="classEntry" class="class-open"><span>Classe de combate</span><strong id="classCurrentEntry">Aventureiro</strong><b aria-hidden="true">›</b></button><div class="entry-actions">
             <div id="continueBox" hidden><button id="continueBtn" class="entry-primary">Continuar aventura</button><small id="continueSub"></small><strong id="continueTitle" hidden></strong></div>
             <button id="startBtn" class="entry-primary">Entrar no Vale</button>
           </div>
@@ -521,7 +544,7 @@ function isTextField(el){
 /* rolagem só dentro de painéis/criação; no mapa e no HUD, o dedo é do jogo */
 document.addEventListener('touchmove',function(e){
   if(isTextField(e.target))return;
-  var scrollable=e.target.closest&&e.target.closest('.panel,#create,#valeDesk');
+  var scrollable=e.target.closest&&e.target.closest('.panel,#create,#valeDesk,#classGallery,#talentDialog');
   if(e.touches.length>1||!scrollable)e.preventDefault();
 },{passive:false});
 /* pinça de dois dedos sobre o mapa = zoom da câmera do jogo.
@@ -1136,7 +1159,9 @@ function currentAim(){
 }
 function readyAction(name,dir){
   const [duration,release]=ValeAction.timing[name];
-  player.cast={name,dir,elapsed:0,duration,release,fired:false,weapon:window.ValeClasses?.weapon()||equip.weapon,scene};
+  const role=window.ValeClasses?.id;
+  const visualKind=window.ValeClasses?.visual(role,name)||name;
+  player.cast={name,visualKind,dir,elapsed:0,duration,release,fired:false,weapon:window.ValeClasses?.weapon()||equip.weapon,scene};
   player.atkDir=ValeAction.direction(dir,player.dir);player.dir=player.atkDir;
   player.atkT=duration;player.heading=dir;
   if(dir.x)player.face=dir.x>0?1:-1;
@@ -1159,18 +1184,19 @@ function attack(buffered,manual){
   readyAction(kind,dir);
   player.attackVector=dir;player.atkCd=ValeAction.timing[kind][0];
 }
-function shoot(kind,dir,speed,life,dmg){
+function shoot(kind,dir,speed,life,dmg,token){
   let src=ValeFX.socket(player.x,player.y,dir,kind);
   const blocked=coverBetween(player.x,player.y,src.x,src.y,true);
   if(blocked){ValeFX.begin('impact',blocked.x,blocked.y,dir,{tint:kind,z:src.z});return;}
   ValeFX.begin('origin',src.x,src.y,dir,{z:src.z,tint:kind});
-  projectiles.push(ValeFX.shot(kind,src,dir,speed,life,dmg));
+  const shot=ValeFX.shot(kind,src,dir,speed,life,dmg);shot.talent=token;projectiles.push(shot);
 }
 function releaseAttack(kind,dir){
   gameSound(kind);combatCue();
+  const token=window.ValeTalents?.beforeAction('basic');
   if(kind==='arrow'||kind==='magic'){
     shoot(kind,dir,kind==='arrow'?640:480,kind==='arrow'?.85:.95,
-      Math.max(4,Math.round((player.dmg+weaponDmgBonus())*(window.ValeClasses?.basicDmg()||1)*(kind==='magic'?1.15:1))));
+      Math.max(4,Math.round((player.dmg+weaponDmgBonus())*(window.ValeClasses?.basicDmg()||1)*(kind==='magic'?1.15:1))),token);
     return;
   }
   const hitRays=ValeAction.radial((...p)=>coverBetween(...p,true),player.x,player.y,84);
@@ -1182,7 +1208,8 @@ function releaseAttack(kind,dir){
     if(!ValeAction.hit(dx,dy,e.r,dir,91)||coverBetween(player.x,player.y,e.x,e.y,true))return;
     hitAny=true;
     const crit=Math.random()<0.15;
-    const dmg=Math.round((player.dmg+weaponDmgBonus())*(window.ValeClasses?.basicDmg()||1)*(0.85+Math.random()*0.4)*(crit?1.8:1));
+    let dmg=Math.round((player.dmg+weaponDmgBonus())*(window.ValeClasses?.basicDmg()||1)*(0.85+Math.random()*0.4)*(crit?1.8:1));
+    dmg=window.ValeTalents?.hit(e,dmg,token).dmg??dmg;
     e.hp-=dmg;e.flash=0.12;disturbMonster(e);
     ValeFX.begin('impact',e.x,e.y,dir,{tint:'blade',z:isBoss?76:30});
     floater(e.x,e.y-e.r-16,(crit?'CRIT ':'')+dmg,crit?'#ff9500':'#ffffff',crit?24:18);
@@ -1190,7 +1217,10 @@ function releaseAttack(kind,dir){
     if(!isBoss){const a=e.x,b=e.y;e.x+=dx/(d||1)*26;e.y+=dy/(d||1)*26;collide(e,a,b);}
     if(e.hp<=0){isBoss?killBoss():killSlime(e);}
   }
-  slimes.forEach(s=>tryHit(s,false));if(boss.awake)tryHit(boss,true);
+  if(window.ValeClasses?.id==='rogue'){
+    const list=slimes.concat(boss.awake?[boss]:[]).sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y));
+    for(const e of list){tryHit(e,e===boss);if(hitAny)break;}
+  }else{slimes.forEach(s=>tryHit(s,false));if(boss.awake)tryHit(boss,true);}
   if(hitAny){gameSound('impact');shake=Math.max(shake,2.5);}
   updateHUD();
 }
@@ -1218,7 +1248,7 @@ function dash(){
   gameSound('dash');window.ValeFX?.begin('dash',player.x,player.y,player.dashVector);
 }
 function nearVitralGate(){return scene==='world'&&!boss.dead&&!boss.awake&&Math.hypot(player.x-arena.x,player.y-(arena.y+166))<102;}
-function resetVitralBoss(){if(boss.dead)return;enemyBolts=[];skyImpact=null;Object.assign(boss,{pattern:0,awake:false,x:arena.x,y:arena.y-60,hp:boss.maxHp,tele:0,slamT:0,atkCd:2.6});}
+function resetVitralBoss(){if(boss.dead)return;window.ValeTalents?.clear(boss);enemyBolts=[];skyImpact=null;Object.assign(boss,{pattern:0,awake:false,x:arena.x,y:arena.y-60,hp:boss.maxHp,tele:0,slamT:0,atkCd:2.6});}
 function disturbMonster(e){
   if(e!==boss&&!e.dead&&e.behavior!=='return'&&!inSafeZone(player.x,player.y)&&!inSafeZone(e.x,e.y)){
     e.behavior='chase';e.notice=0;
@@ -1230,6 +1260,7 @@ function hurtPlayer(dmg,fromX,fromY){
   if(window.ValeClasses?.dodging)return;
   dmg=Math.max(1,dmg-(window.ValeClasses?.def||0));
   if(resistT>0||window.ValeClasses?.guard)dmg=Math.max(1,Math.ceil(dmg/2));
+  dmg=window.ValeTalents?.incoming(dmg,window.ValeClasses?.guard)??dmg;
   player.hp-=dmg;player.iframe=0.7;player.hurtT=0.25;shake=Math.max(shake,5);
   floater(player.x,player.y-64,'-'+dmg,'#ff5a4e',19);
   burst(player.x,player.y-24,'#ff8a7a',8);gameSound('hurt');combatCue();
@@ -1237,6 +1268,7 @@ function hurtPlayer(dmg,fromX,fromY){
   const oldX=player.x,oldY=player.y;
   player.x+=dx/d*30;player.y+=dy/d*30;collide(player,oldX,oldY);
   if(player.hp<=0){
+    window.ValeTalents?.resetFight();
     player.hp=player.maxHp;player.x=474;player.y=1850;player.iframe=2;resetVitralBoss();
     toast('Você desmaiou… e acordou na porta da sua casinha, com a vida cheia.',4200);
   }
@@ -1255,6 +1287,7 @@ function gainXp(n,quiet){
   updateHUD();
 }
 function killSlime(s){
+  window.ValeTalents?.clear(s);
   s.dead=true;s.respawn=16;sfx.slimeDie();sfx.chirp(s.type);
   burst(s.x,s.y-16,s.color,20);
   /* drops caprichados: moedas + essência + pelo menos um item útil, pulando no chão */
@@ -1291,6 +1324,7 @@ function killSlime(s){
   checkQuest();updateHUD();
 }
 function killBoss(){
+  window.ValeTalents?.clear(boss);
   boss.dead=true;boss.tele=0;shake=12;sfx.slam();setTimeout(function(){sfx.chest();},350);
   burst(boss.x,boss.y-50,'#e040fb',46);burst(boss.x,boss.y-50,'#a5f3fc',34);
   floater(boss.x,boss.y-140,'+80 XP','#ffd95e',26);
@@ -2257,14 +2291,15 @@ function update(dt){
     const forest=s.type==='musgo'||s.type==='ambar',ranged=s.type==='cristal'||s.type==='ambar';
     var playerSafe=inSafeZone(player.x,player.y);
     const home=Math.hypot(s.x-s.homeX,s.y-s.homeY);
-    const sight=!playerSafe&&(d<285||s.behavior==='chase')&&!coverBetween(s.x,s.y,player.x,player.y,true);
+    const autoRange=window.ValeTalents?.hidden?65:285;
+    const sight=!playerSafe&&(d<autoRange||s.behavior==='chase')&&!coverBetween(s.x,s.y,player.x,player.y,true);
     const next=ValeAim.aggro({mode:s.behavior,dt,playerDistance:d,homeDistance:home,
       playerHomeDistance:Math.hypot(player.x-s.homeX,player.y-s.homeY),safe:playerSafe,sight,notice:s.notice,leash:forest?185:266});
-    s.behavior=next.mode;s.notice=next.notice;
+    s.behavior=next.mode;s.notice=next.notice;if(next.mode==='return')window.ValeTalents?.clear(s);
     if(next.mode==='return'){
       s.windup=0;s.x+=(s.homeX-s.x)/(home||1)*91*dt;s.y+=(s.homeY-s.y)/(home||1)*91*dt;
     }else if(next.mode==='chase'&&!(s.windup>0)&&d>(ranged?122:36)){
-      const sp=(s.type==='musgo'?117:87)+Math.sin(s.hop)*18;s.x+=dx/d*sp*dt;s.y+=dy/d*sp*dt;
+      const sp=((s.type==='musgo'?117:87)+Math.sin(s.hop)*18)*(window.ValeTalents?.slow(s)??1);s.x+=dx/d*sp*dt;s.y+=dy/d*sp*dt;
     }else if(next.mode==='idle'){
       s.x+=Math.sin(tGlobal*0.7+s.seed)*9*dt;s.y+=Math.cos(tGlobal*0.55+s.seed)*8*dt;
     }
@@ -3372,10 +3407,17 @@ function drawWorld(){
   drawables.sort(function(a,b){return a.y-b.y;});
   drawables.forEach(function(d){d.f();});
   for(const e of [...slimes,...(boss.awake?[boss]:[])]){
-    if(e.dead||e!==boss&&!['alert','chase'].includes(e.behavior))continue;
+    const marked=window.ValeTalents?.marks(e)||0;
+    if(e.dead||!marked&&e!==boss&&!['alert','chase'].includes(e.behavior))continue;
     const x=e.x-ox,y=e.y-oy-(e===boss?192:Math.max(75,64*(e.scale||1)));
     if(x<-25||x>VW+25||y<-24||y>VH+24)continue;
     const warning=e.behavior==='alert'&&e!==boss;
+    if(marked){
+      ctx.save();ctx.fillStyle=window.ValeClasses?.get()?.color||'#ffdc98';
+      for(let j=0;j<marked;j++){const m=x+17+j*8;ctx.beginPath();ctx.moveTo(m,y-4);ctx.lineTo(m+3,y);ctx.lineTo(m,y+4);ctx.lineTo(m-3,y);ctx.closePath();ctx.fill();}
+      ctx.restore();
+    }
+    if(e!==boss&&!['alert','chase'].includes(e.behavior))continue;
     ctx.save();ctx.translate(x,y);ctx.lineWidth=1.6;
     ctx.fillStyle=warning?'#544132ef':'#77283def';ctx.strokeStyle=warning?'#ffdc98':'#ffabaf';
     ctx.beginPath();ctx.moveTo(0,-12);ctx.lineTo(11,0);ctx.lineTo(0,12);ctx.lineTo(-11,0);ctx.closePath();ctx.fill();ctx.stroke();
@@ -3929,11 +3971,11 @@ function updateProjectiles(dt){
     }
     prj.x=contact?.x??x;prj.y=contact?.y??y;prj.life-=dt;
     if(struck){
-      const pdmg=prj.dmg||13,large=struck===boss;
+      const effect=window.ValeTalents?.hit(struck,prj.dmg||13,prj.talent),pdmg=effect?.dmg??(prj.dmg||13),large=struck===boss;
       struck.hp-=pdmg;struck.flash=.14;disturbMonster(struck);
       if(!large){
         const a=struck.x,b=struck.y,d=Math.hypot(a-player.x,b-player.y)||1;
-        struck.x+=(a-player.x)/d*54;struck.y+=(b-player.y)/d*54;collide(struck,a,b);
+        struck.x+=(a-player.x)/d*54*(effect?.push||1);struck.y+=(b-player.y)/d*54*(effect?.push||1);collide(struck,a,b);
       }
       floater(struck.x,struck.y-(large?190:56),pdmg+(prj.kind==='arrow'?' 🏹':prj.kind==='magic'?' ✦':' 💧'),'#d9f7ff',17);
       ValeFX.begin('impact',prj.x,prj.y,null,{tint:prj.kind,z:prj.z||30});
@@ -3965,7 +4007,7 @@ function useSkill(name,manual){
   if(skillCd[name]>0){toast('Skill recarregando… '+Math.ceil(skillCd[name])+'s',1400);return;}
   if(mana<cost){toast('Mana insuficiente — ela regenera sozinha (luminária ajuda!)',2400);return;}
   const role=window.ValeClasses?.id;
-  const aimKind=role?(window.ValeClasses.supportive(role,name)?'heal':name==='petals'?'bubble':name):name;
+  const aimKind=role?(window.ValeClasses.supportive(role,name)||name==='heal'?'heal':window.ValeClasses.get().kind):name;
   const dir=window.ValeCombat?window.ValeCombat.choose(aimKind,manual):currentAim();
   if(!dir)return;
   mana-=cost;
@@ -5100,6 +5142,8 @@ $('seedBtn').onclick=function(){audio();cycleSeed();};
 var EQUIP={
  /* armas por herói, em tiers */
  espada:{slot:'weapon',name:'Espada do Cavaleiro',icon:'⚔️',title:'Cavaleiro',tier:1,set:'cavaleiro',desc:'dano equilibrado, corpo a corpo',dmg:0},
+ adaga:{slot:'weapon',name:'Adaga de Umbra',icon:'🗡️',title:'Assassino',tier:1,set:'umbra',desc:'lâmina curva para emboscadas',dmg:0},
+ adagaQuartzo:{slot:'weapon',name:'Adaga de Quartzo Roxo',icon:'🗡️',title:'Assassino',tier:2,set:'umbra',desc:'lâmina curta que aceita runas',dmg:5},
  espadaCristal:{slot:'weapon',name:'Espada de Cristal',icon:'🗡️',title:'Cavaleiro',tier:3,set:'cristal',desc:'lâmina de cristal, dano alto',dmg:8},
  arco:{slot:'weapon',name:'Arco do Arqueiro',icon:'🏹',title:'Arqueiro',tier:1,set:'arqueiro',desc:'atira flechas à distância',dmg:-2},
  arcoFloresta:{slot:'weapon',name:'Arco da Floresta',icon:'🌿',title:'Arqueiro',tier:2,set:'floresta',desc:'flechas rápidas com ponta de folha',dmg:4},
@@ -5158,6 +5202,7 @@ function dropEquipPool(s){
 }
 var RECIPES=[
  {key:'arco',cost:{'mat:madeira':4,'essencia':2}},
+ {key:'adagaQuartzo',cost:{'mat:cristal':3,'mat:couro':2,'essencia':2}},
  {key:'arcoFloresta',cost:{'mat:madeira':5,'mat:tecido':2,'essencia':3}},
  {key:'cajado',cost:{'mat:madeira':3,'mat:cristal':3}},
  {key:'cajadoAurora',cost:{'mat:cristal':5,'mat:fioDourado':3,'essencia':5}},
@@ -5643,7 +5688,7 @@ function saveChecksum(str){
 }
 function makeSaveCode(){
   var data={v:4,roomV:2,worldLayout:6,farmTier:farmTier,selectedSeed:selectedSeed,field:window.ValeField?.pack(),quarry:window.ValeQuarry?.pack(),
-    name:player.name,look:look,classId:window.ValeClasses?.id||null,level:player.level,xp:player.xp,hp:Math.round(player.hp),
+    name:player.name,look:look,classId:window.ValeClasses?.id||null,talents:window.ValeTalents?.pack(),level:player.level,xp:player.xp,hp:Math.round(player.hp),
     maxHp:player.maxHp,dmg:player.dmg,speedMul:player.speedMul||1,
     coins:coins,day:day,px:Math.round(player.x),py:Math.round(player.y),scene:scene,worldPos:worldPos,energy:Math.round(energy),energyMax:energyMax,mana:Math.round(mana),
     essence:essence,essenceAurora:essenceAurora,skillStones:skillStones,
@@ -5756,6 +5801,7 @@ function loadSaveCode(code){
       if(EQUIP[k]&&d.ownedEquip[k])ownedEquip[k]={rarity:Math.max(0,Math.min(3,d.ownedEquip[k].rarity|0)),aurora:!!d.ownedEquip[k].aurora};
     });
     window.ValeClasses?.pick(d.classId,true);
+    window.ValeTalents?.load(d.talents);
     if(d.equip)['weapon','armor','hat'].forEach(function(slot){
       var k=d.equip[slot];
       if(EQUIP[k]&&EQUIP[k].slot===slot&&(k==='nenhum'||ownedEquip[k]))equip[slot]=k;
@@ -6572,8 +6618,8 @@ function buildWeapon(key){
     geo.translate(0,0,-0.02);
     return mesh(geo,material,0,0,0,grp);
   }
-  if(key==='espada'||key==='espadaCristal'){
-    var crystal=key==='espadaCristal';
+  if(['espada','espadaCristal','adaga','adagaQuartzo'].includes(key)){
+    var crystal=key==='espadaCristal'||key==='adagaQuartzo';
     grip(0.36);
     mesh(sph(0.075,12,9),crystal?umat('#c084fc',0.3,{emissive:new THREE.Color('#9333ea'),emissiveIntensity:0.5}):gold,0,-0.23,0,grp);
     mesh(rbox(0.4,0.08,0.12,0.03),crystal?umat('#7c4dff',0.4,{metalness:0.4}):gold,0,0.21,0,grp);
@@ -8725,8 +8771,8 @@ function frame(now){
 }
 requestAnimationFrame(frame);
 </script>
-<script src="./arms.js?v=23.0.0"></script><script src="./vitral.js?v=25.0.0"></script><script src="./ground-light.js?v=25.0.0"></script>
-<script src="./field.js?v=25.0.0"></script><script src="./cabin.js?v=23.0.0"></script><script src="./farm.js?v=23.0.0"></script><script src="./hud-focus.js?v=23.0.0"></script><script src="./controls.js?v=23.0.0"></script><script src="./vault.js?v=25.0.0"></script><script src="./desk.js?v=25.0.0"></script><script src="./effects.js?v=23.0.0"></script><script src="./vitral-finish.js?v=23.0.0"></script><script src="./sunstone.js?v=23.0.0"></script><script src="./glasswork.js?v=23.0.0"></script><script src="./mill-bridge.js?v=23.0.0"></script><script src="./landscape.js?v=25.0.0"></script><script src="./water-art.js?v=23.0.0"></script>
-<script src="./classes.js?v=25.0.0"></script><script src="./quarry.js?v=25.0.1"></script><script src="./combat-input.js?v=25.0.0"></script>
+<script src="./arms.js?v=26.0.0"></script><script src="./mill-pond.js?v=27.0.1"></script><script src="./vitral.js?v=28.0.0"></script><script src="./ground-light.js?v=25.0.0"></script>
+<script src="./field.js?v=26.0.0"></script><script src="./cabin.js?v=23.0.0"></script><script src="./farm.js?v=23.0.0"></script><script src="./hud-focus.js?v=23.0.0"></script><script src="./controls.js?v=23.0.0"></script><script src="./vault.js?v=25.0.0"></script><script src="./desk.js?v=25.0.0"></script><script src="./effects.js?v=23.0.0"></script><script src="./vitral-finish.js?v=23.0.0"></script><script src="./sunstone.js?v=23.0.0"></script><script src="./glasswork.js?v=23.0.0"></script><script src="./mill-bridge.js?v=23.0.0"></script><script src="./flora-motion.js?v=26.0.0"></script><script src="./landscape.js?v=27.0.1"></script><script src="./water-art.js?v=23.0.0"></script>
+<script src="./original-limbs.js?v=27.0.1"></script><script src="./class-art.js?v=28.0.0"></script><script src="./skill-icons.js?v=28.0.1"></script><script src="./talents.js?v=29.0.0"></script><script src="./classes.js?v=29.0.0"></script><script src="./class-stage.js?v=29.0.0"></script><script src="./class-gallery.js?v=29.0.0"></script><script src="./talent-ui.js?v=29.0.0"></script><script src="./quarry.js?v=25.0.1"></script><script src="./combat-input.js?v=25.0.0"></script>
 </body>
 </html>

@@ -1,0 +1,98 @@
+/* A scrub-able training stage, independent of the world, cooldowns and save. */
+(() => {
+ const roles={
+  guard:['Defesa · corpo a corpo','Espada longa de quartzo e escudo solar. Segura os inimigos para proteger o grupo.','#f4d089','Corte de Espada',['Golpe frontal de espada longa.','Atrai os inimigos próximos e fortalece a defesa.','Gasta as cargas de Guarda que você ganhou ao receber dano.','Reduz o dano recebido.'],['blade','taunt','shield','ward']],
+  rogue:['Explosão · corpo a corpo','A capa de ameixa e a adaga curva anunciam uma classe veloz, feita para isolar um alvo.','#f2abd8','Corte de Adaga',['Golpe curto que abre uma Fenda.','Consome as Fendas do alvo. Melhor contra um alvo isolado.','Avança e aplica duas Fendas no alvo atingido.','Abra o Véu e prepare a próxima emboscada.'],['knife','shadow','rush','veil']],
+  ranger:['Precisão · longa distância','Manto de folhas, aljava e arco recurvo. Mantém o inimigo à distância.','#cee896','Flecha Simples',['Dispara uma flecha que marca a presa.','Consome a marca da presa para amplificar o disparo.','Disparo rápido de pressão à distância.','Aumenta a velocidade para reposicionar.'],['arrow','precise','repel','stride']],
+  mage:['Magia · dano em área','Cajado de ametista e vestes arcanas. Castiga inimigos agrupados.','#dfbbff','Centelha Arcana',['Projétil mágico que deixa uma Faceta.','O pulso detona as Facetas nos inimigos atingidos.','Lança um orbe de cristal mais forte.','Reduz o dano recebido por um curto tempo.'],['spark','pulse','orb','barrier']],
+  weaver:['Suporte · cura','Cajado de jade. Restaura um aliado ou sustenta o grupo.','#b8f5de','Faísca Vital',['Projétil leve de magia de apoio.','Cura em área; 24% de base, aumenta com Tramas.','Cada acerto gera Trama para fortalecer a próxima cura.','Cura individual; 50% de base, aumenta com Tramas.'],['spark','circle','thread','bond']],
+  classic:['Combate original','A arma equipada define o ataque.','#eadaae','Corte Básico',['Demonstração com espada.'],['blade']]
+ };
+ const slots=['basic','petals','bubble','heal'];
+ function moves(id){
+   const profile=ValeClasses.definitions[id],role=roles[id]||roles.classic;
+   return slots.slice(0,profile?4:1).map((slot,i)=>{
+     const kind=i?slot:profile?.kind||'blade';
+     const data=profile?.skills[slot];
+     const [duration,release]=ValeAction.timing[kind];
+     return {slot,kind,visualKind:ValeClasses.visual(id,kind),duration,release,name:data?.[0]||role[3],mana:data?.[1],cooldown:data?.[2],description:role[4][i],fx:role[5][i],weapon:profile?.weapon};
+   });
+ }
+ const ease=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x);};
+ function ring(g,x,y,r,h,c,a,w=2){
+   g.save();g.globalAlpha=a;g.strokeStyle=c;g.lineWidth=w;
+   g.beginPath();g.ellipse(x,y,r,h,0,0,Math.PI*2);g.stroke();g.restore();
+ }
+ function sigil(g,x,y,r,c,a){
+   g.save();g.translate(x,y);g.globalAlpha=a;g.beginPath();
+   g.moveTo(0,-r);g.lineTo(r*.46,0);g.lineTo(0,r);g.lineTo(-r*.46,0);g.closePath();g.fillStyle=c;g.fill();g.restore();
+ }
+ function target(g,x,y,ally,hit){
+   g.save();g.translate(x,y);g.globalAlpha=.94;
+   ring(g,0,0,25,7,ally?'#8be6c8':'#b99579',.8,1.5);
+   g.fillStyle='#354756';g.beginPath();g.roundRect(-4,-60,8,59,3);g.fill();
+   g.fillStyle=ally?'#3a867a':hit?'#d99177':'#62517a';g.strokeStyle=ally?'#b9f5da':'#e8c59a';g.lineWidth=2;
+   g.beginPath();g.moveTo(0,-72);g.lineTo(14,-56);g.lineTo(11,-36);g.lineTo(0,-25);g.lineTo(-11,-36);g.lineTo(-14,-56);g.closePath();g.fill();g.stroke();
+   sigil(g,0,-48,12,ally?'#d9fbea':'#e8cf9f',1);
+   g.fillStyle='#132937';g.fillRect(-20,-84,40,5);g.fillStyle=ally?'#99ebbe':'#e4a08d';
+   g.fillRect(-20,-84,ally?(hit?34:15):(hit?25:40),5);g.restore();
+ }
+ function render(g,w,h,{id,move,age,look,actor,reduced=false}){
+   g.clearRect(0,0,w,h);
+   const role=roles[id]||roles.classic,c=role[2],f=move?.fx||'',on=age>=0&&age<1.04;
+   const speed=reduced?1:.60,time=age*speed,real=on&&time<move.duration;
+   const tactical=['taunt','ward','veil','stride','barrier','pulse','circle','bond'].includes(f);
+   const ranged=['arrow','precise','repel','spark','orb','thread'].includes(f);
+   const ally=f==='bond'||f==='circle';
+   const close=['blade','knife','shadow','rush','shield','taunt'].includes(f);
+   const tx=close?w*.69:w*.80, y=h*.85, s=h/132;
+   const boost=f==='rush'?47*ease((time-(move?.release||0))/.12):f==='stride'? -34*ease((time-(move?.release||0))/.13):0;
+   const settle=age>=0?1-ease((age-.94)/.25):0;
+   const x=w*(.50+((close?.45:.37)-.50)*settle)+(on?boost:0);
+   const after=on&&time>=move.release;
+   const p=after?Math.max(0,(time-move.release)/(.34*speed)):0;
+   const a=Math.max(0,1-p);
+   const contact=after&&p>.18;
+   // Training floor tracks the actor, with a physically separate target bay.
+   ring(g,w/2,y+2,w*.42,15,c,.26,1);
+   ring(g,x,y,33,9,c,.68,1.4);
+   if(on&&(ranged||ally||close||f==='pulse')){
+     target(g,tx,y,ally,contact);
+     if(f==='circle'||f==='pulse')target(g,w*.535,y+11,ally,contact);
+   }
+   if(after&&f==='veil'){g.save();g.globalAlpha=.42+Math.min(1,p)*.35;}
+   const cast=real?{...move,name:move.kind,elapsed:time,dir:{x:1,y:0}}:null;
+   actor(g,x,y,s,{...look,dir:on||id==='ranger'?'right':'down',face:1,moving:false,sword:true,avatarPreview:true,previewClass:id,cast});
+   if(after&&f==='veil')g.restore();
+   if(!after||p>=1)return;
+   if(ranged){
+     const from=x+(id==='ranger'?55:47),py=y-(id==='ranger'?122:136);
+     const q=Math.min(1,p*1.85),px=from+(tx-from)*q,yy=py+(y-55-py)*q;
+     if(q<1){
+       g.save();g.globalAlpha=.9;g.strokeStyle=c;g.lineWidth=f==='precise'?4:f==='orb'?6:2.5;g.lineCap='round';
+       g.beginPath();g.moveTo(px-(f==='precise'?48:27),yy-3);g.lineTo(px,yy);g.stroke();
+       sigil(g,px+3,yy,f==='orb'?15:6,'#fff6dd',1);g.restore();
+     }else ring(g,tx,y-54,7+28*p,9+22*p,c,a,2);
+   }else if(tactical){
+     const ro=f==='bond'?tx:x, col=f==='veil'?'#eab1f1':c;
+     const k=['pulse','circle','taunt'].includes(f)?132:43;
+     ring(g,ro,y-4,10+p*k,6+p*k*.37,col,a,f==='barrier'||f==='ward'?3:2);
+     if(f==='bond'){
+       g.save();g.globalAlpha=a;g.strokeStyle=c;g.lineWidth=2.5;g.beginPath();
+       g.moveTo(x+32,y-100);g.quadraticCurveTo((x+tx)*.5,y-149,tx,y-57);g.stroke();g.restore();
+     }
+     for(let j=0;j<(reduced?2:5);j++){
+       const px=ro+Math.cos(j*1.65)*(15+p*k*.56),py=y-22-Math.sin(j*.8+p)*38-p*36;
+       sigil(g,px,py,5+j*.4,col,a);
+     }
+     if(f==='taunt'){g.fillStyle='#ffe3a4';g.font='bold 22px system-ui';g.fillText('!',tx-4,y-91);}
+     if(ally){g.fillStyle=c;g.font='bold 16px system-ui';g.fillText(f==='bond'?'+50%':'+24%',tx-17,y-89-p*12);}
+   }else{
+     g.save();g.globalAlpha=a;g.strokeStyle=c;g.lineWidth=f==='shield'?5:3.5;g.lineCap='round';
+     g.beginPath();g.ellipse(x+18,y-91,f==='shield'?66:92,21+p*12,-.30,-1.35,.98+p*.38);g.stroke();
+     if(f==='shadow'||f==='rush'){g.beginPath();g.ellipse(x+19,y-77,79,15,-.34,-1.35,.81);g.stroke();}
+     g.restore();if(contact)sigil(g,tx-3,y-54,10+p*15,c,a);
+   }
+ }
+ window.ValeClassStage={roles,moves,render};
+})();

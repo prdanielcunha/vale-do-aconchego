@@ -1,0 +1,16 @@
+const A=require('node:assert/strict'),M=require('../../vale-do-aconchego/flora-motion.js'),fs=require('node:fs');
+const coords=[705,2040];
+const series=Array.from({length:60},(_,i)=>M.pose(i*.033,...coords));
+A(new Set(series).size>=4,'vento altera os quadros durante a pose');
+A(Array.from({length:60},(_,i)=>M.pose(i*.033,...coords,true)).every(x=>x===4),'reduzir movimento congela a pose');
+const stroke=[],g=new Proxy({drawImage:(...a)=>stroke.push(a)},{get:(x,k)=>x[k]||(()=>{})});
+let computed=0;
+const f=M.create({createElement(){computed++;return {getContext:()=>g};}});
+const p=[[705,2040,0,0],[2030,2900,0,1]];
+f.draw(g,p,500,1800,450,520,1,false);
+f.draw(g,p,500,1800,450,520,1,false);
+A.equal(computed,1,'um atlas para o quadro visível e nada fora da câmera');
+A.equal(stroke.length,2);
+const land=fs.readFileSync('vale-do-aconchego/landscape.js','utf8'), field=fs.readFileSync('vale-do-aconchego/field.js','utf8');
+A(land.includes('M.at(i,j)'));A(!field.includes('groundGrid'));A(field.includes('23,14,kind'));A(field.includes('3,true)'));
+console.log('Grade única, quatro cantos, plantas com vento, quadros reaproveitados e movimento reduzido passaram.');

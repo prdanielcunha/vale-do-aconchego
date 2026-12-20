@@ -1,0 +1,18 @@
+const A=require('node:assert/strict'),{create}=require('../../vale-do-aconchego/ground-light');
+const p=create();
+let f={i:8,j:36,moving:false,time:1,legal:true,blocked:false};
+const t=u=>p.tick(f={...f,...u});
+A.equal(t({}),null);
+A(t({time:1.1,moving:true}).alpha>.9);
+A.equal(t({i:9,time:1.2}).i,9);
+A(t({time:1.25}).alpha>.65);
+A(t({time:1.54}).alpha>.65,'does not disappear while still walking inside a cell');
+A.equal(t({j:37,time:1.55}).j,37);
+A.equal(t({time:1.56,blocked:true}),null);
+A(t({time:1.57,i:10,blocked:false}).alpha>.9,'first step on plaza also shows');
+A(t({time:1.6,moving:false}).alpha<.9);
+A.equal(t({time:1.81}),null);
+A.equal(t({time:1.82,i:13,moving:true,legal:false}),null);
+A.equal(t({time:1.83,i:14,moving:true,legal:true,reduced:true}).alpha,.67);
+A.equal(t({time:1.84,moving:false}),null);
+console.log('Passo visível na primeira célula, mantém sinal andando, apaga parado; sem animação no modo reduzido.');
