@@ -29,7 +29,7 @@
  }
  function weapon(c,x,y,theta,kind,sprite,lit){
    c.save();c.translate(x,y);c.rotate(theta);
-   const weaponShown=['blade','heavy','magic','arrow'].includes(kind);
+   const weaponShown=['blade','heavy','magic','arrow','shield'].includes(kind);
    if(!weaponShown){
      const color={bubble:'#a3edff',petals:'#ffbfdc',heal:'#ffdc81'}[kind];
      if(color){
@@ -37,6 +37,11 @@
        shape(c,[[0,-6-lit*5],[7+lit*4,0],[0,7+lit*4],[-7-lit*4,0]],color,'#fff3d0');
        shape(c,[[0,-4],[4,0],[0,4],[-4,0]],'#fffae6');
      }
+   }else if(kind==='shield'){
+     c.rotate(-theta*.67);
+     shape(c,[[-14,-18],[15,-18],[16,5],[9,16],[0,21],[-9,16],[-16,5]],'#c89450','#4f3d3e');
+     shape(c,[[-12,-15],[12,-15],[12,4],[5,14],[0,16],[-6,12],[-12,3]],'#366da1','#f6d48a');
+     shape(c,[[0,-12],[7,0],[0,11],[-7,0]],'#f0cf7c','#684e55');
    }else if(kind==='arrow'){
      c.rotate(Math.PI/2);
      c.beginPath();c.moveTo(1,-21);c.quadraticCurveTo(-19,0,1,20);
@@ -65,7 +70,7 @@
    const hw=(q-u)*unit,hh=(r-v)*unit;
    const m=ValeAction.motion(cast.name,cast.elapsed);
    const raise=(pose==='side'?-2.02:-1.57)*m.windup+(pose==='side'?1.51:1.09)*m.follow;
-   const kind=cast.name;
+   const kind=cast.visualKind||cast.name;
    const n=(cast.dir.y<0?-.38:cast.dir.y>0?.43:0);
    // Draw the same shoulder joint and held item, even while the legs continue their gait.
    c.save();

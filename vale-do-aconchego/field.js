@@ -16,30 +16,15 @@
     const result=step.tick({i,j,time:tGlobal,moving:player.moving,legal:true,blocked,reduced:reduce.matches});
     flash=result&&{...result,kind};
  }
- function groundGrid(g,ox,oy){
-   const [i0,j0]=M.cell(ox,oy),[i1,j1]=M.cell(ox+VWg,oy+VHg);
-   const picks=['#a5d265','#b5d87c','#98c46a','#afd270','#9bc765','#c6df81','#a3cd6a'];
-   for(let i=i0-1;i<=i1+1;i++)for(let j=j0-1;j<=j1+1;j++){
-      if(!writable(i,j))continue;
-      const [x,y]=M.at(i,j),q=Math.abs(i*7919+j*47);
-      g.globalAlpha=.24;g.fillStyle=picks[q%picks.length];
-      g.fillRect(x-32,y-27,64,54);g.globalAlpha=1;
-      g.strokeStyle='#56734055';g.lineWidth=.85;g.strokeRect(x-32,y-27,64,54);
-      if((i+j)%3!==1){
-        g.beginPath();g.moveTo(x-30,y+11);g.lineTo(x-30,y-25);g.lineTo(x+11+q%10,y-25);
-        g.strokeStyle='#cef49491';g.lineWidth=1.2;g.stroke();
-      }
-   }
- }
  function drawGroundLight(ox,oy){
    const g=ctx;
    g.save();g.translate(-ox,-oy);
    if(flash&&scene==='world'){
      const {i,j,alpha,kind}=flash,[x,y]=M.at(i,j);
-     g.globalAlpha=alpha*.39;
-     ValeGroundLight.corners(g,x,y,27,22,14,kind==='grass'?'#345b32':'#604739',5.5,false);
+     g.globalAlpha=alpha*.44;
+     ValeGroundLight.corners(g,x,y,28,23,14,kind==='grass'?'#3b6a41':'#695747',6,true);
      g.globalAlpha=alpha;
-     ValeGroundLight.corners(g,x,y,27,22,14,kind==='grass'?'#e2ff9c':kind==='earth'?'#ffd18c':'#fff3c7',2.8,false);
+     ValeGroundLight.corners(g,x,y,28,23,14,kind==='grass'?'#efffa8':kind==='earth'?'#ffdb98':'#fff5d1',3,true);
    }
    if(mode){
      const [i,j]=aim||front(),[x,y]=M.at(i,j);
@@ -277,7 +262,6 @@
  function draw(ox,oy,z){
    offset=[ox,oy,z];const g=ctx;
    g.save();g.translate(-ox,-oy);
-   groundGrid(g,ox,oy);
    fishingLine(g);
    for(const [k,{t}] of Object.entries(objects)){
       if(t!=='stone'&&t!=='dirt')continue;

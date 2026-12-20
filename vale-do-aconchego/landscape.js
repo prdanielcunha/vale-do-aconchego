@@ -10,7 +10,7 @@
   if(!ready(k))k=fallback;if(!ready(k))return false;
   const img=atlas[k];g.drawImage(img,x-w/2,y-h,w,h);return true;
  };
- const palette=['#a6b66a','#759d61','#83a363','#acc873','#80a166','#b5bc72','#718f58','#96b873','#c5c893'];
+ const M=ValeFieldModel,flora=window.ValeFlora?.create(document),patches=[];
  let roll=14309;
  const rnd=()=>((roll=roll*16807%2147483647)-1)/2147483646;
  function pts(g,path){
@@ -36,24 +36,28 @@
     const glow=g.createRadialGradient(x,y,0,x,y,r);glow.addColorStop(0,color);glow.addColorStop(1,color.slice(0,-2)+'00');
     ellipse(g,x,y,r,r,glow);
   }
-  // The footprint grid stays in the editor. Broad grass facets are offset and low contrast.
-  let row=0;
-  for(let y=-42;y<WORLD.h+48;y+=54,row++)for(let x=-105;x<WORLD.w+42;x+=73){
-    const a=x+(row%2)*37,b=y+(rnd()-.5)*7,c=rnd();
-    const tile=[[a,b],[a+73,b-3],[a+108,b+50],[a+31,b+54]];
-    if(c<.52)fill(g,tile,c<.24?'#eef2aa35':'#3d765531');
-    else fill(g,[tile[0],tile[1],tile[2]],c<.75?'#d0dc5d35':'#4b8d4c25');
-    if(c>.56&&c<.8)line(g,[[a+39,b+53],[a+54,b+51],[a+68,b+52]],'#dce99030',.8);
-    for(let k=0;k<13;k++){
-      const u=rnd(),v=rnd(),xx=a+u*68+v*33,yy=b+v*47,q=.8+rnd()*2.6;
-      ellipse(g,xx,yy,q*1.1,q*.42,k%2?'#fae99569':'#4e742a70',-.22);
-      if(k%3===0)line(g,[[xx-3,yy-2],[xx,yy],[xx+2,yy-5],[xx+4,yy-4]],k%2?'#c8d970':'#678e3c',.95);
+  // One visible tile language for the entire grass plane. Authoring permissions
+  // still come only from FieldModel; road, water, and structures render above it.
+  const [i0,j0]=M.cell(0,0),[i1,j1]=M.cell(WORLD.w,WORLD.h);
+  const tones=['#dbe89a38','#86bd4840','#b8dc6a38','#ceeb9242','#468a5944','#71ab5a36','#dce48042'];
+  for(let j=j0-1;j<=j1+1;j++)for(let i=i0-1;i<=i1+1;i++){
+    const [cx,cy]=M.at(i,j), a=cx-M.dx/2,b=cy-M.dy/2, w=M.dx,h=M.dy;
+    const id=Math.abs((i*73856093 ^ j*19349663)>>>0);
+    g.fillStyle=tones[id%tones.length];g.fillRect(a,b,w,h);
+    const tint=id%3===0?'#eaf4b82a':id%3===1?'#33684024':'#bbdb6d21';
+    fill(g,[[a+1,b+1],[a+w-1,b+1],[a+(id%36)+14,b+h-2],[a+1,b+h-2]],tint);
+    g.fillStyle='#56734050';g.fillRect(a,b+h-1,w,1);g.fillRect(a+w-1,b,1,h);
+    g.fillStyle='#d9f19956';g.fillRect(a+1,b+1,w-2,1);g.fillRect(a+1,b+2,1,h-3);
+    for(let k=0;k<10;k++){
+      const xx=a+5+rnd()*(w-11),yy=b+5+rnd()*(h-11),q=.7+rnd()*2;
+      ellipse(g,xx,yy,q,q*.4,k%2?'#f8e99c61':'#486c3d61',-.22);
+      if(k%4===0)line(g,[[xx-2,yy-2],[xx,yy],[xx+2,yy-4],[xx+3,yy-3]],k%2?'#c5d969':'#648a42',.95);
     }
   }
   for(let j=0;j<228;j++){
     const x=15+rnd()*(WORLD.w-30),y=15+rnd()*(WORLD.h-30);
-    if((window.ValeFieldModel?.zone(x,y)>=0&&j%3)||!plan.accepts(x,y,12)||Math.hypot(x-arena.x,y-arena.y)<arena.r+8)continue;
-    grassPatch(g,x,y,j%5);
+    if((M.zone(x,y)>=0&&j%3)||!plan.accepts(x,y,27)||Math.hypot(x-arena.x,y-arena.y)<arena.r+28)continue;
+    patches.push([x,y,j%5,j%3===0?0:1]);
   }
  }
  function bedInfo(t){
@@ -101,18 +105,6 @@
   g.strokeStyle='#d3b97f';g.lineWidth=1;g.stroke();
   g.fillStyle='#fff3ce';g.fillText(text,x,y-1);g.restore();
  }
- function grassPatch(g,x,y,seed){
-  for(let j=0;j<11;j++){
-   const z=j*2.399+seed,xx=x+Math.cos(z)*(8+j*2),yy=y+Math.sin(z)*(4+j),h=6+j%3*4;
-   line(g,[[xx,yy],[xx+2,yy-h]],'#496d46',1.5);
-   ellipse(g,xx-3,yy-4,6,2,'#648648',-.37);ellipse(g,xx+3,yy-6,5,2,'#a3b963',.32);
-   if(j<9){
-    const p=j%2?'#faebcf':'#aa88c2';
-    for(let k=0;k<4;k++)ellipse(g,xx+2+3*Math.cos(k*1.57),yy-h+2.8*Math.sin(k*1.57),2.6,2.6,p);
-    ellipse(g,xx+2,yy-h,1.5,1.5,'#eab75f');
-   }
-  }
- }
  const yMin=550,WORLD_CACHE=1930,H_CACHE=2585;
  const land=document.createElement('canvas'),wet=document.createElement('canvas');
  land.width=WORLD.w;land.height=WORLD.h;
@@ -122,7 +114,7 @@
  texture(lg);
  window.ValeBosque?.floor(lg,(x,y)=>plan.accepts(x,y,9));
  Sunstone.network(lg,plan.sweeps,plan.pads);
- for(const [x,y] of decor)if(plan.accepts(x,y,15))grassPatch(lg,x,y,(x*2+y)%5);
+ for(const [x,y] of decor)if(plan.accepts(x,y,22))patches.push([x,y,(x*2+y)%5,0]);
  // A quiet home court, a distinct roadside market court, and planted verges between fields.
  const zones=[
   [365,1862,144,71,'#a89c69'],[164,1836,96,52,'#b5a074'],[798,1730,123,57,'#c1ad7b'],
@@ -136,7 +128,7 @@
    ellipse(lg,x+Math.cos(a)*rx*r,y+Math.sin(a)*ry*r,s,s*.35,['#e1cb95a0','#637b4a82','#edf1ad8c'][i%3],-.13);
   }
  }
- for(const [x,y] of [[58,2578],[65,2609],[418,2612],[533,2549],[661,2551],[917,2700],[906,2790],[917,2900],[94,3072]])grassPatch(lg,x,y,(x+y)%5);
+ for(const [x,y] of [[58,2578],[65,2609],[418,2612],[533,2549],[661,2551],[917,2700],[906,2790],[917,2900],[94,3072]])if(plan.accepts(x,y,16))patches.push([x,y,(x+y)%5,0]);
 
  function sampled(edge=0){
   const a=[],b=[];
@@ -242,7 +234,7 @@
   VitralFinish.gem(g,x+1,y-5,5.5,'gold');
  }
  function draw(ox,oy){
-  cull(ctx,land,ox,oy);cull(ctx,wet,ox,oy,yMin);waterMotion(ox,oy);
+  cull(ctx,land,ox,oy);flora?.draw(ctx,patches,ox,oy,VWg,VHg,tGlobal,reduce.matches);cull(ctx,wet,ox,oy,yMin);waterMotion(ox,oy);
   ctx.save();ctx.translate(-ox,-oy);
   if(visible(bridge.x-ox,bridge.y-oy,145)){
     if(window.ValeMillBridge){ctx.restore();window.ValeMillBridge.deck(ctx,ox,oy);ctx.save();ctx.translate(-ox,-oy);}
@@ -326,6 +318,7 @@
       VitralFinish.shadow(ctx,x-ox+9,y-oy+2,49,15);
       ctx.save();ctx.globalAlpha=window.ValeCoverView?.alpha(x,y,h,h*.83)??1;
       if(window.ValeBosque?.bounds(x,y))window.ValeBosque.pine(ctx,x-ox,y-oy,h,x|0,reduce.matches?0:(window.ValeLife?.wind(tGlobal,x)||0));
+      else if(flora&&ready('tree'))flora.tree(ctx,atlas.tree,x-ox,y-oy,h*.83,h,tGlobal,x,y,reduce.matches);
       else im(ctx,'tree',x-ox,y-oy,h*.83,h);
       ctx.restore();
     });
@@ -385,47 +378,6 @@
   if(!im(ctx,'stall',x,y,160,111))return false;
   label(ctx,x,y+15,'Vendinha da Lina');return true;
  }
- function wheel(x,y){
-  if(!visible(x,y,80))return;
-  const g=ctx;g.save();g.translate(x,y);
-  ellipse(g,0,0,34,37,'#3e3028');
-  g.save();g.scale(.89,1);g.rotate(reduce.matches?0:tGlobal*.94);
-  for(let i=0;i<12;i++){
-    const a=i*Math.PI/6,u=Math.cos(a),v=Math.sin(a);
-    line(g,[[u*5,v*5],[u*33,v*33]],'#a47640',6);
-    line(g,[[u*5-1,v*5-1],[u*31-1,v*31-1]],'#e1ae61',2);
-    g.save();g.rotate(a);fill(g,[[32,-5],[38,-5],[38,6],[32,6]],'#cd995b');g.restore();
-  }
-  g.beginPath();g.arc(0,0,34,0,Math.PI*2);g.lineWidth=5;g.strokeStyle='#bb8650';g.stroke();
-  ellipse(g,0,0,9,9,'#f0c887');ellipse(g,0,0,4,4,'#90633d');
-  g.restore();
-  // One feed: the wooden flume falls onto the wheel, then into one tailrace.
-  const t=reduce.matches?0:tGlobal;
-  const inlet=[11,-43], exit=[33,-41], toe=[44,42];
-  fill(g,[[10,-47],[31,-48],[37,-42],[36,-36],[11,-40]],'#553625');
-  fill(g,[[12,-47],[32,-48],[37,-43],[22,-39],[12,-41]],'#c48b4d');
-  line(g,[inlet,[27,-43],exit],'#5ee4e0',3);
-  g.save();
-  g.beginPath();g.moveTo(28,-39);g.bezierCurveTo(35,-31,31,8,36,43);g.lineTo(48,44);
-  g.bezierCurveTo(42,19,42,-27,35,-40);g.closePath();
-  const water=g.createLinearGradient(30,0,48,0);
-  water.addColorStop(0,'#0b6f85');water.addColorStop(.45,'#32d3dc');water.addColorStop(.69,'#a1faf1');water.addColorStop(1,'#39aebc');
-  g.fillStyle=water;g.fill();g.clip();
-  for(let i=0;i<10;i++){
-    const p=(t*1.6+i*.183)%1, x=31+9*p+(i%4)*2.7+Math.sin(p*12+i)*1.1, y=-42+88*p;
-    line(g,[[x,y],[x+.9,y+7+(i%3)*3]],i%3===0?'#e4fff1bb':'#87e6eaa3',1.45);
-  }
-  g.restore();
-  for(let i=0;i<7;i++){
-    const q=(t*.92+i*.153)%1;
-    ellipse(g,toe[0]-q*49,toe[1]+q*15,4+q*8,1+q*2,'rgba(194,250,246,'+(.68*(1-q))+')',-.13);
-  }
-  for(let i=0;i<7;i++){
-    const q=(t*1.9+i*.143)%1, v=(i-3)*4;
-    ellipse(g,toe[0]+v*q,toe[1]-23*q*(1-q)*4,1.2+q,1.45,'rgba(223,255,242,'+(.64*(1-q))+')');
-  }
-  g.restore();
- }
  function ruiCabin(h,ox,oy){
   const x=h.x+h.w/2-ox,y=h.y+h.h-oy;
   if(!visible(x,y,160))return true;
@@ -433,5 +385,5 @@
   if(!im(ctx,'rui-cabin',x,y+7,235,174,'cottage'))return false;
   label(ctx,x,y+22,'Cabana do Rui');return true;
  }
- window.ValeLandscape={draw,depth,collide,trees,farmhouse,stall,wheel,ruiCabin};
+ window.ValeLandscape={draw,depth,collide,trees,farmhouse,stall,ruiCabin};
 })();
