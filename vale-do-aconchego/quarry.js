@@ -1,13 +1,13 @@
 /* Pedreira das Ruínas: short gathering loop independent of weapons and class. */
 (() => {
  const veins=[
-    {id:'leste',x:1190,y:874,t:'pedra',n:3},
+    {id:'leste',x:1264,y:893,t:'pedra',n:3},
     {id:'fenda',x:1345,y:928,t:'pedra',n:3},
     {id:'cristal',x:1419,y:874,t:'cristal',n:2},
     {id:'quartzo',x:1531,y:971,t:'cristal',n:2}
  ];
  let spent={};
- const foundry={x:1642,y:1184};
+ const foundry={x:1430,y:1050};
  const near=p=>Math.hypot(player.x-p.x,player.y-p.y);
  const remaining=v=>Math.max(0,v.n-(spent[v.id]?.day===day?spent[v.id].hits:0));
  function target(){
