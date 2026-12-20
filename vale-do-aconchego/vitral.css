@@ -1,0 +1,189 @@
+/* game frame: deep indigo, copper trim and accessible type */
+:root{color-scheme:light;--ink:#142b42;--paper:#fff5df;--metal:#edc986}
+#game{image-rendering:auto}
+body,#wrap{background:#1b283b}
+#create{background:#101b31a8}
+#create .card{background:#fff6e5;border-color:#d2ad73;box-shadow:0 22px 68px #0b192caf}
+#create .previewSide{background:#17354d url('./assets/opening.webp') center center/cover;color:#fff3d0;position:relative;isolation:isolate}
+#create .previewSide::before{content:"";position:absolute;inset:0;background:linear-gradient(#14283bc9 0%,#14283b40 60%,#14283b8f 100%);z-index:-1}
+#create .previewSide h1{font-family:Georgia,serif;letter-spacing:.06em;line-height:.91;text-align:center;margin:15px 0 9px;font-size:clamp(1.55rem,4vw,2.95rem);text-shadow:0 2px 3px #1b2747,0 1px 12px #111}
+#create .previewSide .sub{font-size:.71rem;letter-spacing:.14em;background:#132e47e8;color:#f7dc9f;border:1px solid #cfaa6c;padding:4px 11px}
+#create #preview{max-width:100%;border-radius:12px}
+#create .formSide h2,.panelHead h2{font-family:Georgia,serif;color:#1e3449}
+#create #startBtn{letter-spacing:.01em;background:#1d4158;color:#fff7e5;border-color:#d5ad74;min-height:48px}
+#create #startBtn:hover{background:#28556d}
+#objective,#playerCard,#bossBar,#hint,#dialog,#prompt,#toast{border-color:#b89966}
+#objective{background:#142d43ed;max-width:min(49vw,37rem);white-space:normal;line-height:1.25;color:#fff3d3;padding:6px 12px;box-shadow:0 2px 14px #14233742}
+#objective b{white-space:normal;line-height:1.28}
+#playerCard{background:#182e43e9;border:1px solid #ae8f5a;color:#fff4d9}
+#menuBtn,#zoomCtl button,#fsBtn,.skillBtn{background:#20394fe8;border-color:#dbc18d;color:#fff4e4}
+#prompt{font-weight:800}
+#skillBar{filter:drop-shadow(0 2px 3px #1930468e)}
+#skillBar .skillBtn:focus-visible,#menuBtn:focus-visible,#startBtn:focus-visible{outline:3px solid #f7de8f;outline-offset:3px}
+#controlsHint{max-width:min(42vw,460px);font-size:11px;background:#1b3049b8}
+@media (pointer:coarse){
+ #objective{max-width:min(53vw,21rem);font-size:.72rem;padding:5px 7px}
+ #objective small{display:none}
+ #create #preview{max-height:180px;width:auto}
+}
+@media (max-width:650px){
+ #objective{max-width:53vw;font-size:.72rem;padding:5px 7px}
+ #objective small{display:none}
+ #create #preview{max-height:180px;width:auto}
+}
+@media (pointer:coarse),(max-width:650px){
+ #controlsHint{display:none!important}
+ #toast{width:max-content;max-width:calc(100vw - 2rem);font-size:.76rem;padding:5px 8px}
+ #hint{max-width:calc(100vw - 2rem);font-size:.76rem}
+}
+/* Small, readable market menu; the rest of the HUD stays out of the way. */
+#shopPanel.farm-shop{width:min(95vw,600px);padding:14px 17px;background:#fff5e1;border-color:#ac8866;box-shadow:0 18px 50px #0c223f60}
+#shopPanel.farm-shop #shopQuote{font-style:normal;color:#67564f;font-size:.85rem;margin:2px 0 7px}
+#shopPanel.farm-shop #shopCoins{color:#214c4f;font-size:.82rem;margin:4px 0 12px;font-weight:800}
+#shopPanel.farm-shop #shopBody{gap:7px}
+.farm-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;color:#274850;font-size:.72rem;font-weight:800;letter-spacing:.09em;padding:0 2px}
+.farm-head small{font-size:.71rem;letter-spacing:0;color:#67564f}
+.crop-card,.farm-upgrade{display:flex;align-items:center;gap:9px;padding:8px;background:#fffaf0;border:1px solid #d8c0a4;border-radius:10px;color:#24394a}
+.crop-info,.farm-upgrade div{flex:1;min-width:0;font-size:.92rem}
+.crop-info small,.farm-upgrade small{display:block;color:#67564f;font-size:.74rem;margin-top:2px}
+.farm-crop-icon{width:32px;height:32px;display:grid;place-items:center;border-radius:10px;background:#ffebd6;flex:none}
+.crop-0{color:#a83a58}.crop-1{color:#9d5217}.crop-2{color:#764d8d}
+.farm-actions{display:flex;gap:5px}.farm-shop .buyBtn{min-height:38px;background:#234c50;color:#fff6e5;border:1px solid #286366;font-size:.72rem;padding:5px 8px;white-space:normal}
+.farm-shop .buyBtn b{display:block;color:#ffdb96}.farm-shop .buyBtn:disabled{opacity:.51}
+.farm-upgrade{background:#e9edcf}
+@media(max-width:470px){
+ #shopPanel.farm-shop{padding:12px}
+ .farm-head small{display:none}
+ .crop-card{flex-wrap:wrap;gap:6px;padding:6px}
+ .farm-actions{margin-left:38px;width:100%}
+ .farm-actions button{flex:1}
+}
+#quickSeed{position:absolute;z-index:5;left:12px;bottom:114px;max-width:46vw;min-height:42px;background:#213e46ee;color:#fff4d6;border:1px solid #dac28e;border-radius:14px;padding:6px 10px;text-align:left;font:800 .78rem system-ui}
+#quickSeed[hidden]{display:none}
+@media(pointer:coarse),(max-width:650px){#quickSeed{bottom:auto;top:calc(205px + env(safe-area-inset-top,0px));max-width:43vw}}
+.retired-look{display:none!important}
+#create .formSide .opts{margin-bottom:10px}
+#create #genderOpts .opt{min-width:8rem;min-height:43px;border-color:#b3a183;border-radius:11px;background:#fffaf0}
+#create #genderOpts .opt.sel{background:#25495d;color:#fff4bd;border-color:#25495d;box-shadow:0 3px 0 #c29d58}
+#create #preview{background:#142d411a}
+#touchUI [hidden]{display:none!important}
+@media (pointer:coarse),(max-width:650px){
+ body.vale-touch {--ui-base:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+ body.vale-touch #touchUI .tbtns{display:block;opacity:1;right:13px;bottom:calc(18px + var(--ui-base));width:140px;height:116px;pointer-events:none}
+ body.vale-touch #touchUI .tbtns button{pointer-events:auto;position:absolute;color:#fff4df;border:1px solid #f0d39d;background:#213c50;box-shadow:0 4px 12px #142a4766;font-size:15px}
+ body.vale-touch #btnAtk{right:0;bottom:0;width:66px;height:66px;background:linear-gradient(145deg,#b46935,#92443b)!important;}
+ body.vale-touch #btnDash{right:74px;bottom:8px;width:52px;height:52px}
+ body.vale-touch #btnSkills{right:8px;bottom:76px;width:45px;height:45px;background:#514875}
+ body.vale-touch #btnAtk b,body.vale-touch #btnDash b{display:block;font-size:22px;line-height:1}
+ body.vale-touch #btnAtk small,body.vale-touch #btnDash small{display:block;margin-top:3px;font-size:9px;letter-spacing:.015em}
+ body.vale-touch .charging{filter:saturate(.56);box-shadow:inset 0 0 0 3px #101d3955!important}
+ body.vale-touch #skillBar{display:none!important;right:10px;left:auto;bottom:calc(153px + var(--ui-base));transform:none;gap:8px}
+ body.vale-touch.vale-skills-open #skillBar{display:flex!important}
+ body.vale-touch #skillBar .skillBtn{min-width:44px;min-height:44px}
+ body.vale-touch #skillBar .skillBtn em{display:none}
+ body.vale-touch #touchUI .context-controls{position:absolute;z-index:6;left:10px;bottom:calc(114px + var(--ui-base));display:flex;flex-direction:column;gap:6px}
+ body.vale-touch #btnUse,body.vale-touch #btnDecor{font-size:.76rem;min-width:76px;width:auto;height:44px;padding:0 11px;border-radius:13px;background:#f7e9c8;color:#233e48;border:1px solid #a78159}
+ body.vale-touch #btnDecor{background:#d8e2bb}
+ body.vale-touch #prompt{bottom:calc(220px + var(--ui-base));max-width:min(70vw,24rem);text-wrap:balance;font-size:.74rem}
+ body.vale-touch #toast{bottom:calc(267px + var(--ui-base));font-size:.70rem}
+ body.vale-touch #quickSeed{left:10px;top:auto;bottom:calc(168px + var(--ui-base));max-width:46vw;font-size:.7rem}
+ body.vale-touch #joy{width:80px;height:80px}
+ body.vale-touch.vale-controls-blocked #touchUI{display:none}
+ body.vale-touch:not(.in-home) #prompt kbd{display:none}
+ body.vale-touch.in-home #prompt{bottom:calc(172px + var(--ui-base))}
+}
+#create .previewSide{padding:10px 14px 12px;background-position:center center}
+#create #preview{max-height:268px;width:auto;background:transparent}
+#create #previewTurn button{background:#203d52;border:1px solid #dbbf8c;box-shadow:none;color:#fff3c9}
+@media (max-width:650px){
+ #create .previewSide{padding:9px 12px 8px}
+ #create .previewSide h1{margin:4px 0 5px}
+ #create #preview{max-height:146px}
+ #create #fsBtnCreate{position:absolute;right:8px;top:8px;font-size:0;padding:0;width:36px;height:36px}
+ #create #fsBtnCreate::after{content:'⛶';font-size:16px}
+ #create #previewTurn button{width:34px;height:34px}
+ #create .formSide{padding:14px}
+ #create #continueBox{margin:0 0 13px;padding:8px 10px}
+ #create #continueSub{display:none}
+ #create #continueBtn{min-height:40px;margin:4px 0 0}
+ #create #deleteSaveBtn{font-size:.69rem;padding:4px}
+}
+@media (pointer:coarse),(max-width:650px){
+ body.vale-touch.vale-has-action #prompt{opacity:0}
+ body.vale-touch #hint{top:158px;bottom:auto;max-width:min(72vw,24rem);font-size:.70rem;padding:8px 31px 8px 10px}
+ body.vale-touch:not(.vale-skills-open):not(.in-home) #captureModeBtn{display:none!important}
+}
+#create .previewSide{
+ background:
+ radial-gradient(ellipse at 50% 60%,#387b8960 8%,transparent 64%),
+ linear-gradient(26deg,transparent 49.4%,#cad9ac24 50%,transparent 50.7%),
+ linear-gradient(155deg,transparent 50%,#c59d5629 50.7%,transparent 51.4%),
+ linear-gradient(150deg,#1c304f,#255a68 58%,#1c374e);
+}
+/* v4 · three skills sit around the attack thumb, separate from the dash lane. */
+#bagBtn[hidden]{display:none!important}
+#bagBtn{position:absolute;z-index:7;left:58px;top:104px;width:41px;height:41px;display:grid;place-items:center;border-radius:50%;border:1px solid #d4bc85;background:#21394fea;color:#ffedbf;box-shadow:0 3px 9px #11293c49;padding:0}
+body.in-home #bagBtn{top:10px}
+#skillBar .skillBtn{border-width:1px;box-shadow:0 4px 10px #152e4072}
+#skillPetals{background:linear-gradient(145deg,#974969,#5f3557)}
+#skillBubble{background:linear-gradient(145deg,#327497,#264a75)}
+#skillHeal{background:linear-gradient(145deg,#857044,#48462c)}
+#skillBar .skillBtn.cd{filter:saturate(.55);opacity:.76}
+@media (pointer:coarse),(max-width:650px){
+ body.vale-touch #skillBar{position:absolute;right:12px;bottom:calc(17px + var(--ui-base));width:127px;height:182px;pointer-events:none}
+ body.vale-touch #skillBar .skillBtn{position:absolute;pointer-events:auto;width:45px;height:45px;font-size:19px}
+ body.vale-touch #skillBar #skillPetals{right:75px;bottom:112px;}
+ body.vale-touch #skillBar #skillBubble{right:17px;bottom:133px;}
+ body.vale-touch #skillBar #skillHeal{right:1px;bottom:78px;}
+ body.vale-touch #btnDash{right:90px;bottom:2px;}
+ body.vale-touch #skillBar .skillBtn span{display:none!important}
+ body.vale-touch #skillBar .skillBtn i{font-size:.7rem}
+ body.vale-touch:has(#bossBar[style*="block"]) #hint{top:192px}
+}
+@media(max-width:350px){
+ body.vale-touch #skillBar #skillPetals{right:69px;bottom:108px}
+ body.vale-touch #btnDash{right:76px}
+ body.vale-touch #touchUI .context-controls{max-width:41vw}
+}
+#valeDesk{width:min(660px,calc(100vw - 24px));max-height:min(88dvh,800px);padding:0;background:#f8f1df;color:#213748;border:1px solid #c7a66b;border-radius:20px;box-shadow:0 22px 82px #121f3596;overscroll-behavior:contain}
+#valeDesk::backdrop{background:#0a2336b0;backdrop-filter:blur(3px)}
+#valeDesk .desk-header{z-index:1;position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;padding:16px 19px;background:linear-gradient(130deg,#24485b,#2c5862);color:#fff3d6;border-bottom:1px solid #d5af6c}
+#valeDesk h2{font:700 1.5rem Georgia,serif;margin:3px 0 0}
+#valeDesk .desk-eyebrow{font-size:.65rem;letter-spacing:.12em;font-weight:700;color:#f5d78e}
+#valeDesk .desk-close{min-width:42px;padding:0;font-size:1.4rem;background:#1d3b4f;color:#fff5d7;border-color:#cfb77e}
+#valeDesk .desk-body{padding:13px 16px 18px}
+#valeDesk .desk-status{font-size:.83rem;color:#235a58;margin:0;background:#e7ecd7;padding:8px 16px}
+#valeDesk .desk-status:empty{display:none}
+#valeDesk .desk-btn,#create .desk-title-link,#saveSlotsTitle{border:1px solid #ac9270;background:#fffaf0;color:#243f50;border-radius:10px;font:700 .83rem system-ui;min-height:42px;padding:5px 12px;cursor:pointer}
+#valeDesk .desk-btn.primary{background:#285463;color:#fff4d7;border-color:#285463}
+#valeDesk .desk-btn.danger{color:#813c39}
+#valeDesk button:focus-visible,#bagBtn:focus-visible{outline:3px solid #bc7947;outline-offset:2px}
+#valeDesk .desk-summary{background:#e9ecd7;border:1px solid #cbd0b1;border-radius:12px;padding:10px 12px;margin-bottom:10px}
+#valeDesk .desk-summary p,#valeDesk .desk-slot p{font-size:.82rem;line-height:1.3;margin:4px 0;color:#4b5860}
+#valeDesk .desk-summary button{margin-top:6px}
+#valeDesk .desk-slots{display:grid;gap:8px;margin-bottom:10px}
+#valeDesk .desk-slot,#valeDesk .desk-item{padding:9px;background:#fffaf0;border:1px solid #d6c6a8;border-radius:12px}
+#valeDesk .desk-slot.selected{border-color:#6a9c8f}
+#valeDesk .desk-slot-top{display:flex;gap:10px;align-items:center}
+#valeDesk h3{font-size:.96rem;line-height:1.18;margin:0}
+#valeDesk .desk-number,#valeDesk .desk-icon{display:grid;place-items:center;width:39px;height:39px;flex:none;background:#e6e9d5;border:1px solid #ced2b6;border-radius:9px;color:#355766;font-weight:800}
+#valeDesk .desk-badge{color:#416355;font-size:.65rem;font-weight:900}
+#valeDesk .desk-actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+#valeDesk .desk-actions:empty,#valeDesk .desk-inline:empty{display:none}
+#valeDesk .desk-inline,#valeDesk .desk-backup{background:#f3ecda;border-radius:8px;padding:8px;margin-top:7px}
+#valeDesk .desk-backup summary{font-size:.83rem;cursor:pointer;font-weight:750}
+#valeDesk .desk-field{display:grid;gap:5px;font-size:.81rem;font-weight:680;margin:6px 0}
+#valeDesk input,#valeDesk textarea{font:400 16px system-ui;width:100%;padding:8px;border-radius:7px;border:1px solid #ae9671;background:#fffef4;color:#263e4e;user-select:text;-webkit-user-select:text}
+#valeDesk textarea{min-height:66px;overflow-wrap:anywhere}
+#valeDesk .desk-tabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:9px}
+#valeDesk .desk-tabs button[aria-pressed="true"]{background:#2a5662;color:#fff9de;border-color:#2a5662}
+#valeDesk .desk-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#valeDesk .desk-item{display:flex;align-items:center;gap:8px;font-size:.83rem}
+#valeDesk .desk-item div{min-width:0;flex:1}
+#valeDesk .desk-item small{display:block;color:#586263;line-height:1.3;margin-top:2px}
+#valeDesk .desk-qty{font-weight:850;font-variant-numeric:tabular-nums}
+#valeDesk .desk-empty{color:#526466;border:1px dashed #ccba94;border-radius:10px;padding:16px}
+@media(max-width:520px){#valeDesk .desk-items{grid-template-columns:1fr}#valeDesk .desk-body{padding:11px}#valeDesk .desk-header{padding:12px}#create #continueSub{display:block;font-size:.73rem}}
+#create .desk-title-link[hidden]{display:none!important}
+#valeDesk{overflow:auto;touch-action:pan-y}
+#valeDesk textarea{touch-action:auto}
