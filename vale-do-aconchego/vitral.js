@@ -87,14 +87,13 @@
       draw(ctx,'portal',x,y+2,155,164);draw(ctx,'crystals',x-170,y+160,67,59);draw(ctx,'crystals',x+170,y+160,67,59);
       const tx=x,ty=y+311; if(!boss.dead&&!boss.awake)nameTag(tx,ty,'RUÍNA DO VITRAL','#c9fbf7');
     }
-    for(const [x,y] of [[1075,1116],[1324,1119],[1090,747],[1320,740],[787,1295]]){
-      if(visible(x-ox,y-oy))draw(ctx,'lamp',x-ox,y-oy,38,82);
-    }
   }
   function house(h,ox,oy){
     const x=h.x+h.w/2-ox,y=h.y+h.h-oy;
     if(!visible(x,y,300))return true;
-    const k=h.sign==='Casa do Rui'?'mill':'cottage';
+    if(h.player&&window.ValeLandscape?.farmhouse(h,ox,oy))return true;
+    if(h.sign==='Casa do Rui'&&window.ValeLandscape?.ruiCabin(h,ox,oy))return true;
+    const k=h.sign==='Moinho do Vale'?'mill':'cottage';
     if(!loaded(k))return false;
     shadow(ctx,x+6,y+5,h.w*.47,13);
     ctx.save();if(h.ruin)ctx.filter='saturate(.44) brightness(.82)';
@@ -102,8 +101,10 @@
     else if(h.sign?.includes('Flora'))ctx.filter='hue-rotate(15deg)';
     else if(h.sign?.includes('Téo'))ctx.filter='hue-rotate(-35deg)';
     else if(h.sign?.includes('Cida'))ctx.filter='saturate(.72) hue-rotate(27deg)';
-    draw(ctx,k,x,y,h.w*1.22,h.h*1.45);
+    draw(ctx,k,x,y,h.w*(h.spriteW||1.22),h.h*(h.spriteH||1.45));
     ctx.restore();
+    if(!h.ruin)window.ValleyGlass?.facade(ctx,k,x,y,h.w*(h.spriteW||1.22),h.h*(h.spriteH||1.45));
+    if(k==='mill')window.ValeLandscape?.wheel(x+57,y-71);
     nameTag(x,y+13,h.sign||'', '#fdf0c9');
     return true;
   }
@@ -118,7 +119,10 @@
     if(!visible(x,y,180))return true;
     if(!loaded('tree'))return false;
     shadow(ctx,x+6,y,46*s,13*s);
-    draw(ctx,'tree',x,y,138*s,160*s,tr.hue>.5);
+    const k=reduce.matches?0:window.ValeLife?.wind(tGlobal,tr.x)||0;
+    ctx.save();ctx.translate(x,y);ctx.transform(1,0,k,1,0,0);
+    draw(ctx,'tree',0,0,138*s,160*s,tr.hue>.5);
+    ctx.restore();
     return true;
   }
   const dyed=new Map();
@@ -187,12 +191,20 @@
     if(!loaded(key))return false;
     shadow(c,x,y,23*s,5.6*s);
     const art=cloth(images[key],o.outfit,key),h=(o.avatarPreview?102:109)*s,w=h*art.width/art.height;
-    const attack=o.atkT>0?Math.sin(Math.PI*(1-o.atkT/.22)):0;
+    const motion=o.cast&&ValeAction.motion(o.cast.name,o.cast.elapsed);
+    const movingArt=motion&&ValeArms.layer(art,key);
     c.save();c.translate(x,y);
     if(o.hurt)c.globalAlpha=.72;
     if(o.dashing){c.scale(1.045,.955);c.rotate(o.dir==='left'?-.07:o.dir==='right'?.07:0);}
-    if(attack>.06&&pose==='side')c.rotate((o.dir==='left'?-.095:.095)*attack);
-    rig(c,art,w,h,o,pose,{cut:hero==='luna'?(pose==='side'?.836:.824):pose==='side'?.839:.819});
+    if(motion&&!reduce.matches&&pose==='side')c.rotate((o.dir==='left'?-.095:.095)*motion.lift);
+    if(movingArt&&pose==='back'){
+      c.save();ValeArms.draw(c,movingArt,w,h,o.cast,pose,false);c.restore();
+    }
+    rig(c,movingArt?.base||art,w,h,o,pose,{cut:hero==='luna'?(pose==='side'?.836:.824):pose==='side'?.839:.819});
+    if(movingArt&&pose!=='back'){
+      c.save();if(o.dir==='left')c.scale(-1,1);
+      ValeArms.draw(c,movingArt,w,h,o.cast,pose,true);c.restore();
+    }
     c.restore();return true;
   }
   function slime(s,ox,oy){

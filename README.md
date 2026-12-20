@@ -14,7 +14,10 @@ Site estático puro (HTML/CSS/JS), sem build. Cada jogo é uma pasta com seu `in
 
 ## Vale do Aconchego
 
-Jogo aconchegante de fazenda, casa decorável, cidade viva, skills e Luminhos colecionáveis com raridades, entregas, fome, casinha e comedouro. Protótipo em evolução — o progresso é guardado por código de salvamento dentro do jogo.
+Jogo de fazenda, exploração e combate com Luminhos colecionáveis. A versão Vale Vivo traz caminhos planejados, terreno editável em áreas permitidas, pesca, áudio original e seis espaços de salvamento locais. Confira as [notas da versão](docs/VIDA_E_AUDIO.md) e as [regras do mapa e fundações](docs/MAPA_E_FUNDACOES.md).
+
+O progresso fica no navegador e pode ser exportado pelo menu de salvamento. Não há sincronização automática entre dispositivos.
+
 
 ## Licença
 

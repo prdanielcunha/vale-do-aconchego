@@ -1,7 +1,7 @@
 /* Vitral Vivo: terrace, village market and hand-laid paths. No network dependencies. */
 (() => {
-  const market={x:380,y:1356}, colors=['#e1c99f','#f3d8ab','#dec3a0','#e9d2b3'];
-  const nearStand=()=>scene==='world'&&Math.hypot(player.x-market.x,player.y-market.y)<66;
+  const market=ValeMap.market, colors=['#e1c99f','#f3d8ab','#dec3a0','#e9d2b3'];
+  const nearStand=()=>scene==='world'&&Math.hypot(player.x-market.x,player.y-market.useY)<61;
   const poly=(p,col)=>{ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(...p[0]);for(let i=1;i<p.length;i++)ctx.lineTo(...p[i]);ctx.closePath();ctx.fill();};
   const box=(x,y,w,h,r,col)=>{ctx.fillStyle=col;rr(ctx,x,y,w,h,r);ctx.fill();};
   const ell=(x,y,w,h,col,a=0)=>{ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(x,y,w,h,a,0,Math.PI*2);ctx.fill();};
@@ -83,7 +83,7 @@
     ctx.restore();
   }
   function stand(ox,oy){
-    const x=market.x-ox,y=1337-oy;if(!shown(x,y))return;
+    const x=market.x-ox,y=market.y-oy;if(!shown(x,y))return;
     ctx.save();ctx.translate(x,y);
     ell(6,6,56,14,'#34462c58');
     box(-46,-47,93,49,5,'#633e30');box(-41,-45,82,44,3,'#b17d45');
@@ -103,26 +103,52 @@
     box(-47,-17,94,24,7,'#243c4a');ctx.textAlign='center';ctx.fillStyle='#fff0ce';ctx.font='bold 12px system-ui';ctx.fillText('VENDINHA DA LINA',0,-2);
     ctx.restore();
   }
-  function plot(pl,ox,oy){
+  let groundKeys=new Set();
+  const prepareGround=()=>{groundKeys=new Set(plots.map(p=>p.i+','+p.j));};
+  function plot(pl,ox,oy,layer){
     const x=pl.x-ox,y=pl.y-oy;if(!shown(x,y,84))return;
     ctx.save();ctx.translate(x,y);
-    box(-31,-17,65,43,11,'#34412844');box(-33,-24,64,47,10,'#916644');
-    box(-31,-24,62,41,8,'#d9b98a');box(-26,-19,52,32,6,pl.watered?'#684c3d':'#98704f');
-    for(let j=-12;j<9;j+=8){
-      ctx.beginPath();ctx.strokeStyle=pl.watered?'#45332f78':'#72513e92';ctx.lineWidth=2;ctx.moveTo(-21,j);ctx.bezierCurveTo(-9,j+4,9,j-3,21,j);ctx.stroke();
+    if(layer!=='crop'){
+    const neighbors=pl.i!=null?groundKeys:null,has=(dx,dy)=>neighbors?.has((pl.i+dx)+','+(pl.j+dy));
+    const north=has(0,-1),south=has(0,1),west=has(-1,0),east=has(1,0);
+    const top=north?-28:-24,bottom=south?28:25,left=west?-33:-31,right=east?33:31;
+    const outline=[[left,top],[east?right:25,top],[right,east?top:-18],[right,(east||south)?bottom:21],[south?right:25,bottom],[west?left:-28,bottom],[left,(west||south)?bottom:21]];
+    if(!has(0,1))poly([[-31,20],[31,20],[30,27],[22,30],[-26,30],[-32,26]],'#684533');
+    const gg=ctx.createLinearGradient(-17,-23,15,27);
+    gg.addColorStop(0,pl.watered?'#775047':'#ae7147');
+    gg.addColorStop(.43,pl.watered?'#553730':'#8d5637');
+    gg.addColorStop(1,pl.watered?'#463338':'#71452f');poly(outline,gg);
+    if(!has(0,-1))poly([[-30,-23],[24,-23],[29,-19],[23,-18],[-27,-18]],'#cc945b');
+    for(let j=-14;j<=16;j+=8){
+      ctx.beginPath();ctx.strokeStyle=pl.watered?'#29222b':'#533123';ctx.lineWidth=2.5;
+      ctx.moveTo(-27,j+1);ctx.bezierCurveTo(-14,j+4,8,j-3,28,j);ctx.stroke();
+      ctx.beginPath();ctx.strokeStyle=pl.watered?'#a673585f':'#d9a268a0';ctx.lineWidth=1.25;
+      ctx.moveTo(-28,j+4);ctx.bezierCurveTo(-12,j+6,8,j,25,j+2);ctx.stroke();
+    }
+    for(let i=0;i<24;i++){
+      const rx=-26+(i*23+pl.x)%54,ry=-19+(i*7+pl.y)%41;
+      ell(rx,ry,.7+i%3,1.05,i%2?'#f0bd8278':'#3c2e3088',.35);
+    }
+    if(!has(0,1))for(let n=0;n<3;n++)VitralFinish.stone(ctx,-29+20*n,23,17,6,(n+pl.x)%13,false);
+    if(!has(-1,0))for(let n=0;n<3;n++)VitralFinish.stone(ctx,-32,-19+14*n,5.5,10,(n+pl.y)%9,false);
+    if(!pl.crop&&Math.hypot(player.x-pl.x,player.y-pl.y)<36){
+      ctx.strokeStyle='#ffdd87';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(...outline[0]);outline.slice(1).forEach(q=>ctx.lineTo(...q));ctx.closePath();ctx.stroke();
     }
     if(pl.watered){ell(-18,1,2.6,1.5,'#aee2df');ell(16,-11,2,1.2,'#aee2df');}
-    if(!pl.crop){ctx.restore();return;}
+    }
+    if(layer==='ground'||!pl.crop){ctx.restore();return;}
     const S=pl.stage,n=S===0?2:3;
     for(let i=0;i<n;i++){
       const x=-14+i*14,y=5+(i===1?4:0),h=8+S*5+(i%2)*3;
-      ell(x-4,y-2,6+S,2.5+S*.7,'#557b49',.46);ell(x+5,y-5,7+S,3.5+S*.5,'#759c4c',-.50);
+      ell(x-4,y-2,6+S,2.5+S*.7,'#42823b',.46);ell(x+5,y-5,7+S,3.5+S*.5,'#78a845',-.50);
       ctx.strokeStyle='#5d873e';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+2,y-h/2,x,y-h);ctx.stroke();
-      if(S>=1){ell(x-4,y-h*.65,6.7,3.8,'#7eab4e',.4);ell(x+4,y-h*.8,6,3.5,'#a2be59',-.4);}
+      if(S>=1){ell(x-4,y-h*.65,6.7,3.8,'#82b545',.4);ell(x+4,y-h*.8,6,3.5,'#bad663',-.4);}
       if(S<2)continue;
       if(pl.crop==='morango'){
-        poly([[x-4,y-h-1],[x+4,y-h-1],[x+5,y-h+4],[x,y-h+10],[x-5,y-h+4]],'#d64755');
+        poly([[x-4,y-h-1],[x+4,y-h-1],[x+5,y-h+4],[x,y-h+10],[x-5,y-h+4]],'#f8493f');
+        poly([[x-4,y-h-1],[x-1,y-h-1],[x-2,y-h+6],[x-4,y-h+3]],'#ff9070');
         ell(x-2,y-h+3,1.3,1.3,'#ffd4a1');ell(x+2,y-h+5,1,1,'#ffe49c');
+        if(S===3&&i===1)VitralFinish.bloom(ctx,x+5,y-h+8,.34,1);
       }else if(pl.crop==='abobora'){
         ell(x,y-4,9,7,'#b85b32');ell(x-3,y-5,5,6,'#ed963e');ell(x+2,y-5,5,6,'#f9b854');ell(x,y-11,1.8,2.4,'#77954f');
       }else{
@@ -130,7 +156,7 @@
         ell(x,y-h,2.4,2.4,'#fff1a4');
       }
     }
-    if(S===3){
+    if(S===3&&Math.hypot(player.x-pl.x,player.y-pl.y)<104){
       const a=11+Math.sin(tGlobal*2.5+pl.x)*3;
       poly([[21,-39],[24,-a-16],[31,-28],[24,-25],[21,-18],[19,-25],[13,-28],[19,-a-16]],'#fff0a4');
     }
@@ -145,10 +171,14 @@
   }
   const btn=(act,word,n,disabled)=>'<button class="buyBtn" data-act="'+act+'"'+(disabled?' disabled':'')+'>'+word+' <b>'+n+'</b></button>';
   function render(action){
-    $('shopCoins').textContent=coins+' moedas  ·  '+(farmTier?18:12)+' canteiros';
+    $('shopCoins').textContent=coins+' moedas  ·  '+plots.length+' canteiros';
     $('shopBody').innerHTML='<div class="farm-head"><span>SEMENTES & COLHEITAS</span><small>Plante, regue uma vez e colha.</small></div>'+
       Object.entries(CROPS).map(([key,c],i)=>'<section class="crop-card"><div class="farm-crop-icon crop-'+i+'" aria-hidden="true">'+['●','◆','✿'][i]+'</div><div class="crop-info"><b>'+c.name+'</b><small>'+seeds[key]+' sementes · '+harvest[key]+' na cesta · '+[14,25,19][i]+' s</small></div><div class="farm-actions">'+btn('buySeed:'+key,'Comprar semente',c.seedPrice,coins<c.seedPrice)+btn('sellCrop:'+key,'Vender colheita',harvest[key]*c.sell,!harvest[key])+'</div></section>').join('')+
-      '<section class="farm-upgrade"><div><b>Terraço oeste</b><small>'+(farmTier?'Aberto. Seus seis novos canteiros já estão no mapa.':'Abra mais 6 canteiros à esquerda da plantação.')+'</small></div>'+btn('growFarm',farmTier?'Aberto':'Expandir',farmTier?'✓':110,farmTier||coins<110)+'</section>';
+      Object.entries(ValeWaters.fish).filter(([id])=>ValeField.stock[id]).map(([id,f])=>'<section class="farm-upgrade"><div><b>'+f.name+'</b><small>'+ValeField.stock[id]+' na cesta · '+f.price+' moedas por peixe</small></div>'+btn('sellFish:'+id,'Vender',f.price*ValeField.stock[id],false)+'</section>').join('')+
+      ValeFieldModel.names.slice(1,6).map((name,i)=>{
+        const tier=i+1,cost=ValeTerrain.prices[tier],open=farmTier>=tier;
+        return '<section class="farm-upgrade"><div><b>'+name+'</b><small>'+(open?'Liberado para editar':tier>farmTier+1?'Desbloqueie a área anterior.':'Novo terreno livre: não inclui canteiros prontos.')+'</small></div>'+btn('growFarm:'+tier,open?'Aberto':'Expandir',open?'✓':cost,open||tier!==farmTier+1||coins<cost)+'</section>';
+      }).join('');
     $('shopBody').querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>shopAction(b.dataset.act));
     if(action){const b=[...$('shopBody').querySelectorAll('[data-act]')].find(x=>x.dataset.act===action);(b&&!b.disabled?b:$('shopClose')).focus({preventScroll:true});}
   }
@@ -156,9 +186,9 @@
   const quick=$('quickSeed');
   quick.addEventListener('click',()=>{audio();cycleSeed();});
   function syncSeed(){
-    quick.hidden=!(state==='play'&&scene==='world'&&!panelOpen&&!dialogOpen&&player.y>1375&&player.y<1655&&player.x>(farmTier?80:343)&&player.x<676);
+    quick.hidden=!(state==='play'&&scene==='world'&&!panelOpen&&!dialogOpen&&player.y>1955&&player.y<3040&&player.x>65&&player.x<905);
     const label='Semente: '+CROPS[selectedSeed].name+' ×'+seeds[selectedSeed];
     if(quick.textContent!==label)quick.textContent=label;
   }
-  window.ValeFarm={nearStand,ground,stand,plot,open,render,syncSeed};
+  window.ValeFarm={nearStand,ground,stand,prepareGround,plot,open,render,syncSeed};
 })();

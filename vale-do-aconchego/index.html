@@ -11,6 +11,7 @@
 <meta name="color-scheme" content="light">
 <link rel="icon" href="data:,">
 <title>Reino de Cristal · Vitral Vivo</title>
+<meta name="vale-release" content="17.0.0">
 <style>
   /* regra de jogabilidade: segurar/tocar duas vezes nunca seleciona nem dá zoom do navegador */
   *,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent;
@@ -30,7 +31,7 @@
   #create{touch-action:pan-y;overscroll-behavior:contain}
   .hud,#objective,#menuBtn,#fsBtn,.skillBtn{touch-action:none}
   #wrap{position:fixed;inset:0;height:100%;height:100dvh}
-  #game{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated;touch-action:none}
+  #game{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:auto;touch-action:none}
   #game3d{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
   /* ---------- HUD ---------- */
   .hud{position:absolute;z-index:5;pointer-events:none}
@@ -286,24 +287,25 @@
   #previewTurn{display:flex;gap:8px;margin-top:2px}
   #previewTurn button{width:46px;height:42px;border-radius:50%;border:2.5px solid #17324a;background:rgba(255,253,244,.92);font-weight:900;font-size:17px;color:#17324a;box-shadow:0 3px 0 rgba(23,50,74,.4)}
 </style>
-<link rel="stylesheet" href="./vitral.css?v=4"><link rel="stylesheet" href="./build.css">
-<script src="./action-core.js?v=3"></script>
+<link rel="stylesheet" href="./vitral.css?v=17.0.0"><link rel="stylesheet" href="./view-fit.css?v=17.0.0"><link rel="stylesheet" href="./build.css?v=17.0.0">
+<script src="./vale-audio.js?v=17.0.0"></script><script src="./vale-life.js?v=17.0.0"></script><script src="./action-core.js?v=17.0.0"></script><script src="./hero-status.js?v=17.0.0"></script><script src="./save-options.js?v=17.0.0"></script>
+<script src="./terrain-config.js?v=17.0.0"></script><script src="./water-model.js?v=17.0.0"></script><script src="./cover.js?v=17.0.0"></script><script src="./map-plan.js?v=17.0.0"></script><script src="./field-model.js?v=17.0.0"></script><link rel="stylesheet" href="./field.css?v=17.0.0"><script src="./town-market.js?v=17.0.0"></script>
 </head>
 <body>
 <div id="wrap">
   <canvas id="game"></canvas>
 
-  <div class="hud" id="playerCard" style="display:none">
+  <div class="hud" id="playerCard" style="display:none" role="button" tabindex="0" aria-label="Ver atributos e efeitos do herói" aria-haspopup="dialog">
     <div class="row"><span id="pName">Herói</span><span id="lvlBadge">Nv. 1</span></div>
-    <div class="bar"><i id="hpFill"></i><span id="hpText"></span></div>
-    <div class="bar" id="xpBar"><i id="xpFill"></i></div>
-    <div class="bar" id="manaBar"><i id="manaFill"></i><span id="manaText"></span></div>
-    <div class="bar" id="energyBar"><i id="energyFill"></i><span id="energyText"></span></div>
-    <div id="dashRow">DASH <div id="dashPip"><i id="dashFill"></i></div><span id="dashText">pronto (K)</span></div>
-    <div id="deliveryStatus"></div>
-    <div style="display:flex;gap:5px;margin-top:6px">
-      <span class="chip" id="resCoinsTop">🪙 0</span><span class="chip" id="resDayTop">☀ Dia 1</span>
+    <div class="hero-meter"><small>Vida</small><div class="bar"><i id="hpFill"></i><span id="hpText"></span></div></div>
+    <div class="hero-meter"><small>Mana</small><div class="bar" id="manaBar"><i id="manaFill"></i><span id="manaText"></span></div></div>
+    <div class="hero-meter"><small>XP</small><div class="bar" id="xpBar"><i id="xpFill"></i><span id="xpText"></span></div></div>
+    <div class="legacy-hero-meters" hidden>
+      <div class="bar" id="energyBar"><i id="energyFill"></i><span id="energyText"></span></div>
+      <div id="dashRow"><div id="dashPip"><i id="dashFill"></i></div><span id="dashText"></span></div>
+      <div id="deliveryStatus"></div><span id="resCoinsTop"></span><span id="resDayTop"></span>
     </div>
+    <div class="hero-effects" id="heroEffects" aria-label="Efeitos ativos" hidden></div>
   </div>
   <div class="hud" id="objective" style="display:none"><small>🎯</small><b id="objText"></b></div>
   <div class="hud" id="minimapBox" style="display:none"><canvas id="minimap" width="296" height="222"></canvas><small>VALE DO ACONCHEGO</small></div>
@@ -324,27 +326,30 @@
   <div class="hud" id="lootCard"><div class="gem" id="lootGem">💎</div><h2 id="lootTitle"></h2><p id="lootText"></p><button id="lootBtn">Guardar</button></div>
   <div class="hud" id="controlsHint" style="display:none">WASD mover · Shift correr · Espaço atacar · K dash<br>E usar · Q semente · 1/2/3 skills · F decorar · C Luminhos · B entregas · M som · roda do mouse ou +/− zoom</div>
   <div id="skillBar">
-    <button class="skillBtn" id="skillPetals" title="1 · Rajada de Pétalas" aria-label="Rajada de Pétalas"><b>✿</b><em>1</em><span>Rajada de Pétalas</span><i id="cdPetals"></i></button>
-    <button class="skillBtn" id="skillBubble" title="2 · Bolha d'Água" aria-label="Bolha d'Água"><b>💧</b><em>2</em><span>Bolha d'Água</span><i id="cdBubble"></i></button>
-    <button class="skillBtn" id="skillHeal" title="3 · Luz do Lar" aria-label="Luz do Lar"><b>☀</b><em>3</em><span>Luz do Lar</span><i id="cdHeal"></i></button>
+    <button class="skillBtn" id="skillPetals" title="1 · Rajada de Pétalas" aria-label="Rajada de Pétalas"><b aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 12C5 10 3 7 6 5c2-2 5 0 6 4-1-4 1-7 4-6 3 0 4 4 1 7 4-3 7-1 6 2-1 3-4 4-7 3 3 3 2 6-1 7-3 0-5-2-4-6-2 4-6 5-8 2-1-3 1-6 7-6Z"/><circle cx="12" cy="13" r="2.5" fill="#fff2b0"/></svg></b><em>1</em><span>Rajada de Pétalas</span><i id="cdPetals"></i></button>
+    <button class="skillBtn" id="skillBubble" title="2 · Bolha d'Água" aria-label="Bolha d'Água"><b aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2c4 6 8 10 8 14a8 8 0 0 1-16 0c0-4 4-8 8-14Z"/><path d="M8 15a4 4 0 0 0 3 5" fill="none" stroke="#ebffff" stroke-width="1.8" stroke-linecap="round"/></svg></b><em>2</em><span>Bolha d'Água</span><i id="cdBubble"></i></button>
+    <button class="skillBtn" id="skillHeal" title="3 · Luz do Lar" aria-label="Luz do Lar"><b aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 1l2.4 7.6L22 6l-5.3 6 5.3 6-7.6-2.6L12 23l-2.4-7.6L2 18l5.3-6L2 6l7.6 2.6Z"/><circle cx="12" cy="12" r="3.5" fill="#fff8d5"/></svg></b><em>3</em><span>Luz do Lar</span><i id="cdHeal"></i></button>
   </div>
-  <button id="menuBtn" aria-label="Abrir menu">☰</button>
-  <button id="bagBtn" type="button" aria-label="Abrir inventário" title="Inventário (Mochila · U)" hidden><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M7 6h10a3 3 0 0 1 3 3v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V9a3 3 0 0 1 3-3Z"/><path d="M7 14h10v4H7zM4 10h16"/></svg></button>
+  <nav id="hudRail" aria-label="Atalhos da partida" hidden><button id="quickSaveBtn" type="button" title="Salvar agora" aria-label="Salvar agora"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="disk" d="M5 3h12l4 4v14H3V3h2zm2 0v6h9V3M7 21v-7h10v7"/><path class="check" d="m5 12 4 4 10-10"/></svg></button>  <button id="bagBtn" type="button" aria-label="Abrir inventário" title="Inventário (Mochila · U)"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M7 6h10a3 3 0 0 1 3 3v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V9a3 3 0 0 1 3-3Z"/><path d="M7 14h10v4H7zM4 10h16"/></svg></button>
+<button id="menuBtn" type="button" aria-label="Abrir menu" title="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></nav>
+  <span id="quickSaved" role="status" aria-live="polite"></span>
   <div class="hud" id="safeChip">🕊️ Área segura</div>
   <div class="panel" id="menuPanel">
     <div class="panelHead"><div><h2>☰ Menu do vale</h2><p id="menuSub">Tudo num lugar só — a tela fica livre para você ver seu personagem ♥</p></div><button class="xBtn" id="menuClose" aria-label="Fechar menu">✕</button></div>
+    <p id="menuObjectiveLine"><strong>Objetivo atual</strong><span id="menuObjectiveText"></span></p>
     <div id="menuGrid">
       <button class="menuItem" id="menuInventory">Inventário<small>tudo que você carrega</small></button>
+      <button class="menuItem" id="menuMap">🗺 Mapa<small>abra o mapa do Vale</small></button>
+      <button class="menuItem" id="menuSave">Configurações e salvamentos<small>salvar, restaurar e ajustar</small></button>
+      <button class="menuItem" id="menuCamera">Câmera<small>zoom e tela cheia</small></button>
       <button class="menuItem" id="menuAlbum">♥ Luminhos<small>equipe, casinha e comidinha</small></button>
-      <button class="menuItem" id="menuDelivery">📦 Entregas<small>Asinha e encomendas</small></button>
-      <button class="menuItem" id="menuPotions">🧪 Poções<small>usar e fabricar</small></button>
-      <button class="menuItem" id="menuMap">🗺 Mapa<small>o vale e regiões futuras</small></button>
-      <button class="menuItem" id="menuStats">⭐ Atributos<small>nível e força</small></button>
-      <button class="menuItem" id="menuSave">Salvamentos<small>espaços e cópia de segurança</small></button>
-      <button class="menuItem" id="menuEquip">⚔ Equipamento<small>arma, roupa e chapéu</small></button>
-      <button class="menuItem" id="menuWardrobe">👗 Guarda-roupa<small>visual sem mudar atributo</small></button>
       <button class="menuItem" id="menuCaptures">💛 Caixinha de Amizades<small id="menuCapturesSub">revisar quando quiser</small></button>
       <button class="menuItem" id="menuMode">⚖️ Modo de jogo<small id="menuModeSub">💛 Amizade — toque para trocar</small></button>
+      <button class="menuItem" id="menuDelivery">📦 Entregas<small>Asinha e encomendas</small></button>
+      <button class="menuItem" id="menuPotions">🧪 Poções<small>usar e fabricar</small></button>
+      <button class="menuItem" id="menuEquip">⚔ Equipamento<small>arma, roupa e chapéu</small></button>
+      <button class="menuItem" id="menuWardrobe">👗 Guarda-roupa<small>visual sem mudar atributo</small></button>
+      <button class="menuItem" id="menuStats">⭐ Atributos<small>nível e força</small></button>
       <button class="menuItem" id="menuDaily">📋 Tarefinhas do dia<small id="menuDailySub">3 coisinhas, sem pressa</small></button>
       <button class="menuItem" id="menuPhoto">📸 Foto do herói<small>cartão com seus Luminhos</small></button>
       <button class="menuItem" id="menuLantern">🏮 Lampião<small id="menuLanternSub">colocar aqui</small></button>
@@ -384,8 +389,8 @@
   <div id="touchUI">
     <div id="joy"><div id="joyKnob"></div></div>
     <div class="tbtns">
-      <button class="tbtn" id="btnDash" aria-label="Esquivar"><b aria-hidden="true">»</b><small>Esquiva</small></button>
-      <button class="tbtn" id="btnAtk" aria-label="Atacar"><b aria-hidden="true">⚔</b><small>Ataque</small></button>
+      <button class="tbtn" id="btnDash" aria-label="Esquivar"><b aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 5l7 7-7 7V5Zm7-2 11 9-11 9v-4l6-5-6-5V3Z"/></svg></b><small>Esquiva</small></button>
+      <button class="tbtn" id="btnAtk" aria-label="Atacar"><b aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 2l-2 6-8 8-3-3 8-8 5-3ZM7 12l5 5-1.6 1.6-2-2L4 21l-2-2 4.4-4.4L5 13.2 7 12Z"/><path d="M3 3l5 3 3 3-2 2-4-4-2-4Zm11 11 1-1 4 4 1-1 2 2-3 3-5-5 1-1Z" opacity=".75"/></svg></b><small>Ataque</small></button>
 
     </div>
     <div class="context-controls">
@@ -398,7 +403,7 @@
     <div class="card">
       <div class="previewSide">
         <h1>REINO DE<br>CRISTAL</h1>
-        <span class="sub">VITRAL VIVO · TERRAÇOS DA LINA</span>
+        <span class="sub">VITRAL VIVO · VALE EM FOCO</span>
         <button id="fsBtnCreate">⛶ Tela cheia</button>
         <div id="fsHint">📱 No iPhone: toque em <b>Compartilhar</b> → <b>Adicionar à Tela de Início</b> para jogar em tela cheia, sem a barra do navegador.<button id="fsHintClose" aria-label="Fechar dica">✕</button></div>
         <canvas id="preview" width="380" height="460" aria-label="Prévia do personagem escolhido"></canvas>
@@ -412,7 +417,7 @@
           <button id="saveSlotsTitle">Salvamentos</button>
         </div>
         <h2>Crie seu personagem</h2>
-        <p>Monte seu refúgio, plante com o Gota e siga a trilha até a Ruína do Vitral.</p>
+        <p>Escolha onde abrir sua horta. Use Terreno ao sul de casa, ou siga pela Ponte do Moinho até a vila.</p>
         <label class="lab">Personagem</label>
         <div class="opts" id="genderOpts">
           <button class="opt sel" data-v="menino">Kael · Herói</button>
@@ -499,10 +504,16 @@ function smoothZoom(dt){
   if(Math.abs(roomZoomTarget-roomZoomFactor)<0.001)roomZoomFactor=roomZoomTarget;
   syncZoomUI();
 }
-function resize(){DPR=Math.min(devicePixelRatio||1,2);
+function resize(){
   var vv=window.visualViewport;
-  W=Math.round(vv?vv.width:innerWidth);H=Math.round(vv?vv.height:innerHeight);
-  cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);
+  W=Math.max(1,Math.round(vv?vv.width:innerWidth));H=Math.max(1,Math.round(vv?vv.height:innerHeight));
+  document.documentElement.style.setProperty('--view-h',H+'px');
+  document.documentElement.style.setProperty('--view-w',W+'px');
+  // Budget the backing canvas, not the CSS layout or coordinates. A 390px mobile screen can use 3×.
+  DPR=Math.min(window.devicePixelRatio||1,3,Math.sqrt(2850000/(W*H)));
+  cv.width=Math.max(1,Math.floor(W*DPR));cv.height=Math.max(1,Math.floor(H*DPR));
+  ctx.setTransform(cv.width/W,0,0,cv.height/H,0,0);
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
   if(typeof decorMode!=='undefined'&&decorMode)measureTray();}
 addEventListener('resize',resize);
 addEventListener('orientationchange',function(){setTimeout(resize,60);setTimeout(resize,320);});
@@ -609,7 +620,7 @@ function toggleFullscreen(){
 document.addEventListener('fullscreenchange',function(){setTimeout(resize,40);});
 document.addEventListener('webkitfullscreenchange',function(){setTimeout(resize,40);});
 
-var WORLD={w:2400,h:1800};
+var WORLD={w:2400,h:3120};
 var HAIR_COLORS=['#3b2a20','#6b4423','#e8b13c','#f2d38a','#e8e8f2','#d94f30','#3fa7d6','#7c4dff','#2ecc71','#ff6fa5'];
 var OUTFITS=['#2563eb','#dc2626','#16a34a','#7c3aed','#ea580c','#0d9488','#db2777','#ff8fb3','#334155'];
 var SKIN_COLORS=['#ffe3c2','#f7cf9f','#f2c49b','#e0a878','#c68642','#8d5524'];
@@ -630,15 +641,7 @@ var wasSafe=true;
 var tGlobal=0,shake=0;
 
 /* ---------- mundo ---------- */
-var houses=[
- {x:330,y:1120,w:240,h:175,roof:'#e2607e',wall:'#fff3d6',player:true,sign:'♥ Sua casinha'},
- {x:820,y:1180,w:210,h:150,roof:'#c94f38',wall:'#f7e3bd',sign:'Casa do Rui'},
- {x:1400,y:1160,w:230,h:160,roof:'#3f7fbf',wall:'#fdf3d8',sign:'🌱 Sementes da Lina'},
- {x:1030,y:1420,w:200,h:145,roof:'#7c4dff',wall:'#f7e3bd',sign:'🥐 Padaria da Flora'},
- {x:1520,y:1440,w:190,h:140,roof:'#2e9e6b',wall:'#fdf3d8',sign:'🛋 Móveis do Téo'},
- {x:640,y:1450,w:180,h:135,roof:'#e08a2e',wall:'#f7e3bd',sign:'Casa da vovó Cida'},
- {x:1920,y:760,w:205,h:155,roof:'#6b5a7a',wall:'#d8cfc0',sign:'🏚 Casa abandonada',ruin:true}
-];
+var houses=ValeMap.buildings.map(h=>({...h}));
 var lake={x:430,y:760,rx:300,ry:190};
 var arena={x:1200,y:330,r:270};
 var trees=[],flowers=[],grassTufts=[],rocks=[];
@@ -646,28 +649,33 @@ var trees=[],flowers=[],grassTufts=[],rocks=[];
   var seed=7;function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647;}
   var tries=0;
   while(trees.length<90&&tries++<3000){
-    var x=90+rnd()*(WORLD.w-180),y=110+rnd()*(WORLD.h-220);
+    var x=90+rnd()*(WORLD.w-180),y=110+rnd()*(2450-220);
     if(Math.hypot(x-arena.x,y-arena.y)<arena.r+70)continue;
     var dl=Math.hypot((x-lake.x)/lake.rx,(y-lake.y)/lake.ry);if(dl<1.25)continue;
     var bad=false;
     for(var i=0;i<houses.length;i++){var h=houses[i];if(x>h.x-70&&x<h.x+h.w+70&&y>h.y-90&&y<h.y+h.h+80)bad=true;}
     if(Math.abs(x-1200)<95&&y>arena.y)continue; /* caminho principal */
     if(x>280&&x<700&&y>1320&&y<1660)continue; /* fazendinha */
-    if((x<330&&y>1513)||(x>796&&x<1090&&y>1510))continue;
+    if(x<1160&&y>960)continue;
+    if(x>=1400&&x<=1870&&y>2210)continue;
+    if((x<330&&y>1513)||(x>796&&x<1090&&y>1510)||(x<1420&&y>1640&&y<1950))continue;
     if(y>1080&&y<1620&&x>560&&x<1860&&rnd()<0.72)continue; /* vila mais aberta */
-    if(!bad)trees.push({x:x,y:y,s:0.85+rnd()*0.55,hue:rnd()});
+    if(!bad&&ValeMap.allowScatter(x,y,29))trees.push({x:x,y:y,s:0.85+rnd()*0.55,hue:rnd()});
   }
   var cols=['#ff6fa5','#ffd95e','#ffffff','#c084fc','#ff8a5c'];
-  for(var i=0;i<260;i++)flowers.push({x:40+rnd()*(WORLD.w-80),y:50+rnd()*(WORLD.h-100),c:cols[i%5]});
+  for(var i=0;i<260;i++)flowers.push({x:40+rnd()*(WORLD.w-80),y:50+rnd()*(2450-100),c:cols[i%5]});
   for(var j=0;j<340;j++)grassTufts.push({x:30+rnd()*(WORLD.w-60),y:40+rnd()*(WORLD.h-80)});
-  for(var k=0;k<26;k++)rocks.push({x:60+rnd()*(WORLD.w-120),y:70+rnd()*(WORLD.h-140),s:0.7+rnd()*0.9});
+  for(var k=0;k<75&&rocks.length<26;k++){
+    const x=60+rnd()*(WORLD.w-120),y=70+rnd()*3000,scale=.7+rnd()*.9;
+    if(ValeMap.allowScatter(x,y,22*scale))rocks.push({x,y,s:scale});
+  }
 })();
 
 /* ---------- entidades ---------- */
-var player={x:520,y:1360,vx:0,vy:0,r:20,dir:'down',face:1,walk:0,moving:false,
+var player={x:474,y:1850,vx:0,vy:0,r:20,dir:'down',face:1,walk:0,moving:false,
   hp:100,maxHp:100,xp:0,level:1,dmg:16,atkT:0,atkCd:0,dashT:0,dashCd:0,iframe:0,hurtT:0,name:'Kael'};
-var elder={x:604,y:1345,tx:604,ty:1345,wait:15,dir:'down',face:1,walk:0,moving:false,r:20,
-  spots:[[604,1345],[1200,1230],[980,1300],[1420,1310],[1200,1500],[1080,1140],[1330,1130]]};
+var elder={x:545,y:1830,tx:545,ty:1830,wait:15,dir:'down',face:1,walk:0,moving:false,r:20,
+  spots:[[545,1830],[573,1873],[608,1840],[516,1892]]};
 var RARITIES=[
  {name:'Comum',mul:1,color:'#9fb3c8'},
  {name:'Raro',mul:1.35,color:'#38bdf8'},
@@ -696,7 +704,7 @@ spawnSlimes();
 var boss={x:arena.x,y:arena.y-60,hp:180,maxHp:180,r:52,awake:false,dead:false,flash:0,atkCd:2.6,tele:0,teleX:0,teleY:0,slamT:0,walk:0};
 var chest=null;
 var quest=0,kills=0;
-var scene='world',panelOpen=false,decorMode=false,shopType=null,worldPos={x:520,y:1360};
+var scene='world',panelOpen=false,decorMode=false,shopType=null,worldPos={x:474,y:1850};
 var coins=90,energy=100,day=1,mana=100,essence=0,selectedSeed='morango';
 var seeds={morango:4,abobora:2,flor:2},harvest={morango:0,abobora:0,flor:0};
 var CROPS={
@@ -705,16 +713,8 @@ var CROPS={
  flor:{name:'Flor-Estrela',seedPrice:11,sell:34,color:'#c084fc'}
 };
 var plots=[], farmTier=0;
-for(var pr=0;pr<3;pr++)for(var pc=0;pc<4;pc++)
-  plots.push({x:385+pc*84,y:1425+pr*78,crop:null,stage:0,watered:false,timer:0});
-function configureFarm(){
-  plots.length=12+farmTier*6;
-  for(var i=12;i<plots.length;i++){
-    if(!plots[i]){var j=i-12;plots[i]={x:112+(j%3)*76,y:1554+Math.floor(j/3)*78,crop:null,stage:0,watered:false,timer:0};}
-  }
-}
 var flags={talked:false,planted:false,watered:false,harvested:false,sold:false,placedFurn:false,befriended:false,usedSkill:false,metAsinha:false,delivered3:false,orderDone:false,hintWalk:false,hintPlant:false,hintCapture:false,hintDecor:false,hintCaptureQueue:false,hintFirstLuminho:false};
-var friends=[],projectiles=[];
+var friends=[],projectiles=[],enemyBolts=[],skyImpact=null;
 /* ---------- v4: Luminhos, comida, drops ---------- */
 var FOODS={
  racao:{name:'Ração de Cristal',icon:'◆',price:14,crop:'abobora',desc:'crocante e brilhante'},
@@ -743,7 +743,7 @@ function gainAccessory(key,source){
   ownedAccessories[key]=(ownedAccessories[key]||0)+1;
   sfx.chest();
   toast(source+ACCESSORIES[key].icon+' '+ACCESSORIES[key].name+' para Luminhos! Equipe no menu ☰ → Luminhos.',5600);
-  autosaveSoon();
+
 }
 var foods={racao:2,petisco:2,bolinho:1};
 var feeder={racao:1,petisco:1,bolinho:0};
@@ -757,8 +757,8 @@ var captureOrbs=[];
 var pityCrystal=0; /* derrotas desde o último Cristalino+ (garantia visível no álbum) */
 var PITY_MAX=25;
 var daily={day:1,counts:{},claimed:{}};
-var LUMIN_HOUSE={x:838,y:1570,w:216,h:142};
-var FEEDER_POS={x:946,y:1744};
+var LUMIN_HOUSE={...ValeMap.companions};
+var FEEDER_POS={x:177,y:1785};
 var mats={madeira:0,pedra:0,cristal:0,tecido:0,couro:0,fioDourado:0};
 var MAT_INFO={madeira:{name:'Madeira',icon:'🪵'},pedra:{name:'Pedra',icon:'🪨'},cristal:{name:'Cristal',icon:'◆'},tecido:{name:'Tecido',icon:'🧵'},couro:{name:'Couro',icon:'🟤'},fioDourado:{name:'Fio Dourado',icon:'✨'}};
 var ruinLooted=false,equipCount=0;
@@ -780,14 +780,14 @@ function followingFriends(){return friends.filter(function(f){return f.assignmen
 var skillCd={petals:0,bubble:0,heal:0};
 var npcs=[
  {name:'Lina',role:'sementes',x:1450,y:1400,spots:[[1450,1400],[1360,1470],[1560,1460]],gender:'menina',hair:0,skin:'#f7cf9f',eyes:'#2e7d4f',hairColor:'#2e9e4f',outfit:'#16a34a',pitch:920,shop:'seed',
-  lines:['Bliblí! Sementes fresquinhas, colheita eu compro na hora!','Viu o Asinha nas árvores aqui do lado? O Luminho entregador carrega 3 tipos de itens de uma vez — um item só é sacanagem, tadinho!']},
+  lines:['Bliblí! Sementes fresquinhas, colheita eu compro na hora!','Viu a Asinha no posto de entregas? Ela paga mais pelas colheitas que a cidade está pedindo.']},
  {name:'Téo',role:'móveis',x:1560,y:1650,spots:[[1560,1650],[1460,1600],[1660,1610]],gender:'menino',hair:2,skin:'#e0a878',eyes:'#5b3a1e',hairColor:'#e8b13c',outfit:'#ea580c',pitch:540,shop:'furn',
   lines:['Ploft! Móvel bonito deixa a casa forte, pode acreditar.','Estante na parede e suas skills recarregam mais rápido. Ciência do aconchego!']},
- {name:'Flora',role:'padeira',x:1060,y:1640,spots:[[1060,1640],[960,1580],[1160,1600]],gender:'menina',hair:1,skin:'#ffe3c2',eyes:'#2563eb',hairColor:'#d94f30',outfit:'#db2777',pitch:1080,
+ {name:'Flora',role:'padeira',x:1260,y:1650,spots:[[1260,1650],[1330,1670],[1166,1610]],gender:'menina',hair:1,skin:'#ffe3c2',eyes:'#2563eb',hairColor:'#d94f30',outfit:'#db2777',pitch:1080,
   lines:['Mnham! Se um Luminho te seguir, é porque ele gostou do seu cheiro de morango.','Dormir cedo faz a plantação acordar maior. Igual pão no forno, só que verde.']},
- {name:'Rui',role:'pescador',x:880,y:1410,spots:[[880,1410],[790,1470],[970,1460]],gender:'menino',hair:4,skin:'#c68642',eyes:'#3a2a4a',hairColor:'#3b2a20',outfit:'#0d9488',pitch:400,
+ {name:'Rui',role:'pescador',x:1174,y:1932,spots:[[1174,1932],[1125,1904],[1218,1942]],gender:'menino',hair:4,skin:'#c68642',eyes:'#3a2a4a',hairColor:'#3b2a20',outfit:'#0d9488',pitch:400,
   lines:['Glub… a Bolha d’Água empurra slime E rega canteiro. Dois peixes, uma bolha só.','O Guardião de Cristal no norte só acorda pra quem já viveu o vale. Sem pressa.']}
-].map(function(n){n.tx=n.x;n.ty=n.y;n.wait=Math.random()*2;n.walk=0;n.dir='down';n.face=1;n.moving=false;n.r=20;n.line=0;return n;});
+].map(function(n){n.spots=ValeMap.npc[n.name]||n.spots;[n.x,n.y]=n.spots[0];n.tx=n.x;n.ty=n.y;n.wait=Math.random()*2;n.walk=0;n.dir='down';n.face=1;n.moving=false;n.r=20;n.line=0;return n;});
 var FURN={
  cama:{name:'Cama',icon:'🛏️',price:70,benefit:'dormir restaura tudo'},
  mesa:{name:'Mesa',icon:'🪑',price:45,benefit:'+aconchego'},
@@ -809,16 +809,34 @@ var particles=[],floaters=[];
 var cam={x:player.x,y:player.y};
 
 /* ---------- áudio sintetizado ---------- */
-var AC=null,muted=false;
-function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();}
-function tone(f,d,type,vol,slide){
-  if(muted||!AC)return;
-  var o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;
-  o.type=type||'square';o.frequency.setValueAtTime(f,t);
-  if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);
-  g.gain.setValueAtTime(vol||0.06,t);g.gain.exponentialRampToValueAtTime(0.0001,t+d);
-  o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d);
+var AC=null,muted=false,valeMix=null,combatAudioUntil=0,waterLoudness=0,nextWaterSample=0;
+function audio(){
+  try{
+    if(!AC){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;AC=new A();}
+    if(!valeMix)valeMix=window.ValeAudio.create(AC);
+    if(AC.state==='suspended'||AC.state==='interrupted')AC.resume().catch(()=>{});
+  }catch(e){}
 }
+document.addEventListener('pointerup',audio,{passive:true});
+document.addEventListener('keydown',audio,{passive:true});
+document.addEventListener('visibilitychange',function(){if(document.hidden)updateValeAudio();});
+function tone(f,d,type,vol,slide){if(!muted&&!document.hidden)valeMix?.tone(f,d,type,vol||.055,slide);}
+function gameSound(k){if(!muted&&!document.hidden)valeMix?.play(k);}
+function engagedNearby(){return boss.awake&&!boss.dead||slimes.some(e=>!e.dead&&e.windup>0&&Math.hypot(e.x-player.x,e.y-player.y)<330);}
+function updateValeAudio(){
+  if(!valeMix)return;
+  const world=scene==='world',playing=state==='play';
+  if(!world||!playing){waterLoudness=0;combatAudioUntil=0;nextWaterSample=0;}
+  else if(tGlobal>=nextWaterSample){
+    nextWaterSample=tGlobal+.24;
+    const x=player.x,y=player.y,W=ValeWaters;
+    waterLoudness=W.waterAt(x,y,48)?1:W.waterAt(x,y,112)?.52:W.waterAt(x,y,176)?.18:0;
+  }
+  valeMix.update({playing,world,quiet:!!(dialogOpen||panelOpen||menuOpen||window.ValeDesk?.isOpen()),
+    hidden:document.hidden,muted,nearWater:waterLoudness,engaged:playing&&world&&engagedNearby(),
+    hold:combatAudioUntil-tGlobal});
+}
+function combatCue(){combatAudioUntil=tGlobal+3.5;}
 var sfx={
   swing:function(){tone(720,.12,'sawtooth',.035,-480);},
   hit:function(){tone(180,.1,'square',.07,-90);},
@@ -857,32 +875,14 @@ function toast(msg,ms){
   clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.classList.remove('show');},ms||3200);
 }
 /* ---------- salvamento automático neste aparelho ---------- */
-var LS_KEY='vale-do-aconchego-save-v1',lsOK=null,lastAutoSaveAt=0,autoSaveTimer=null;
+var lsOK=null;
 function lsAvailable(){
   if(lsOK!==null)return lsOK;
-  try{
-    var k='__vale_test__';
-    localStorage.setItem(k,'1');localStorage.removeItem(k);
-    lsOK=true;
-  }catch(e){lsOK=false;}
+  try{localStorage.setItem('vale-ls-probe','1');localStorage.removeItem('vale-ls-probe');lsOK=true;}
+  catch(e){lsOK=false;}
   return lsOK;
 }
 function readAutoSave(){return window.ValeDesk?.recent()||null;}
-function writeAutoSave(){
-  if(state!=='play'||!window.ValeDesk)return false;
-  const ok=window.ValeDesk.autosave();
-  if(ok)lastAutoSaveAt=Date.now();
-  return ok;
-}
-function autosaveSoon(){
-  if(state!=='play')return;
-  clearTimeout(autoSaveTimer);
-  autoSaveTimer=setTimeout(writeAutoSave,900);
-}
-setInterval(function(){if(state==='play')writeAutoSave();},20000);
-document.addEventListener('visibilitychange',function(){if(document.hidden)writeAutoSave();});
-addEventListener('pagehide',writeAutoSave);
-addEventListener('beforeunload',writeAutoSave);
 /* ---------- dicas curtas dos primeiros minutos (uma vez cada, dispensáveis) ---------- */
 var hintTimer=null;
 function showHint(flagKey,text,ms){
@@ -895,20 +895,20 @@ function showHint(flagKey,text,ms){
   el.classList.add('show');
   clearTimeout(hintTimer);
   hintTimer=setTimeout(hideHint,ms||9500);
-  autosaveSoon();
+
 }
 function hideHint(){$('hint').classList.remove('show');clearTimeout(hintTimer);}
 $('hintClose').onclick=function(){audio();tone(660,.06,'triangle',.04);hideHint();};
 var OBJECTIVES=[
  'Fale com Bram, perto da casinha (E)',
- function(){return 'Plante e regue na fazendinha ao lado da sua casinha '+(flags.planted?'✓ plantar':'· plantar')+' '+(flags.watered?'✓ regar':'· regar (E)');},
- function(){return 'Colha quando brilhar e venda para a Lina '+(flags.harvested?'✓ colher':'· colher')+' '+(flags.sold?'✓ vender':'· vender');},
+ function(){return 'Abra Terreno, are o chão, plante e regue '+(flags.planted?'✓ plantar':'· plantar')+' '+(flags.watered?'✓ regar':'· regar (E)');},
+ function(){return 'Colha quando brilhar e venda na Lina ou com a Asinha '+(flags.harvested?'✓ colher':'· colher')+' '+(flags.sold?'✓ vender':'· vender');},
  'Compre um móvel com o Téo e coloque em casa (F para decorar)',
  'Vença um bichinho: ele aguarda numa bolhinha 💛 e você revisa quando quiser — no máximo 2 ao seu lado (menu ☰)',
  'Use uma skill (teclas 1, 2 ou 3) — a Bolha até rega canteiro!',
- 'Conheça o Asinha, o Luminho entregador 🐦 — ele mora perto das árvores da loja da Lina',
- 'Faça a primeira entrega com o Asinha: pelo menos 3 tipos de itens na mochilinha 📦 (botão Entregas ou caixa de correio)',
- 'Cumpra uma encomenda de um morador pelo painel de Entregas 💛',
+ 'Conheça a Asinha no posto de entregas da fazenda 🐦',
+ 'Envie uma encomenda da cidade com a Asinha 📦',
+ 'Complete mais uma encomenda na rota da Asinha 💛',
  'O vale é seu: decore, plante, entregue, explore… e visite o Guardião ao norte ◆'
 ];
 var QUEST_DONE=[
@@ -927,26 +927,29 @@ function checkQuest(){
   while(quest<9&&QUEST_DONE[quest]()){quest++;advanced=true;}
   if(advanced){updateObjective();sfx.level();
     toast('Missão cumprida! Nova missão: '+$('objText').textContent,4600);
-    autosaveSoon();}
+    }
 }
 function updateObjective(){
   var o=OBJECTIVES[quest],t=typeof o==='function'?o():o;
   if(!flags.talked)t='Converse com Bram perto da casa';
-  else if(!flags.planted)t='Escolha uma semente e plante no canteiro (E)';
+  else if(!flags.planted)t='Ao sul da casa: Terreno → Arar → Cultivar';
   else if(!flags.watered)t='Regue sua primeira plantação (E)';
   else if(!flags.harvested)t='Colha quando as plantas brilharem (E)';
-  else if(!flags.sold)t='Venda sua colheita na barraca ao lado da casa';
-  else if(!farmTier && !boss.dead)t='Amplie o terreno com Lina ou explore além da ponte';
+  else if(!flags.sold)t='Venda na vendinha ou confira as encomendas da Asinha';
+  else if(farmTier<ValeTerrain.beds.length-1 && !boss.dead)t='Abra novas terras com a Lina ou siga pela trilha até a vila';
   else if(!boss.dead)t='Fazenda ampliada! A Ruína do Vitral fica além da ponte';
-  else if(!window.VitralBuild?.hasIrrigator())t='Volte ao pátio e instale o irrigador em Construir';
+  else if(!window.ValeField?.hasIrrigator())t='Em Terreno, instale o irrigador para regar ao redor';
   else t='Cuide da sua fazenda ou explore o vale';
   if(isTouchUI())t=t.replace('(E)','(botão de ação)').replace('F para decorar','DECORAR para arrumar').replace('(teclas 1, 2 ou 3)','(botões redondos de skill)').replace('(menu ☰)','(menu ☰)');
+  if($('objText').textContent!==t)window.ValeControls?.showObjective();
   $('objText').textContent=t;
+  $('menuObjectiveText').textContent=t;
 }
 var hudSig='';
 function updateHUD(){
   window.VitralArt?.syncObjective();
   window.ValeFarm?.syncSeed();
+  window.ValeDesk?.syncStatus();
   var nowSafe=(scene==='world'&&inSafeZone(player.x,player.y));
   if(nowSafe&&!wasSafe&&state==='play')toast('🕊️ Área segura',1500);
   wasSafe=nowSafe;
@@ -966,12 +969,13 @@ function updateHUD(){
   $('hpFill').style.width=Math.max(0,player.hp/player.maxHp*100)+'%';
   $('hpText').textContent=Math.ceil(player.hp)+' / '+player.maxHp;
   var need=player.level*40;
-  $('xpFill').style.width=Math.min(100,player.xp/need*100)+'%';
+  $('xpFill').style.width=ValeHeroStatus.percent(player.xp,need)+'%';
+  $('xpText').textContent=player.xp+' / '+need;
   var d=player.dashCd<=0?100:(1-player.dashCd/1.6)*100;
   $('dashFill').style.width=d+'%';
   $('dashText').textContent=player.dashCd<=0?'pronto (K)':'…';
   $('manaFill').style.width=Math.max(0,mana)+'%';
-  $('manaText').textContent='Mana '+Math.floor(mana);
+  $('manaText').textContent=Math.floor(mana)+' / 100';
   $('energyFill').style.width=Math.max(0,energy/energyMax*100)+'%';
   $('energyText').textContent='Energia '+Math.floor(energy);
   $('resCoins').textContent='🪙 '+coins;
@@ -1067,6 +1071,7 @@ $('fsHintClose').onclick=function(){$('fsHint').style.display='none';};
 if(isIOS()&&!isStandalone()&&!fsSupported())showFsHint();
 function enterGame(welcomeMsg){
   state='play';
+  window.ValeControls?.showObjective();
   $('create').style.display='none';
   syncSceneUI();
   updateObjective();updateHUD();
@@ -1077,11 +1082,12 @@ function refreshContinueBox(){window.ValeDesk?.title();}
 $('objective').onclick=function(){$('objective').classList.toggle('expanded');};
 $('nameInput').addEventListener('keydown',function(e){if(e.key==='Enter')$('startBtn').click();e.stopPropagation();});
 function updateSoundBtns(){
+  updateValeAudio();
   $('muteBtn').textContent=muted?'🔇':'🔊';
   var ms=$('menuSound');if(ms)ms.firstChild.textContent=muted?'🔇 Som':'🔊 Som';
   var sub=$('menuSoundSub');if(sub)sub.textContent=muted?'silenciado — toque para ligar':'ligado — toque para silenciar';
 }
-$('muteBtn').onclick=function(){audio();muted=!muted;updateSoundBtns();if(!muted)sfx.heart();};
+$('muteBtn').onclick=function(){audio();muted=!muted;window.ValeDesk?.persistSound();updateSoundBtns();if(!muted)sfx.heart();};
 
 /* ---------- entrada ---------- */
 var keys={},joyVec={x:0,y:0};
@@ -1138,67 +1144,96 @@ addEventListener('blur',function(){keys={};joyVec.x=joyVec.y=0;});
 function currentAim(){
   return ValeAction.aim(ValeAction.input(keys,joyVec),player.heading,player.dir);
 }
+function readyAction(name,dir){
+  const [duration,release]=ValeAction.timing[name];
+  player.cast={name,dir,elapsed:0,duration,release,fired:false,weapon:equip.weapon,scene};
+  player.atkDir=ValeAction.direction(dir,player.dir);player.dir=player.atkDir;
+  player.atkT=duration;player.heading=dir;
+  if(dir.x)player.face=dir.x>0?1:-1;
+}
 function attack(buffered){
+  if(window.ValeField?.active)return;
   if(state!=='play'||scene!=='world'||dialogOpen||panelOpen||menuOpen||decorMode)return;
   const dir=buffered&&typeof buffered==='object'?buffered:currentAim();
-  if(player.atkCd>0 || player.dashT>0){
-    if(player.atkCd<.18&&player.dashT<.18)player.attackBuffer={dir:dir,until:tGlobal+.21};
+  if(player.atkCd>0||player.dashT>0||player.cast){
+    if(player.atkCd<.19&&player.dashT<.18)player.attackBuffer={dir,until:tGlobal+.24};
     return;
   }
-  player.attackVector=dir;player.atkDir=ValeAction.direction(dir,player.dir);
-  player.dir=player.atkDir;player.heading=dir;
-  if(dir.x)player.face=dir.x>0?1:-1;
-  var wpn=equip.weapon;
-  player.atkCd=(wpn==='martelo'||wpn==='enxadaDourada')?0.52:(wpn==='arco'||wpn==='arcoFloresta')?0.42:0.34;player.atkT=0.22;sfx.swing();
-  if(scene==='world'&&(['arco','arcoFloresta','cajado','cajadoAurora'].indexOf(wpn)>=0)){
-    var fx2=dir.x,fy2=dir.y;
-    var spd=(wpn==='arco'||wpn==='arcoFloresta')?640:480;
-    projectiles.push({x:player.x+fx2*28,y:player.y+fy2*28,vx:fx2*spd,vy:fy2*spd,
-      life:(wpn==='arco'||wpn==='arcoFloresta')?0.85:0.95,kind:(wpn==='arco'||wpn==='arcoFloresta')?'arrow':'magic',
-      dmg:Math.max(4,Math.round((player.dmg+weaponDmgBonus())*((wpn==='cajado'||wpn==='cajadoAurora')?1.15:1)))});
-    tone((wpn==='arco'||wpn==='arcoFloresta')?980:740,.16,'sine',.06,(wpn==='arco'||wpn==='arcoFloresta')?-300:420);
+  const w=equip.weapon;
+  const kind=['martelo','enxadaDourada'].includes(w)?'heavy':w.startsWith('arco')?'arrow':w.startsWith('cajado')?'magic':'blade';
+  readyAction(kind,dir);
+  player.attackVector=dir;player.atkCd=ValeAction.timing[kind][0];
+}
+function shoot(kind,dir,speed,life,dmg){
+  let src=ValeFX.socket(player.x,player.y,dir,kind);
+  const blocked=coverBetween(player.x,player.y,src.x,src.y,true);
+  if(blocked){ValeFX.begin('impact',blocked.x,blocked.y,dir,{tint:kind,z:src.z});return;}
+  ValeFX.begin('origin',src.x,src.y,dir,{z:src.z,tint:kind});
+  projectiles.push(ValeFX.shot(kind,src,dir,speed,life,dmg));
+}
+function releaseAttack(kind,dir){
+  gameSound(kind);combatCue();
+  if(kind==='arrow'||kind==='magic'){
+    shoot(kind,dir,kind==='arrow'?640:480,kind==='arrow'?.85:.95,
+      Math.max(4,Math.round((player.dmg+weaponDmgBonus())*(kind==='magic'?1.15:1))));
     return;
   }
-  if(scene!=='world')return;
-  var range=91,hitAny=false;
+  const hitRays=ValeAction.radial((...p)=>coverBetween(...p,true),player.x,player.y,84);
+  ValeFX.begin('blade',player.x,player.y,dir,{heavy:kind==='heavy',rays:hitRays});
+  let hitAny=false;
   function tryHit(e,isBoss){
     if(e.dead)return;
-    var dx=e.x-player.x,dy=(e.y-10)-(player.y-10),d=Math.hypot(dx,dy);
-    if(!ValeAction.hit(dx,dy,e.r,dir,range))return;
+    const dx=e.x-player.x,dy=e.y-player.y,d=Math.hypot(dx,dy);
+    if(!ValeAction.hit(dx,dy,e.r,dir,91)||coverBetween(player.x,player.y,e.x,e.y,true))return;
     hitAny=true;
-    var crit=Math.random()<0.15;
-    var dmg=Math.round((player.dmg+weaponDmgBonus())*(0.85+Math.random()*0.4)*(crit?1.8:1));
+    const crit=Math.random()<0.15;
+    const dmg=Math.round((player.dmg+weaponDmgBonus())*(0.85+Math.random()*0.4)*(crit?1.8:1));
     e.hp-=dmg;e.flash=0.12;
+    ValeFX.begin('impact',e.x,e.y,dir,{tint:'blade',z:isBoss?76:30});
     floater(e.x,e.y-e.r-16,(crit?'CRIT ':'')+dmg,crit?'#ff9500':'#ffffff',crit?24:18);
     burst(e.x,e.y-14,isBoss?'#c084fc':'#7ee787',isBoss?14:9);
-    if(!isBoss){e.x+=dx/(d||1)*26;e.y+=dy/(d||1)*26;}
+    if(!isBoss){const a=e.x,b=e.y;e.x+=dx/(d||1)*26;e.y+=dy/(d||1)*26;collide(e,a,b);}
     if(e.hp<=0){isBoss?killBoss():killSlime(e);}
   }
-  slimes.forEach(function(s){tryHit(s,false);});
-  if(boss.awake)tryHit(boss,true);
-  if(hitAny){sfx.hit();shake=Math.max(shake,2.5);}
+  slimes.forEach(s=>tryHit(s,false));if(boss.awake)tryHit(boss,true);
+  if(hitAny){gameSound('impact');shake=Math.max(shake,2.5);}
   updateHUD();
 }
+function advanceAction(dt){
+  const a=player.cast;
+  if(!a)return;
+  if(scene!==a.scene||scene!=='world'){player.cast=null;player.atkT=0;return;}
+  if(dialogOpen||panelOpen||menuOpen)return;
+  a.elapsed=Math.min(a.duration,a.elapsed+dt);player.atkT=a.duration-a.elapsed;
+  if(!a.fired&&a.elapsed>=a.release){
+    a.fired=true;
+    if(['petals','bubble','heal'].includes(a.name))releaseSkill(a.name,a.dir);
+    else releaseAttack(a.name,a.dir);
+  }
+  if(a.elapsed>=a.duration)player.cast=null;
+}
 function dash(){
-  if(state!=='play'||scene!=='world'||player.dashCd>0||dialogOpen||panelOpen||menuOpen||decorMode)return;
+  if(window.ValeField?.active)return;
+  if(state!=='play'||scene!=='world'||player.cast||player.dashCd>0||dialogOpen||panelOpen||menuOpen||decorMode)return;
   player.dashVector=currentAim();player.heading=player.dashVector;
   player.dir=ValeAction.direction(player.dashVector,player.dir);
   player.dashCd=1.6;player.dashT=0.18;player.iframe=Math.max(player.iframe,0.32);
-  sfx.dash();window.ValeFX?.begin('dash',player.x,player.y,player.dashVector);
+  gameSound('dash');window.ValeFX?.begin('dash',player.x,player.y,player.dashVector);
 }
 function nearVitralGate(){return scene==='world'&&!boss.dead&&!boss.awake&&Math.hypot(player.x-arena.x,player.y-(arena.y+166))<102;}
-function resetVitralBoss(){if(boss.dead)return;Object.assign(boss,{awake:false,x:arena.x,y:arena.y-60,hp:boss.maxHp,tele:0,slamT:0,atkCd:2.6});}
+function resetVitralBoss(){if(boss.dead)return;enemyBolts=[];skyImpact=null;Object.assign(boss,{pattern:0,awake:false,x:arena.x,y:arena.y-60,hp:boss.maxHp,tele:0,slamT:0,atkCd:2.6});}
 function hurtPlayer(dmg,fromX,fromY){
   if((scene==='world'&&inSafeZone(player.x,player.y))||player.iframe>0||player.dashT>0)return;
   dmg=Math.max(1,dmg-totalDef());
   if(resistT>0)dmg=Math.max(1,Math.ceil(dmg/2));
   player.hp-=dmg;player.iframe=0.7;player.hurtT=0.25;shake=Math.max(shake,5);
   floater(player.x,player.y-64,'-'+dmg,'#ff5a4e',19);
-  burst(player.x,player.y-24,'#ff8a7a',8);sfx.hurt();
+  burst(player.x,player.y-24,'#ff8a7a',8);gameSound('hurt');combatCue();
   var dx=player.x-fromX,dy=player.y-fromY,d=Math.hypot(dx,dy)||1;
-  player.x+=dx/d*30;player.y+=dy/d*30;
+  const oldX=player.x,oldY=player.y;
+  player.x+=dx/d*30;player.y+=dy/d*30;collide(player,oldX,oldY);
   if(player.hp<=0){
-    player.hp=player.maxHp;player.x=520;player.y=1360;player.iframe=2;resetVitralBoss();
+    player.hp=player.maxHp;player.x=474;player.y=1850;player.iframe=2;resetVitralBoss();
     toast('Você desmaiou… e acordou na porta da sua casinha, com a vida cheia.',4200);
   }
   updateHUD();
@@ -1252,7 +1287,7 @@ function killSlime(s){
   checkQuest();updateHUD();
 }
 function killBoss(){
-  boss.dead=true;boss.tele=0;window.VitralBuild?.unlockIrrigator();autosaveSoon();shake=12;sfx.slam();setTimeout(function(){sfx.chest();},350);
+  boss.dead=true;boss.tele=0;shake=12;sfx.slam();setTimeout(function(){sfx.chest();},350);
   burst(boss.x,boss.y-50,'#e040fb',46);burst(boss.x,boss.y-50,'#a5f3fc',34);
   floater(boss.x,boss.y-140,'+80 XP','#ffd95e',26);
   gainXp(80);
@@ -1416,7 +1451,7 @@ function queueCapture(data){
         ' virou recursos no Modo '+(CAPTURE_MODES[captureMode]||{}).name+' 🌾',3800);
       sfx.capture();
     }
-    updateHUD();autosaveSoon();return;
+    updateHUD();return;
   }
   captureQueue.push(d);
   syncCaptureBtn(true);
@@ -1429,14 +1464,14 @@ function queueCapture(data){
   }else{
     floater(d.x,d.y-72,'💛 Caixinha ('+captureQueue.length+')','#ffc7dd',14);
   }
-  updateHUD();autosaveSoon();
+  updateHUD();
 }
 function cycleCaptureMode(){
   var order=['amizade','farm','equilibrado'];
   captureMode=order[(order.indexOf(captureMode)+1)%3];
   var m=CAPTURE_MODES[captureMode];
   toast(m.icon+' Modo '+m.name+': '+m.desc+'.',3200);
-  sfx.heart();syncCaptureBtn(true);updateHUD();autosaveSoon();
+  sfx.heart();syncCaptureBtn(true);updateHUD();
 }
 function captureSettingsHtml(){
   var html='<b style="display:block;margin-top:14px">Modo de jogo</b>'+
@@ -1451,7 +1486,7 @@ function captureSettingsHtml(){
 }
 function bindCaptureSettings(body,rerender){
   Array.prototype.forEach.call(body.querySelectorAll('button[data-capmode]'),function(b){
-    b.onclick=function(){audio();captureMode=b.dataset.capmode;sfx.heart();autosaveSoon();rerender();};
+    b.onclick=function(){audio();captureMode=b.dataset.capmode;sfx.heart();rerender();};
   });
 }
 function renderCaptures(title,sub,body){
@@ -1485,7 +1520,7 @@ function renderCaptures(title,sub,body){
     if(d)drawLuminhoShape(c.getContext('2d'),42,70,0.95*sizeMul(d.size),d.type,
       d.aurora?'#ffd95e':COMPANIONS[d.type].color,d.aurora,null,d.rarity);
   });
-  function rerender(){syncCaptureBtn(false);renderCaptures(title,sub,body);updateHUD();autosaveSoon();}
+  function rerender(){syncCaptureBtn(false);renderCaptures(title,sub,body);updateHUD();}
   bindCaptureSettings(body,rerender);
   Array.prototype.forEach.call(body.querySelectorAll('button[data-capyes]'),function(b){
     b.onclick=function(){audio();var d=captureQueue.splice(+b.dataset.capyes,1)[0];
@@ -2000,16 +2035,16 @@ function nearRuinDoor(){
 }
 function nearSignpost(){
   if(scene!=='world')return null;
-  if(Math.hypot(player.x-652,player.y-1364)<86)return 'cidade';
-  if(Math.hypot(player.x-1330,player.y-1364)<86)return 'fazenda';
+  if(Math.hypot(player.x-ValeMap.cart.x,player.y-ValeMap.cart.y)<86)return 'cidade';
+  if(Math.hypot(player.x-ValeMap.cart.cityX,player.y-ValeMap.cart.cityY)<86)return 'fazenda';
   return null;
 }
 function signDist(){
-  return Math.min(Math.hypot(player.x-652,player.y-1364),Math.hypot(player.x-1330,player.y-1364));
+  return Math.min(Math.hypot(player.x-ValeMap.cart.x,player.y-ValeMap.cart.y),Math.hypot(player.x-ValeMap.cart.cityX,player.y-ValeMap.cart.cityY));
 }
 function rideCart(dest){
-  if(dest==='cidade'){player.x=1330;player.y=1430;}
-  else{player.x=652;player.y=1430;}
+  if(dest==='cidade'){player.x=1326;player.y=1432;}
+  else{player.x=685;player.y=1811;}
   cam.x=player.x;cam.y=player.y;
   followingFriends().forEach(function(fr,i){fr.x=player.x+(i===0?-58:58);fr.y=player.y+42;fr.target=null;});
   burst(player.x,player.y-30,'#ffd95e',22);sfx.dash();
@@ -2029,13 +2064,13 @@ function plotPrompt(pl){
 }
 function elderLine(){
   if(quest===0)return 'Bliblí, '+player.name+'! Bem-vindo ao Vale do Aconchego. Passe nas lojas da cidade e conheça o povo — a Lina vende sementes, o Téo vende móveis.';
-  if(quest===1)return 'Sua fazendinha fica ao lado da casinha. Plante e regue com '+(isTouchUI()?'o botão USAR':'E')+', e durma na sua cama para o dia virar e a plantação crescer.';
+  if(quest===1)return 'Abra Terreno, escolha Arar e toque na grama. Depois plante e regue com '+(isTouchUI()?'o botão USAR':'E')+', e durma na sua cama para o dia virar e a plantação crescer.';
   if(quest===2)return 'Colheita pronta brilha! Colha com '+(isTouchUI()?'USAR':'E')+' e venda para a Lina — moedas viram móveis, móveis viram força.';
   if(quest===3)return 'O Téo tem móveis lindos. Em casa, '+(isTouchUI()?'toque em DECORAR':'aperte F')+' para decorar: estante acelera skills, planta fortalece a Luz do Lar.';
   if(quest===4)return 'Bichinho daqui não é monstro: vença um com jeitinho e ele fica aguardando numa bolhinha de amizade, sem parar sua luta. Você decide depois, em lote, no botão 💛. No máximo 2 te acompanham.';
   if(quest===5)return isTouchUI()?'Skills nos botões redondos: Pétalas em área, Bolha que empurra e rega, Luz do Lar que cura. Casa aconchegante, skill mais forte!':'Skills: 1 Pétalas em área, 2 Bolha que empurra e rega, 3 Luz do Lar que cura. Casa aconchegante, skill mais forte!';
-  if(quest===6)return 'Você já viu o Asinha? O Luminho entregador mora nas árvores perto da loja da Lina. Um item só é sacanagem: ele carrega 3 tipos de uma vez, até 5 de cada!';
-  if(quest===7)return 'Monte a entrega no painel (botão Entregas ou caixa de correio da fazendinha): 3 tipos de itens, e o Asinha vende na cidade por +20% que na loja. Poção de Vento corta o tempo pela metade!';
+  if(quest===6)return 'A Asinha está perto da caixa de correio, na entrada da fazenda. Fale com ela para ver os pedidos da cidade.';
+  if(quest===7)return 'Abra Entregas e despache um item pedido pela cidade. A Asinha paga um prêmio na volta; a Poção de Vento reduz o tempo da viagem.';
   if(quest===8)return 'Moradores fazem encomendas no painel de Entregas: pagam bônus e dão reputação 💛, que melhora seus preços.';
   return 'O vale está em paz e cheiroso de morango, '+player.name+'. O Guardião de Cristal espera ao norte, quando quiser.';
 }
@@ -2068,19 +2103,21 @@ function interact(){
     toast(isTouchUI()?'Toque em DECORAR para arrumar a casinha ♥':'Aperte F para arrumar a casinha ♥');
     return;
   }
-  if(nearElder()&&!flags.talked){flags.talked=true;checkQuest();showDialog('Sua terra começa nestes canteiros. Plante, regue uma vez e colha quando brilhar. Venda na barraca da Lina, logo ao lado: com o que ganhar, abra o terraço a oeste. A ponte fica ao norte, quando quiser explorar.','Ancião Bram',300);return;}
+  if(nearElder()&&!flags.talked){flags.talked=true;checkQuest();showDialog('A terra é sua para desenhar. Vá ao gramado ao sul, abra Terreno e escolha Arar. Depois plante e regue. A Lina vende sementes, a Asinha leva encomendas e o poço dos Salgueiros é bom para pescar.','Ancião Bram',300);return;}
+  if(window.ValeField?.active){window.ValeField.use();return;}
+  if(window.ValeField?.fishing())return;
   if(window.ValeFarm?.nearStand()){openShop('farm');return;}
   if(nearChest()){openChest();return;}
   if(nearVitralGate()){boss.awake=true;boss.atkCd=2.2;sfx.boss();toast('O Guardião despertou. Quando o chão acender, saia do círculo ou use Dash.',4400);return;}
   if(nearLuminhoHouse()){openInfo('album');return;}
   if(!flags.metAsinha&&Math.hypot(player.x-asinhaWild.x,player.y-asinhaWild.y)<96){meetAsinha();return;}
-  if(Math.hypot(player.x-712,player.y-1408)<88){openInfo('delivery');return;}
-  if(Math.hypot(player.x-812,player.y-1412)<88){openInfo('equip');return;}
+  if(Math.hypot(player.x-MAILBOX.x,player.y-MAILBOX.y)<88){openInfo('delivery');return;}
+  if(Math.hypot(player.x-163,player.y-1820)<88){openInfo('equip');return;}
   var pl=nearestPlot();
   var signFirst=nearSignpost();
   if(signFirst&&(!pl||signDist()<Math.hypot(player.x-pl.x,player.y-pl.y))){rideCart(signFirst);return;}
-  if(pl){doPlot(pl);return;}
   if(nearHouseDoor()){enterHome();return;}
+  if(pl){doPlot(pl);return;}
   if(nearRuinDoor()){
     worldPos={x:player.x,y:player.y};
     scene='ruin';player.x=ROOM_DOOR.x;player.y=824;player.dir='up';
@@ -2089,7 +2126,7 @@ function interact(){
     toast('Casa abandonada… cheiro de madeira antiga e tesouro esquecido 🏚',4200);
     return;
   }
-  if(Math.hypot(player.x-245,player.y-1462)<76){trainCompanion();return;}
+  if(Math.hypot(player.x-755,player.y-1730)<76){trainCompanion();return;}
   var sign=nearSignpost();
   if(sign){rideCart(sign);return;}
   var npc=nearestNPC();
@@ -2120,41 +2157,25 @@ function floater(x,y,text,color,size){
 }
 
 /* ---------- colisão ---------- */
-function collide(e){
-  if((scene==='home'||scene==='ruin')&&e===player){
+function collide(e,priorX,priorY){
+  if(scene!=='world'){
     e.x=Math.max(46,Math.min(ROOM.w-46,e.x));
     e.y=Math.max(ROOM.gy+34,Math.min(ROOM.h-18,e.y));
-    if(scene==='ruin')return;
-    placed.forEach(function(f){
-      if(f.type==='tapete')return;
-      var c=cellCenter(f.cx,f.cy);
-      var dx=e.x-c.x,dy=e.y-(c.y+18),d=Math.hypot(dx,dy);
-      if(d<44&&d>0){e.x=c.x+dx/d*44;e.y=c.y+18+dy/d*44;}
-    });
     return;
-  }
-  if(e===player&&scene==='world'){
-    var lh=LUMIN_HOUSE;
-    if(e.x>lh.x-14&&e.x<lh.x+lh.w+14&&e.y>lh.y+30&&e.y<lh.y+lh.h+10){
-      var dl=e.x-(lh.x-14),dr=(lh.x+lh.w+14)-e.x,db=(lh.y+lh.h+10)-e.y;
-      if(db<=dl&&db<=dr)e.y=lh.y+lh.h+10;
-      else if(dl<dr)e.x=lh.x-14;else e.x=lh.x+lh.w+14;
-    }
   }
   e.x=Math.max(36,Math.min(WORLD.w-36,e.x));
   e.y=Math.max(46,Math.min(WORLD.h-30,e.y));
-  houses.forEach(function(h){
-    var nx=Math.max(h.x,Math.min(h.x+h.w,e.x)),ny=Math.max(h.y+34,Math.min(h.y+h.h,e.y));
-    var dx=e.x-nx,dy=e.y-ny,d=Math.hypot(dx,dy);
-    if(d<e.r){if(d===0){e.y=h.y+h.h+e.r;}else{e.x=nx+dx/d*e.r;e.y=ny+dy/d*e.r;}}
-  });
-  trees.forEach(function(tr){
-    var dx=e.x-tr.x,dy=e.y-tr.y,d=Math.hypot(dx,dy),min=e.r+13*tr.s;
-    if(d<min&&d>0){e.x=tr.x+dx/d*min;e.y=tr.y+dy/d*min;}
-  });
-  window.VitralArt?.riverCollision(e);
-  var lx=(e.x-lake.x)/lake.rx,ly=(e.y-lake.y)/lake.ry,ld=Math.hypot(lx,ly);
-  if(ld<1&&ld>0){e.x=lake.x+lx/ld*lake.rx;e.y=lake.y+ly/ld*lake.ry;}
+  const pad=Math.min(e.r||14,19);
+  const walkable=(x,y)=>x>=36&&x<=WORLD.w-36&&y>=46&&y<=WORLD.h-30&&!ValeWaters.impassable(x,y);
+  [e.x,e.y]=Number.isFinite(priorX)&&Number.isFinite(priorY)?
+    ValeCover.sweep(priorX,priorY,e.x,e.y,pad,walkable):ValeCover.nearest(e.x,e.y,pad,walkable);
+}
+function buildingAlpha(h, extra=0){
+  const within=e=>e.x>=h.x-12-extra&&e.x<=h.x+h.w+12+extra&&e.y>=h.y-27-extra&&e.y<=h.y+h.h+18;
+  return within(player)||followingFriends().some(within)?.33:1;
+}
+function softStructure(alpha,render){
+  ctx.save();ctx.globalAlpha=alpha;try{render();}finally{ctx.restore();}
 }
 
 /* ---------- atualização ---------- */
@@ -2162,6 +2183,7 @@ function update(dt){
   tGlobal+=dt;
   window.ValeFX?.tick(dt);
   window.ValeDesk?.syncHUD();
+  window.ValeField?.tick();
   if(particles.length>240)particles.splice(0,particles.length-240);
   particles=particles.filter(function(p){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=260*dt;return p.t<p.life;});
   floaters=floaters.filter(function(f){f.t+=dt;f.y-=42*dt;return f.t<1.05;});
@@ -2184,16 +2206,16 @@ function update(dt){
     var facingSpeed=(keys.shift||im>.92?1.32:1)*213*(player.speedMul||1)*(player.atkT>.09?.78:1);
     player.x+=ix*facingSpeed*dt;player.y+=iy*facingSpeed*dt;
   }
-  collide(player);
+  collide(player,x0,y0);
   var actual=Math.hypot(player.x-x0,player.y-y0);
   player.moving=!dp&&walking&&actual>.03;
   if(player.moving)player.walk=(player.walk+actual*Math.PI*2/79)%(Math.PI*2);
   else player.walk=0;
-  player.atkT=Math.max(0,player.atkT-dt);player.atkCd=Math.max(0,player.atkCd-dt);
+  advanceAction(dt);player.atkCd=Math.max(0,player.atkCd-dt);
   player.dashT=Math.max(0,player.dashT-dt);player.dashCd=Math.max(0,player.dashCd-dt);
   if(player.attackBuffer&&(tGlobal>player.attackBuffer.until||!controlsFree)){
     player.attackBuffer=null;
-  }else if(player.attackBuffer&&player.atkCd===0&&player.dashT===0){
+  }else if(player.attackBuffer&&player.atkCd===0&&player.dashT===0&&!player.cast){
     var nextAttack=player.attackBuffer.dir;player.attackBuffer=null;attack(nextAttack);
   }
   player.iframe=Math.max(0,player.iframe-dt);player.hurtT=Math.max(0,player.hurtT-dt);
@@ -2229,17 +2251,18 @@ function update(dt){
       var lx=s.x-L.x,ly=s.y-L.y,ld=Math.hypot(lx,ly);
       if(ld<196&&ld>0){s.x+=lx/ld*150*dt;s.y+=ly/ld*150*dt;}
     });
-    collide(s);
+    collide(s,prevX,prevY);
     if(inSafeZone(s.x,s.y)||insideFence(s.x,s.y)){s.x=prevX;s.y=prevY;}
     if(playerSafe||s.flash>.07){s.windup=0;}
     else if(s.windup>0){
       s.windup-=dt;
       if(s.windup<=0){
         s.hitCd=1.06;
-        if(Math.hypot(player.x-s.x,player.y-s.y)<57)hurtPlayer(7,s.x,s.y);
+        if(s.type==='cristal')fireEnemyBolt(s.x,s.y,player.x,player.y,9,'#f2c66e');
+        else if(Math.hypot(player.x-s.x,player.y-s.y)<57&&!coverBetween(s.x,s.y,player.x,player.y))hurtPlayer(7,s.x,s.y);
         burst(s.x,s.y-6,'#ffbd78',8);
       }
-    }else if(d<52&&s.hitCd<=0)s.windup=.29;
+    }else if(d<(s.type==='cristal'?238:52)&&d>1&&s.hitCd<=0)s.windup=s.type==='cristal'?.52:.29;
   });
 
   /* boss */
@@ -2252,7 +2275,7 @@ function update(dt){
       if(boss.tele>0){
         boss.tele-=dt;
         if(boss.tele<=0){
-          boss.slamT=0.32;shake=11;sfx.slam();
+          boss.slamT=0.32;shake=8;gameSound('sky');combatCue();skyImpact={x:boss.teleX,y:boss.teleY,life:.5};
           burst(boss.teleX,boss.teleY,'#c084fc',30);burst(boss.teleX,boss.teleY,'#e7d8ff',18);
           if(Math.hypot(player.x-boss.teleX,player.y-boss.teleY)<118)hurtPlayer(20,boss.teleX,boss.teleY);
           boss.atkCd=3.1;
@@ -2260,10 +2283,15 @@ function update(dt){
       }else{
         if(bd>104){boss.x+=(player.x-boss.x)/bd*76*dt;boss.y+=(player.y-boss.y)/bd*76*dt;}
         boss.atkCd-=dt;
-        if(boss.atkCd<=0&&bd<460){boss.tele=0.95;boss.teleX=player.x;boss.teleY=player.y;tone(220,.25,'sawtooth',.05,140);}
+        if(boss.atkCd<=0&&bd<460){
+          boss.pattern=(boss.pattern||0)+1;
+          if(boss.pattern%2===0){
+            fireEnemyBolt(boss.x,boss.y,player.x,player.y,16,'#e7a0ff');boss.atkCd=2.2;
+          }else{boss.tele=1.12;boss.teleX=player.x;boss.teleY=player.y;tone(220,.25,'sawtooth',.05,140);}
+        }
       }
       boss.slamT=Math.max(0,boss.slamT-dt);
-      if(bd<78)hurtPlayer(9,boss.x,boss.y);
+      if(bd<78&&!coverBetween(boss.x,boss.y,player.x,player.y))hurtPlayer(9,boss.x,boss.y);
     }
   }
 
@@ -2273,7 +2301,7 @@ function update(dt){
     if(Math.random()<dt*14)burst(o.x,o.y,o.special?'#ffd95e':'#ffc7dd',1);
     return o.t<0.85&&d>26;
   });
-  updateNPCs(dt);updateFriends(dt);updateProjectiles(dt);updatePlots(dt);updateDelivery(dt);updateDrops(dt);
+  updateNPCs(dt);updateFriends(dt);updateProjectiles(dt);updateEnemyBolts(dt);updatePlots(dt);updateDelivery(dt);updateDrops(dt);
   mana=Math.min(100,mana+dt*(5+(placed.some(function(f){return f.type==='luminaria';})?3:0)+(['cajado','cajadoAurora'].indexOf(equip.weapon)>=0?5:0)+(['manto','vesteAurora'].indexOf(equip.armor)>=0?4:0)));
   ['petals','bubble','heal'].forEach(function(k){skillCd[k]=Math.max(0,skillCd[k]-dt);});
   resistT=Math.max(0,resistT-dt);
@@ -2291,9 +2319,10 @@ function update(dt){
     if(bed2){var bc2=cellCenter(bed2.cx,bed2.cy);nearBed=Math.hypot(player.x-bc2.x,player.y-bc2.y)<105;}
     if(Math.hypot(player.x-ROOM_DOOR.x,player.y-ROOM_DOOR.y)<92){pr.innerHTML=keyCap('E')+' Sair para o vale';pr.style.display='block';}
     else if(nearBed){pr.innerHTML=keyCap('E')+' Dormir — vira o dia e a plantação cresce 🌙';pr.style.display='block';}
-    else{pr.innerHTML=keyCap('F')+' Decorar a casinha ♥';pr.style.display='block';}
+    else{pr.innerHTML=keyCap('F')+' Arrumar os móveis';pr.style.display='block';}
   }
   else if(nearElder()&&!flags.talked){pr.innerHTML=keyCap('E')+' Falar com Bram';pr.style.display='block';}
+  else if(window.ValeField?.nearFish()){pr.textContent='';pr.innerHTML=keyCap('E')+' '+window.ValeField.prompt();pr.style.display='block';}
   else if(window.ValeFarm?.nearStand()){pr.innerHTML=keyCap('E')+' Vendinha da Lina · sementes e colheitas';pr.style.display='block';}
   else if(nearVitralGate()){pr.innerHTML=keyCap('E')+' Desafiar o Guardião · Ruína do Vitral';pr.style.display='block';}
   else if(nearChest()){pr.innerHTML=keyCap('E')+' Abrir o baú';pr.style.display='block';}
@@ -2302,19 +2331,19 @@ function update(dt){
     if(nearSignpost()&&(!pl2||signDist()<Math.hypot(player.x-pl2.x,player.y-pl2.y))){
       pr.innerHTML=keyCap('E')+' Pegar a carroça para '+(nearSignpost()==='cidade'?'a cidade 🛒':'a fazendinha 🛒');pr.style.display='block';
     }
-    else if(pl2){pr.innerHTML=plotPrompt(pl2);pr.style.display='block';
-      if(!pl2.crop&&!flags.planted)showHint('hintPlant','Canteirinho fofo! '+(isTouchUI()?'Toque em Plantar':'Aperte E')+' para plantar, depois regue 💧 — venda a colheita na barraca da Lina ao lado de casa.',10000);}
     else if(!flags.metAsinha&&Math.hypot(player.x-asinhaWild.x,player.y-asinhaWild.y)<96){
-      pr.innerHTML=keyCap('E')+' Conhecer o Asinha 🐦 o Luminho entregador';pr.style.display='block';}
+      pr.innerHTML=keyCap('E')+' Conhecer a Asinha 🐦 entregas da cidade';pr.style.display='block';}
     else if(nearLuminhoHouse()){
       pr.innerHTML=keyCap('E')+' 🏠 Casinha dos Luminhos · 🍽️ comedouro ×'+feederTotal()+' — equipe e comidinha';pr.style.display='block';}
-    else if(Math.hypot(player.x-712,player.y-1408)<88){
-      pr.innerHTML=keyCap('E')+' 📬 Caixa de entregas do Asinha';pr.style.display='block';}
-    else if(Math.hypot(player.x-812,player.y-1412)<88){
+    else if(Math.hypot(player.x-MAILBOX.x,player.y-MAILBOX.y)<88){
+      pr.innerHTML=keyCap('E')+' 📬 Caixa de entregas da Asinha';pr.style.display='block';}
+    else if(Math.hypot(player.x-163,player.y-1820)<88){
       pr.innerHTML=keyCap('E')+' 🔨 Bancada — fabricar equipamento';pr.style.display='block';}
     else if(nearHouseDoor()){pr.innerHTML=keyCap('E')+' Entrar na sua casinha ♥';pr.style.display='block';}
+    else if(pl2){pr.innerHTML=plotPrompt(pl2);pr.style.display='block';
+      if(!pl2.crop&&!flags.planted)showHint('hintPlant','Canteirinho fofo! '+(isTouchUI()?'Toque em Plantar':'Aperte E')+' para plantar, depois regue 💧 — venda a colheita na barraca da Lina ao lado de casa.',10000);}
     else if(nearRuinDoor()){pr.innerHTML=keyCap('E')+' Explorar a casa abandonada 🏚';pr.style.display='block';}
-    else if(Math.hypot(player.x-245,player.y-1462)<76){
+    else if(Math.hypot(player.x-755,player.y-1730)<76){
       pr.innerHTML=keyCap('E')+' Treinar Luminho 🎯'+(essenceAurora>0?' · Essência Aurora ×'+essenceAurora+' (chance de despertar!)':'');
       pr.style.display='block';
     }
@@ -2348,6 +2377,7 @@ function drawGround(ox,oy){
   var gg=ctx.createLinearGradient(0,0,0,VHg);gg.addColorStop(0,'#849f58');gg.addColorStop(.55,'#89a450');gg.addColorStop(1,'#819b4f');
   ctx.fillStyle=gg;ctx.fillRect(-4,-4,VWg+8,VHg+8);
   ctx.save();ctx.translate(-ox,-oy);
+  if(!window.ValeLandscape){
   window.VitralArt?.facets(ox,oy);
   /* manchas suaves de grama (sem xadrez) */
   var ts=150,x0=Math.floor(ox/ts),y0=Math.floor(oy/ts);
@@ -2364,7 +2394,7 @@ function drawGround(ox,oy){
   flowers.forEach(function(f){var x=f.x-ox,y=f.y-oy;if(x<-14||y<-14||x>VWg+14||y>VHg+14)return;
     ctx.fillStyle=f.c;for(var k=0;k<4;k++){var a=k*Math.PI/2+0.6;ctx.beginPath();ctx.arc(x+Math.cos(a)*4,y-5+Math.sin(a)*4,3.4,0,7);ctx.fill();}
     ctx.fillStyle='#fff3b0';ctx.beginPath();ctx.arc(x,y-5,2.6,0,7);ctx.fill();});
-  /* caminho principal norte-sul + praça */
+  /* caminho antigo, apenas para fallback */
   ctx.fillStyle='#c9a86a';
   rr(ctx,1138-ox,arena.y-oy-4,124,1378,44);ctx.fill();
   ctx.beginPath();ctx.ellipse(1200-ox,1320-oy,340,224,0,0,7);ctx.fill();
@@ -2380,78 +2410,16 @@ function drawGround(ox,oy){
   ctx.fillStyle='rgba(255,250,230,.5)';
   for(var pc=0;pc<40;pc++){var cx2=1155+((pc*47)%90),cy2=arena.y+30+pc*34;
     ctx.beginPath();ctx.ellipse(cx2-ox,cy2-oy,5,3,0.3,0,7);ctx.fill();}
-  /* caminho da casinha e da fazendinha */
-  ctx.fillStyle='#ecd9ac';
-  rr(ctx,440-ox,1295-oy,100,150,30);ctx.fill();
-  rr(ctx,330-ox,1368-oy,360,54,26);ctx.fill();
-  ctx.fillStyle='#8a5a2b';
-  ctx.fillRect(649-ox,1340-oy,6,34);
-  ctx.fillStyle='rgba(255,243,214,.94)';rr(ctx,606-ox,1316-oy,92,24,12);ctx.fill();
-  ctx.strokeStyle='rgba(138,90,43,.8)';ctx.lineWidth=2;rr(ctx,606-ox,1316-oy,92,24,12);ctx.stroke();
-  ctx.fillStyle='#7a4a21';ctx.font='800 11.5px Trebuchet MS';ctx.textAlign='center';
-  ctx.fillText('🌱 Fazendinha',652-ox,1332-oy);
   /* plaquinha da carroça na cidade */
   ctx.fillStyle='#8a5a2b';ctx.fillRect(1327-ox,1338-oy,6,34);
   ctx.fillStyle='rgba(255,243,214,.94)';rr(ctx,1272-ox,1314-oy,116,24,12);ctx.fill();
   ctx.strokeStyle='rgba(138,90,43,.8)';ctx.lineWidth=2;rr(ctx,1272-ox,1314-oy,116,24,12);ctx.stroke();
   ctx.fillStyle='#7a4a21';ctx.font='800 11.5px Trebuchet MS';
   ctx.fillText('🛒 Carroça',1330-ox,1330-oy);
-  /* campo de treinamento */
-  ctx.fillStyle='#e8cf9e';rr(ctx,150-ox,1360-oy,190,170,18);ctx.fill();
-  ctx.strokeStyle='#8a5a2b';ctx.lineWidth=5;
-  for(var fx2=0;fx2<5;fx2++){
-    ctx.beginPath();ctx.moveTo(158+fx2*44-ox,1372-oy);ctx.lineTo(158+fx2*44-ox,1400-oy);ctx.stroke();
-    ctx.beginPath();ctx.moveTo(158+fx2*44-ox,1500-oy);ctx.lineTo(158+fx2*44-ox,1528-oy);ctx.stroke();
-  }
-  ctx.beginPath();ctx.moveTo(150-ox,1386-oy);ctx.lineTo(340-ox,1386-oy);ctx.stroke();
-  ctx.beginPath();ctx.moveTo(150-ox,1514-oy);ctx.lineTo(340-ox,1514-oy);ctx.stroke();
-  /* boneco de treino */
-  var dx2=245-ox,dy2=1462-oy;
-  ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(dx2,dy2+4,30,9,0,0,7);ctx.fill();
-  ctx.fillStyle='#8a5a2b';ctx.fillRect(dx2-5,dy2-78,10,80);
-  ctx.fillRect(dx2-34,dy2-62,68,9);
-  ctx.fillStyle='#f2c49b';ctx.beginPath();ctx.arc(dx2,dy2-92,17,0,7);ctx.fill();
-  ctx.fillStyle='#e2607e';rr(ctx,dx2-20,dy2-76,40,44,10);ctx.fill();
-  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(dx2,dy2-54,11,0,7);ctx.fill();
-  ctx.fillStyle='#e8443a';ctx.beginPath();ctx.arc(dx2,dy2-54,5.5,0,7);ctx.fill();
-  ctx.fillStyle='#8a5a2b';ctx.fillRect(dx2+58,dy2-92,6,44);
-  ctx.fillStyle='rgba(255,243,214,.94)';rr(ctx,dx2+24,dy2-116,100,24,12);ctx.fill();
-  ctx.strokeStyle='rgba(138,90,43,.8)';ctx.lineWidth=2;rr(ctx,dx2+24,dy2-116,100,24,12);ctx.stroke();
-  ctx.fillStyle='#7a4a21';ctx.font='800 11.5px Trebuchet MS';ctx.textAlign='center';
-  ctx.fillText('🎯 Treinamento',dx2+74,dy2-100);
-  if(!window.ValeFarm||fenceExpanded)drawFence(ox,oy);
-  /* bigorna da bancada */
-  var avx=812-ox,avy=1412-oy;
-  ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(avx,avy+16,30,8,0,0,7);ctx.fill();
-  ctx.fillStyle='#8a5a2b';rr(ctx,avx-20,avy-2,40,18,5);ctx.fill();
-  ctx.fillStyle='#5b6b7a';rr(ctx,avx-26,avy-24,52,16,6);ctx.fill();
-  ctx.beginPath();ctx.moveTo(avx+24,avy-24);ctx.lineTo(avx+46,avy-16);ctx.lineTo(avx+24,avy-9);ctx.closePath();ctx.fill();
-  ctx.fillStyle='#aebfca';rr(ctx,avx-26,avy-24,52,6,3);ctx.fill();
-  ctx.font='800 11px Trebuchet MS';ctx.textAlign='center';
-  var avlabel='🔨 Bancada';
-  var avw=ctx.measureText(avlabel).width+16;
-  ctx.fillStyle='rgba(255,243,214,.94)';rr(ctx,avx-avw/2,avy+20,avw,21,10);ctx.fill();
-  ctx.strokeStyle='rgba(138,90,43,.8)';ctx.lineWidth=1.8;rr(ctx,avx-avw/2,avy+20,avw,21,10);ctx.stroke();
-  ctx.fillStyle='#7a4a21';ctx.fillText(avlabel,avx,avy+34.5);
+  }else{ctx.restore();window.ValeLandscape.draw(ox,oy);}
   lanterns.forEach(function(L){drawLantern(L,ox,oy);});
-  /* caixa de correio das entregas */
-  var mbx=712-ox,mby=1408-oy;
-  ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(mbx,mby+26,30,9,0,0,7);ctx.fill();
-  ctx.fillStyle='#8a5a2b';ctx.fillRect(mbx-5,mby-6,10,34);
-  ctx.fillStyle='#e8443a';rr(ctx,mbx-30,mby-52,60,48,16);ctx.fill();
-  ctx.fillStyle='#c23327';rr(ctx,mbx-30,mby-52,60,20,16);ctx.fill();
-  ctx.fillStyle='#fff3d6';rr(ctx,mbx-20,mby-30,40,20,5);ctx.fill();
-  ctx.fillStyle='#7a4a21';ctx.font='900 15px Trebuchet MS';ctx.textAlign='center';
-  ctx.fillText('📦',mbx,mby-15);
-  ctx.fillStyle='#f5b921';ctx.fillRect(mbx+26,mby-64,5,26);
-  ctx.beginPath();ctx.moveTo(mbx+31,mby-64);ctx.lineTo(mbx+52,mby-57);ctx.lineTo(mbx+31,mby-50);ctx.closePath();ctx.fill();
-  ctx.font='800 11px Trebuchet MS';
-  var mlabel='📬 Entregas';
-  var mw2=ctx.measureText(mlabel).width+18;
-  ctx.fillStyle='rgba(255,243,214,.94)';rr(ctx,mbx-mw2/2,mby+32,mw2,22,11);ctx.fill();
-  ctx.strokeStyle='rgba(138,90,43,.8)';ctx.lineWidth=1.8;rr(ctx,mbx-mw2/2,mby+32,mw2,22,11);ctx.stroke();
-  ctx.fillStyle='#7a4a21';ctx.fillText(mlabel,mbx,mby+47);
-  /* lago */
+  if(!window.ValeWaterArt){
+  /* lago de fallback */
   var lx=lake.x-ox,ly=lake.y-oy;
   ctx.fillStyle='#d9c48f';ctx.beginPath();ctx.ellipse(lx,ly,lake.rx+22,lake.ry+20,0,0,7);ctx.fill();
   var grd=ctx.createRadialGradient(lx-60,ly-50,40,lx,ly,lake.rx);
@@ -2473,9 +2441,7 @@ function drawGround(ox,oy){
       sy2=ly+Math.cos(sp*5.3+tGlobal*0.5)*lake.ry*0.66,tw=0.5+0.5*Math.sin(tGlobal*3+sp*2.1);
     ctx.globalAlpha=0.25+tw*0.65;ctx.beginPath();ctx.ellipse(sx2,sy2,7+tw*7,2.2,0,0,7);ctx.fill();}
   ctx.globalAlpha=1;
-  ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=3;
-  for(var wv=0;wv<5;wv++){var wy=ly-90+wv*44+Math.sin(tGlobal*1.6+wv)*4;
-    ctx.beginPath();ctx.arc(lx-120+wv*56,wy,26,0.25,2.4);ctx.stroke();}
+  }
   /* arena */
   var ax=arena.x-ox,ay=arena.y-oy;
   ctx.fillStyle='#b8a6d9';ctx.beginPath();ctx.arc(ax,ay,arena.r+16,0,7);ctx.fill();
@@ -2493,8 +2459,8 @@ function drawGround(ox,oy){
   });
   /* pedras */
   rocks.forEach(function(r){var x=r.x-ox,y=r.y-oy;if(x<-40||y<-40||x>VWg+40||y>VHg+40)return;
-    ctx.fillStyle='#9aa7b1';ctx.beginPath();ctx.ellipse(x,y-8*r.s,17*r.s,12*r.s,0,0,7);ctx.fill();
-    ctx.fillStyle='#bcc8d2';ctx.beginPath();ctx.ellipse(x-4*r.s,y-13*r.s,10*r.s,7*r.s,0,0,7);ctx.fill();});
+    if(window.VitralFinish){VitralFinish.stone(ctx,x-10*r.s,y-10*r.s,21*r.s,12*r.s,Math.round(r.x)%11);return;}
+    ctx.fillStyle='#9aa7b1';ctx.beginPath();ctx.ellipse(x,y-8*r.s,17*r.s,12*r.s,0,0,7);ctx.fill();});
   /* bordas do mundo */
   ctx.strokeStyle='#3f7d2c';ctx.lineWidth=10;ctx.strokeRect(-ox,-oy,WORLD.w,WORLD.h);
 }
@@ -3318,12 +3284,15 @@ function drawWorld(){
   if(WORLD.h<VH)oy=(WORLD.h-VH)/2+shy;
   ctx.save();ctx.scale(Z,Z);
   drawGround(ox,oy);
-  window.ValeFarm?.ground(ox,oy);
+  if(!window.ValeLandscape)window.ValeFarm?.ground(ox,oy);
   window.VitralArt?.landmarks(ox,oy);
-  window.VitralBuild?.draw(ox,oy);
+  window.ValeWaterArt?.draw(ox,oy);
+  window.ValeField?.draw(ox,oy,Z);
+  window.ValeFarm?.prepareGround();
+  plots.forEach(pl=>window.ValeFarm?.plot(pl,ox,oy,'ground'));
   /* telégrafo do boss */
   if(boss.tele>0){
-    var tx=boss.teleX-ox,ty=boss.teleY-oy,prog=1-boss.tele/0.95;
+    var tx=boss.teleX-ox,ty=boss.teleY-oy,prog=1-boss.tele/1.12;
     ctx.fillStyle='rgba(255,45,45,.24)';ctx.beginPath();ctx.arc(tx,ty,118,0,7);ctx.fill();
     ctx.strokeStyle='#ff2d2d';ctx.lineWidth=4;ctx.beginPath();ctx.arc(tx,ty,118,0,7);ctx.stroke();
     ctx.fillStyle='rgba(255,45,45,.4)';ctx.beginPath();ctx.arc(tx,ty,118*prog,0,7);ctx.fill();
@@ -3334,16 +3303,25 @@ function drawWorld(){
     if(e.dead||!(e.windup>0))return;
     var xx=e.x-ox,yy=e.y-oy;
     if(xx<-65||yy<-58||xx>VW+65||yy>VH+58)return;
-    var a=1-e.windup/.29;
+    var a=1-e.windup/(e.type==='cristal'?.52:.29);
+    if(e.type==='cristal'){
+      ctx.strokeStyle='#ffe596';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(xx,yy-21,12+16*a,8+9*a,0,0,7);ctx.stroke();return;
+    }
     ctx.beginPath();ctx.ellipse(xx,yy,54,34,0,0,7);ctx.fillStyle='rgba(202,95,53,.27)';ctx.fill();
     ctx.strokeStyle='#ffdd94';ctx.lineWidth=2;ctx.stroke();
     ctx.beginPath();ctx.ellipse(xx,yy,54*(.26+.74*a),34*(.26+.74*a),0,0,7);ctx.strokeStyle='#ec8b54';ctx.stroke();
   });
   var drawables=[];
-  if(window.ValeFarm)drawables.push({y:1337,f:function(){window.ValeFarm.stand(ox,oy);}});
-  drawables.push({y:LUMIN_HOUSE.y+LUMIN_HOUSE.h+44,f:function(){drawLuminhoHouse(ox,oy);}});
-  houses.forEach(function(h){drawables.push({y:h.y+h.h,f:function(){drawHouse(h,ox,oy);}});});
-  trees.forEach(function(tr){drawables.push({y:tr.y,f:function(){drawTree(tr,ox,oy);}});});
+  window.ValeLandscape?.depth(drawables,ox,oy);
+  window.VitralFinish?.depth(drawables,ox,oy);
+  window.ValeField?.depth(drawables,ox,oy);
+  if(window.ValeFarm)drawables.push({y:ValeMap.market.y,f:function(){const m=ValeMap.market;softStructure(buildingAlpha({x:m.x-m.w/2,y:m.y-m.h,w:m.w,h:m.h}),()=>{if(!window.ValeLandscape?.stall(ox,oy))window.ValeFarm.stand(ox,oy);});}});
+  drawables.push({y:LUMIN_HOUSE.y+LUMIN_HOUSE.h+44,f:function(){softStructure(buildingAlpha(LUMIN_HOUSE,17),()=>drawLuminhoHouse(ox,oy));}});
+  houses.forEach(function(h){drawables.push({y:h.y+h.h,f:function(){softStructure(buildingAlpha(h),()=>drawHouse(h,ox,oy));}});});
+  trees.forEach(function(tr){drawables.push({y:tr.y,f:function(){
+    ctx.save();ctx.globalAlpha=ValeCoverView.alpha(tr.x,tr.y,160*tr.s,138*tr.s);drawTree(tr,ox,oy);ctx.restore();
+  }});});
+  ValeCover.stones.forEach(([x,y,r])=>drawables.push({y,f:()=>paintCover(x-ox,y-oy,r,ValeCoverView.alpha(x,y,83,2.65*r))}));
   slimes.forEach(function(s){if(!s.dead)drawables.push({y:s.y,f:function(){drawSlime(s,ox,oy);}});});
   drawables.push({y:elder.y,f:function(){
     if(!window.VitralArt?.npc('bram',elder,ox,oy))drawHero(ctx,elder.x-ox,elder.y-oy,0.92,{elder:true,outfit:'#5b3ea8',dir:elder.dir,face:elder.face,walk:elder.walk,moving:elder.moving});
@@ -3353,11 +3331,11 @@ function drawWorld(){
   if(chest)drawables.push({y:chest.y+4,f:function(){drawChest(ox,oy);}});
   drawables.push({y:player.y,f:function(){
     drawHero(ctx,player.x-ox,player.y-oy,0.98,{hair:look.hair,hairColor:look.hairColor,outfit:look.outfit,gender:look.gender,skin:look.skin,eyes:look.eyes,
-      dir:player.atkT>.09&&!player.moving?(player.atkDir||player.dir):player.dir,face:player.face,walk:player.walk,moving:player.moving,dashing:player.dashT>0,atkT:player.atkT,sword:true,equip:visualEquip(),
+      dir:player.cast?player.atkDir:player.dir,cast:player.cast,face:player.face,walk:player.walk,moving:player.moving,dashing:player.dashT>0,atkT:player.atkT,sword:true,equip:visualEquip(),
       iframe:player.iframe,hurt:player.hurtT>0});
     nameTag(player.x-ox,player.y-oy-122,player.name);
   }});
-  plots.forEach(function(pl){drawables.push({y:pl.y+34,f:function(){drawPlot(pl,ox,oy);}});});
+  plots.forEach(function(pl){if(pl.crop)drawables.push({y:pl.y+5,f:function(){drawPlot(pl,ox,oy);}});});
   npcs.forEach(function(n){drawables.push({y:n.y,f:function(){
     if(!window.VitralArt?.npc(n.name,n,ox,oy))drawHero(ctx,n.x-ox,n.y-oy,0.92,{hair:n.hair,hairColor:n.hairColor,outfit:n.outfit,gender:n.gender,skin:n.skin,eyes:n.eyes,dir:n.dir,face:n.face,walk:n.walk,moving:n.moving});
     nameTag(n.x-ox,n.y-oy-114,(quest===0?'! ':'')+n.name+' · '+n.role,n.shop?'#a5f3fc':'#ffd9ec');
@@ -3366,6 +3344,7 @@ function drawWorld(){
   if(!flags.metAsinha)drawables.push({y:asinhaWild.y,f:function(){if(!window.VitralArt?.npc('asinha',asinhaWild,ox,oy))drawWildAsinha(ox,oy);}});
   drawables.sort(function(a,b){return a.y-b.y;});
   drawables.forEach(function(d){d.f();});
+  drawEnemyBolts(ox,oy);
   captureOrbs.forEach(function(o){
     var x=o.x-ox,y=o.y-oy,r=o.special?17:14;
     ctx.fillStyle=o.special?'rgba(255,217,94,.45)':'rgba(255,143,179,.35)';
@@ -3375,10 +3354,12 @@ function drawWorld(){
     ctx.fillStyle='#ff5a8a';ctx.font='900 16px Trebuchet MS';ctx.textAlign='center';
     ctx.fillText('♥',x,y+6);
   });
-  drawAttackArc(ox,oy);
+  window.ValeLife?.draw(ctx,ox,oy,VW,VH,tGlobal,energy/energyMax<.22,engagedNearby()||combatAudioUntil>tGlobal);
+  if(!window.ValeFX)drawAttackArc(ox,oy);
   window.ValeFX?.draw(ox,oy);
   projectiles.forEach(function(prj){
-    var px=prj.x-ox,py=prj.y-oy-26;
+    var px=prj.x-ox,py=prj.y-oy-(prj.z||26);
+    if(window.ValeFX?.projectile(prj,px,py))return;
     if(prj.kind==='arrow'){
       var ang=Math.atan2(prj.vy,prj.vx);
       ctx.save();ctx.translate(px,py);ctx.rotate(ang);
@@ -3441,12 +3422,25 @@ function drawWorld(){
   ctx.fillStyle=vg;ctx.fillRect(0,0,VW,VH);
   ctx.restore();
 }
+function drawMapRoutes(g,sx,sy,ox=0,oy=0){
+  g.save();g.lineCap='round';g.lineJoin='round';
+  g.fillStyle='#ead0a4';
+  for(const p of ValeMap.pads){
+    g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x*sx+ox,y*sy+oy):g.moveTo(x*sx+ox,y*sy+oy));g.closePath();g.fill();
+  }
+  for(const path of ValeMap.sweeps){
+    g.beginPath();path.samples.forEach(([x,y],i)=>i?g.lineTo(x*sx+ox,y*sy+oy):g.moveTo(x*sx+ox,y*sy+oy));
+    g.strokeStyle='#f0d6a3';g.lineWidth=Math.max(1.35,path.width*(sx+sy)*.5);g.stroke();
+  }
+  g.restore();
+}
 function drawMinimap(){
   var mw=mm.width,mh=mm.height,sx=mw/WORLD.w,sy=mh/WORLD.h;
   mmx.fillStyle='#74c453';mmx.fillRect(0,0,mw,mh);
   mmx.fillStyle='#2b9fd8';mmx.beginPath();mmx.ellipse(lake.x*sx,lake.y*sy,lake.rx*sx,lake.ry*sy,0,0,7);mmx.fill();
+  window.ValeWaterArt?.minimap(mmx,sx,sy);
   mmx.fillStyle='#d9cdf2';mmx.beginPath();mmx.arc(arena.x*sx,arena.y*sy,arena.r*sx,0,7);mmx.fill();
-  mmx.fillStyle='#e8cf9e';mmx.fillRect(1135*sx,arena.y*sy,130*sx,1370*sy);
+  drawMapRoutes(mmx,sx,sy);
   mmx.fillStyle='#c94f38';
   houses.forEach(function(h){mmx.fillRect(h.x*sx,h.y*sy,h.w*sx,h.h*sy);});
   function dot(x,y,c,r){mmx.fillStyle=c;mmx.strokeStyle='#17324a';mmx.lineWidth=2.4;
@@ -3454,7 +3448,6 @@ function drawMinimap(){
   slimes.forEach(function(s){if(!s.dead)dot(s.x,s.y,'#37e05c',5.5);});
   if(!boss.dead)dot(boss.x,boss.y,'#e040fb',9);
   if(chest&&!chest.opened)dot(chest.x,chest.y,'#ffd95e',8);
-  mmx.fillStyle='#8a5a2b';mmx.fillRect(330*sx,1390*sy,340*sx,230*sy);
   npcs.forEach(function(n){dot(n.x,n.y,n.shop?'#38bdf8':'#ff8fb3',6);});
   dot(LUMIN_HOUSE.x+LUMIN_HOUSE.w/2,LUMIN_HOUSE.y+LUMIN_HOUSE.h/2,'#ff8fb3',6);
   friends.forEach(function(fr){dot(fr.x,fr.y,'#7ee787',5);});
@@ -3509,42 +3502,42 @@ function doPlot(pl){
     }
     if(!spendEnergy(3))return;
     seeds[selectedSeed]--;pl.crop=selectedSeed;pl.stage=0;pl.watered=false;pl.timer=0;
-    flags.planted=true;sfx.plant();dailyProgress('plant');
+    flags.planted=true;sfx.plant();ValeFX.begin('work',player.x,player.y,null,{x:pl.x,y:pl.y,tool:'plant'});dailyProgress('plant');
     burst(pl.x,pl.y-8,'#a7e08b',10);
     floater(pl.x,pl.y-44,'plantou '+CROPS[pl.crop].name,'#d9f99d',15);
   }else if(pl.stage>=3){
     if(!spendEnergy(2))return;
-    harvest[pl.crop]++;flags.harvested=true;sfx.harvestS();dailyProgress('harvest');
-    showHint('hintFirstLuminho','Primeira colheita! Venda na barraca da Lina ao lado de casa, ou guarde para os Luminhos.',5500);
+    harvest[pl.crop]++;flags.harvested=true;sfx.harvestS();ValeFX.begin('work',player.x,player.y,null,{x:pl.x,y:pl.y,tool:'harvest'});dailyProgress('harvest');
+    showHint('hintFirstLuminho','Primeira colheita! A Lina compra na hora; a Asinha paga mais por encomendas.',5500);
     burst(pl.x,pl.y-18,CROPS[pl.crop].color,18);
     floater(pl.x,pl.y-56,'+1 '+CROPS[pl.crop].name+' 🧺','#fff3b0',17);
     gainXp(8);
     pl.crop=null;pl.stage=0;pl.watered=false;pl.timer=0;
   }else if(!pl.watered){
     if(!spendEnergy(2))return;
-    pl.watered=true;flags.watered=true;sfx.water();
+    pl.watered=true;flags.watered=true;sfx.water();ValeFX.begin('work',player.x,player.y,null,{x:pl.x,y:pl.y,tool:'water'});
     burst(pl.x,pl.y-16,'#7dd3fc',14);
     floater(pl.x,pl.y-48,'regado 💧','#bae6fd',15);
   }else{
     toast(CROPS[pl.crop].name+' crescendo… durma ou espere um pouquinho 🌱',2400);
     return;
   }
-  checkQuest();updateHUD();autosaveSoon();
+  checkQuest();updateHUD();
 }
 function updatePlots(dt){
   plots.forEach(function(pl){
-    if(pl.crop&&!pl.watered&&pl.stage<3&&window.VitralBuild?.hasIrrigator()){pl.watered=true;flags.watered=true;checkQuest();}
+    if(pl.crop&&!pl.watered&&pl.stage<3&&window.ValeField?.irrigates(pl)){pl.watered=true;flags.watered=true;checkQuest();}
     if(pl.crop&&pl.watered&&pl.stage<3){
       pl.timer+=dt;
       if(pl.timer>=({morango:14,abobora:25,flor:19}[pl.crop]||20)/3){ /* primeira colheita em ~1 min */
         pl.timer=0;pl.stage++;if(pl.stage===3){pl.watered=false;
-        if(scene==='world')floater(pl.x,pl.y-52,'Pronto para colher','#d9f99d',15);autosaveSoon();}
+        if(scene==='world')floater(pl.x,pl.y-52,'Pronto para colher','#d9f99d',15);}
       }
     }
   });
 }
 function drawPlot(pl,ox,oy){
-  if(window.ValeFarm){window.ValeFarm.plot(pl,ox,oy);return;}
+  if(window.ValeFarm){window.ValeFarm.plot(pl,ox,oy,'crop');return;}
   var x=pl.x-ox,y=pl.y-oy;
   if(x<-70||y<-80||x>VWg+70||y>VHg+70)return;
   /* canteirinho menor: borda de madeira fina + terra fofa */
@@ -3615,7 +3608,7 @@ function drawPlot(pl,ox,oy){
 
 /* ---------- NPCs, amigos, projéteis ---------- */
 function updateNPCs(dt){
-  if(!flags.talked){elder.x=604;elder.y=1345;elder.tx=604;elder.ty=1345;elder.wait=Math.max(elder.wait,8);}
+  if(!flags.talked){elder.x=545;elder.y=1830;elder.tx=545;elder.ty=1830;elder.wait=Math.max(elder.wait,8);}
   if(scene!=='world')return;
   npcs.forEach(function(n){
     n.moving=false;
@@ -3663,10 +3656,17 @@ function updateFriends(dt){
     if(delivery&&fr===delivery.bird)return;
     var veryHungry=fr.satiety<20,tired=fr.stamina<12;
     function moveTo(tx,ty,slow){
+      if(fr.type!=='asinha'){
+        [tx,ty]=ValeWaters.nearestDry(tx,ty);
+        if(fr.assignment==='comigo'&&!fr.target&&Math.hypot(player.x-fr.x,player.y-fr.y)>255){
+          [fr.x,fr.y]=ValeWaters.nearestDry(player.x+12,player.y+23);
+        }
+      }
       var dx=tx-fr.x,dy=ty-fr.y,d=Math.hypot(dx,dy);
       if(d>13){
         var sp=Math.min(310,95+d*1.7)*(slow?0.55:1)*(fr.satiety<35?0.62:1);
-        fr.x+=dx/d*sp*dt;fr.y+=dy/d*sp*dt;
+        const oldX=fr.x,oldY=fr.y;fr.x+=dx/d*sp*dt;fr.y+=dy/d*sp*dt;
+        if(fr.type!=='asinha')collide(fr,oldX,oldY);
         return false;
       }
       return true;
@@ -3797,60 +3797,134 @@ function drawFriend(fr,ox,oy){
   ctx.fillStyle='#ff8fb3';ctx.font='900 13px Trebuchet MS';ctx.textAlign='center';
   ctx.fillText('♥',x+22,y+hover-42+Math.sin(tGlobal*3+fr.hop)*2.5);
   ctx.font='900 11px Trebuchet MS';
-  var label=fr.name+(fr.aurora?' Aurora':'')+(fr.assignment==='comigo'?' · '+RARITIES[fr.rarity].name+' '+fr.size+' · Hab.Nv.'+fr.level:'')+(fr.assignment==='descansando'?' 💤':fr.satiety<35?' 🍽️ faminto':'');
+  var label=isTouchUI()?((fr.satiety<35?'! ':'')+fr.name):fr.name+(fr.aurora?' Aurora':'')+(fr.assignment==='comigo'?' · '+RARITIES[fr.rarity].name+' '+fr.size+' · Hab.Nv.'+fr.level:'')+(fr.assignment==='descansando'?' 💤':fr.satiety<35?' 🍽️ faminto':'');
   var lw=ctx.measureText(label).width+14;
   ctx.fillStyle='rgba(23,50,74,.66)';rr(ctx,x-lw/2,y+hover-72,lw,19,9);ctx.fill();
   ctx.fillStyle='#fff';ctx.fillText(label,x,y+hover-58);
 }
-function updateProjectiles(dt){
-  projectiles=projectiles.filter(function(prj){
-    prj.x+=prj.vx*dt;prj.y+=prj.vy*dt;prj.life-=dt;
-    if(Math.random()<0.7)particles.push({x:prj.x,y:prj.y-26,vx:-prj.vx*0.12,vy:26,life:.35,t:0,color:'#bae6fd',size:3.4});
-    var hit=false;
-    if(scene==='world'){
-      slimes.forEach(function(s){
-        if(s.dead||hit)return;
-        if(Math.hypot(s.x-prj.x,s.y-prj.y)<46){
-          hit=true;var pdmg=prj.dmg||13;s.hp-=pdmg;s.flash=0.14;
-          var d=Math.hypot(s.x-player.x,s.y-player.y)||1;
-          s.x+=(s.x-player.x)/d*64;s.y+=(s.y-player.y)/d*64;
-          floater(s.x,s.y-56,pdmg+(prj.kind==='arrow'?' 🏹':prj.kind==='magic'?' ✦':' 💧'),prj.kind==='magic'?'#e9d5ff':'#7dd3fc',17);
-          burst(s.x,s.y-18,'#7dd3fc',16);sfx.water();
-          if(s.hp<=0)killSlime(s);
-        }
-      });
-      if(!hit&&boss.awake&&!boss.dead&&Math.hypot(boss.x-prj.x,boss.y-prj.y)<78){
-        hit=true;var bdmg=prj.dmg||13;boss.hp-=bdmg;boss.flash=0.14;
-        floater(boss.x,boss.y-190,bdmg+(prj.kind==='arrow'?' 🏹':prj.kind==='magic'?' ✦':' 💧'),'#7dd3fc',18);
-        burst(boss.x,boss.y-90,'#7dd3fc',18);
-        if(boss.hp<=0)killBoss();
-      }
+const ValeCoverView=window.ValeCoverView={
+  alpha(x,y,h,w){
+    const watched=[player,...friends.filter(f=>f.assignment==='comigo')];
+    for(const e of slimes)if(!e.dead&&Math.hypot(e.x-player.x,e.y-player.y)<375)watched.push(e);
+    if(boss.awake&&!boss.dead){watched.push(boss);if(boss.tele>0)watched.push({x:boss.teleX,y:boss.teleY});}
+    return ValeCover.occludes(x,y,h,w,watched)?.30:1;
+  }
+};
+function coverBetween(x,y,a,b,terrainOnly=false){
+  if(terrainOnly)return ValeCover.intercept(x,y,a,b);
+  const props=ValeCover.solid.concat(window.ValeField?.trunks()||[]);
+  for(const t of trees)if(Math.abs(t.x-x)<Math.abs(a-x)+45&&Math.abs(t.y-y)<Math.abs(b-y)+45)props.push([t.x,t.y-3,15*t.s]);
+  for(const [tx,ty,h] of window.ValeLandscape?.trees||[])if(Math.abs(tx-x)<Math.abs(a-x)+45&&Math.abs(ty-y)<Math.abs(b-y)+45)props.push([tx,ty-3,Math.max(13,h*.083)]);
+  return ValeCover.intercept(x,y,a,b,props);
+}
+function paintCover(x,y,r,alpha){
+  if(x< -100||x>VWg+100||y< -80||y>VHg+100)return;
+  ctx.save();
+  ctx.fillStyle='#24254b55';ctx.beginPath();ctx.ellipse(x+5,y+1,r*1.34,r*.45,0,0,7);ctx.fill();
+  ctx.translate(x,y);ctx.scale(r/28,r/28);ctx.globalAlpha=alpha;
+  function facet(p,color){ctx.beginPath();p.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fillStyle=color;ctx.fill();}
+  facet([[-36,-8],[-27,-52],[-6,-79],[19,-69],[36,-40],[34,-7],[17,6],[-20,5]],'#36395a');
+  facet([[-26,-49],[-6,-77],[19,-67],[24,-51],[0,-42],[-17,-29]],'#a69bb6');
+  facet([[-35,-8],[-27,-49],[-17,-29],[-14,-4],[-23,4]],'#514669');
+  facet([[-17,-29],[0,-42],[21,-32],[16,-4],[-14,-4]],'#77708f');
+  facet([[21,-32],[24,-51],[35,-39],[33,-7],[16,-4]],'#534f77');
+  facet([[-31,-14],[-22,-22],[-12,-17],[-4,-22],[2,-13],[-13,-9],[-20,-3]],'#7f9b60');
+  facet([[0,-42],[19,-59],[24,-52],[21,-33]],'#8cc9d280');
+  ctx.restore();
+}
+function fireEnemyBolt(x,y,a,b,damage,color){
+  var dx=a-x,dy=b-y,d=Math.hypot(dx,dy)||1;
+  gameSound('enemy');combatCue();
+  enemyBolts.push({x,y,vx:dx/d*365,vy:dy/d*365,life:1.33,damage,color});
+  ValeFX.begin('origin',x,y,{x:dx/d,y:dy/d},{z:33,tint:'magic'});
+}
+function updateEnemyBolts(dt){
+  if(skyImpact){skyImpact.life-=dt;if(skyImpact.life<=0)skyImpact=null;}
+  if(scene!=='world'||inSafeZone(player.x,player.y)){enemyBolts=[];return;}
+  enemyBolts=enemyBolts.filter(p=>{
+    const x=p.x+p.vx*dt,y=p.y+p.vy*dt;
+    const wall=coverBetween(p.x,p.y,x,y),hero=ValeCover.intercept(p.x,p.y,x,y,[[player.x,player.y,21]]);
+    if(wall&&(!hero||wall.t<=hero.t)){
+      ValeFX.begin('impact',wall.x,wall.y,null,{tint:'magic',z:29});burst(wall.x,wall.y-25,'#ffe9b2',10);return false;
     }
-    if(hit||prj.life<=0){
-      if(prj.kind==='arrow'||prj.kind==='magic'){
-        burst(prj.x,prj.y-26,prj.kind==='magic'?'#e9d5ff':'#f7e3bd',10);
-        updateHUD();return false;
+    if(hero){hurtPlayer(p.damage,p.x,p.y);return false;}
+    p.x=x;p.y=y;p.life-=dt;return p.life>0;
+  });
+}
+function drawEnemyBolts(ox,oy){
+  ctx.save();
+  for(const p of enemyBolts){
+    const x=p.x-ox,y=p.y-oy-29;
+    ctx.beginPath();ctx.moveTo(x-p.vx*.07,y-p.vy*.07);ctx.lineTo(x,y);ctx.strokeStyle=p.color;ctx.lineWidth=4;ctx.stroke();
+    ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(x,y,8,0,7);ctx.fill();
+    ctx.fillStyle='#fff5bf';ctx.beginPath();ctx.arc(x,y,3,0,7);ctx.fill();
+  }
+  if(boss.tele>0){
+    for(let i=0;i<7;i++){
+      const u=1-boss.tele/1.12,j=(u-i*.038)/(.99-i*.038);if(j<0)continue;
+      const x=boss.teleX-ox+(i===0?0:Math.cos(i*2.37)*(22+i*11));
+      const ground=boss.teleY-oy+(i===0?0:Math.sin(i*2.37)*(22+i*11));
+      const y=ground-(1-j*j)*(205+i*13),r=i===0?22:8+i;
+      ctx.fillStyle='#211d5460';ctx.beginPath();ctx.ellipse(x,ground,r*.9,4,0,0,7);ctx.fill();
+      ctx.strokeStyle='#f5baffb0';ctx.lineWidth=i===0?10:5;ctx.beginPath();ctx.moveTo(x+10,y-52);ctx.lineTo(x,y);ctx.stroke();
+      ctx.fillStyle='#673e9e';ctx.beginPath();ctx.moveTo(x+r,y-6);ctx.lineTo(x+r*.23,y-r);ctx.lineTo(x-r,y-4);ctx.lineTo(x-r*.52,y+r*.81);ctx.lineTo(x+r*.67,y+r*.64);ctx.closePath();ctx.fill();
+      ctx.fillStyle='#ecc8ff';ctx.beginPath();ctx.moveTo(x+r*.12,y-r*.85);ctx.lineTo(x-r*.78,y-3);ctx.lineTo(x+r*.4,y+r*.3);ctx.closePath();ctx.fill();
+    }
+  }
+  if(skyImpact){
+    const a=skyImpact.life/.5,x=skyImpact.x-ox,y=skyImpact.y-oy;
+    ctx.globalAlpha=a;ctx.strokeStyle='#f2c1ff';ctx.lineWidth=3+5*a;
+    ctx.beginPath();ctx.arc(x,y,15+110*(1-a),0,7);ctx.stroke();
+  }
+  ctx.restore();
+}
+function updateProjectiles(dt){
+  projectiles=projectiles.filter(prj=>{
+    if(scene!=='world')return false;
+    const x=prj.x+prj.vx*dt,y=prj.y+prj.vy*dt;
+    const wall=coverBetween(prj.x,prj.y,x,y);
+    let struck=null,contact=null;
+    for(const e of [...slimes,...(boss.awake?[boss]:[])]){
+      if(e.dead||coverBetween(prj.x,prj.y,e.x,e.y,true))continue;
+      const cross=ValeCover.intercept(prj.x,prj.y,x,y,[[e.x,e.y,e===boss?68:Math.min(43,e.r+8)]]);
+      if(cross&&(!contact||cross.t<contact.t)){struck=e;contact=cross;}
+    }
+    if(wall&&(!contact||wall.t<=contact.t)){
+      ValeFX.begin('impact',wall.x,wall.y,null,{tint:prj.kind,z:prj.z||30});
+      gameSound(prj.kind==='bubble'?'splash':'stone');burst(wall.x,wall.y-23,'#e4d4c6',8);return false;
+    }
+    prj.x=contact?.x??x;prj.y=contact?.y??y;prj.life-=dt;
+    if(struck){
+      const pdmg=prj.dmg||13,large=struck===boss;
+      struck.hp-=pdmg;struck.flash=.14;
+      if(!large){
+        const a=struck.x,b=struck.y,d=Math.hypot(a-player.x,b-player.y)||1;
+        struck.x+=(a-player.x)/d*54;struck.y+=(b-player.y)/d*54;collide(struck,a,b);
       }
-      window.ValeFX?.begin('splash',prj.x,prj.y);
-      var wateredAny=false;
-      plots.forEach(function(pl){
-        if(pl.crop&&pl.stage<3&&!pl.watered&&Math.hypot(pl.x-prj.x,pl.y-prj.y)<92){
-          pl.watered=true;wateredAny=true;
-          burst(pl.x,pl.y-16,'#7dd3fc',10);
+      floater(struck.x,struck.y-(large?190:56),pdmg+(prj.kind==='arrow'?' 🏹':prj.kind==='magic'?' ✦':' 💧'),'#d9f7ff',17);
+      ValeFX.begin('impact',prj.x,prj.y,null,{tint:prj.kind,z:prj.z||30});
+      if(prj.kind!=='bubble')gameSound('impact');if(struck.hp<=0){large?killBoss():killSlime(struck);}
+    }
+    if(!struck&&prj.life>0)return true;
+    if(prj.kind==='bubble'){
+      const rays=ValeAction.radial((...p)=>coverBetween(...p,true),prj.x,prj.y,94);
+      gameSound('splash');ValeFX.begin('splash',prj.x,prj.y,null,{rays});
+      let wateredAny=false;
+      plots.forEach(pl=>{
+        if(pl.crop&&pl.stage<3&&!pl.watered&&Math.hypot(pl.x-prj.x,pl.y-prj.y)<92&&!coverBetween(prj.x,prj.y,pl.x,pl.y,true)){
+          pl.watered=true;wateredAny=true;burst(pl.x,pl.y-16,'#7dd3fc',10);
         }
       });
       if(wateredAny){flags.watered=true;floater(prj.x,prj.y-60,'canteiros regados 💧','#bae6fd',16);checkQuest();}
-      burst(prj.x,prj.y-26,'#bae6fd',14);
-      updateHUD();
-      return false;
     }
-    return true;
+    updateHUD();return false;
   });
 }
 
 /* ---------- skills ---------- */
 function useSkill(name){
-  if(state!=='play'||scene!=='world'||dialogOpen||panelOpen||decorMode)return;
+  if(window.ValeField?.active)return;
+  if(state!=='play'||scene!=='world'||player.cast||player.dashT>0||dialogOpen||panelOpen||menuOpen||decorMode)return;
   var costs={petals:20,bubble:15,heal:30};
   var cds={petals:6,bubble:4,heal:12};
   if(skillCd[name]>0){toast('Skill recarregando… '+Math.ceil(skillCd[name])+'s',1400);return;}
@@ -3858,40 +3932,42 @@ function useSkill(name){
   mana-=costs[name];
   var shelf=placed.some(function(f){return f.type==='estante';});
   skillCd[name]=cds[name]*(shelf?0.8:1);
-  window.ValeFX?.begin(name,player.x,player.y,currentAim());
+  readyAction(name,currentAim());updateHUD();
+}
+function releaseSkill(name,castDir){
+  const cast=ValeFX.socket(player.x,player.y,castDir,name);
   flags.usedSkill=true;
   if(name==='petals'){
-    sfx.petalsS();
-    for(var i=0;i<48;i++){
-      var a=Math.random()*Math.PI*2,sp=90+Math.random()*230;
-      particles.push({x:player.x,y:player.y-34,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*0.55-40,life:.7+Math.random()*.5,t:0,
-        color:['#ff8fb3','#ffc7dd','#ff6fa5','#fff0f5'][i%4],size:4+Math.random()*4});
-    }
+    const rays=ValeAction.radial((...p)=>coverBetween(...p,true),player.x,player.y,172);
+    ValeFX.begin('origin',cast.x,cast.y,castDir,{z:cast.z,tint:name});
+    ValeFX.begin(name,player.x,player.y,castDir,{rays});
+    gameSound('petals');if(!inSafeZone(player.x,player.y))combatCue();
     if(scene==='world'){
       slimes.slice().forEach(function(s){
         if(s.dead)return;
         var d=Math.hypot(s.x-player.x,s.y-player.y);
-        if(d<172){
+        if(d<172&&!coverBetween(player.x,player.y,s.x,s.y,true)){
           s.hp-=((['cajado','cajadoAurora'].indexOf(equip.weapon)>=0?29:19));s.flash=0.14;
-          s.x+=(s.x-player.x)/(d||1)*44;s.y+=(s.y-player.y)/(d||1)*44;
+          const x=s.x,y=s.y;s.x+=(s.x-player.x)/(d||1)*44;s.y+=(s.y-player.y)/(d||1)*44;collide(s,x,y);
           floater(s.x,s.y-56,(['cajado','cajadoAurora'].indexOf(equip.weapon)>=0?'29':'19')+' ✿','#ff8fb3',17);
           if(s.hp<=0)killSlime(s);
         }
       });
-      if(boss.awake&&!boss.dead&&Math.hypot(boss.x-player.x,boss.y-player.y)<210){
+      if(boss.awake&&!boss.dead&&Math.hypot(boss.x-player.x,boss.y-player.y)<172&&!coverBetween(player.x,player.y,boss.x,boss.y,true)){
         boss.hp-=19;boss.flash=0.14;
         floater(boss.x,boss.y-190,'19 ✿','#ff8fb3',18);
         if(boss.hp<=0)killBoss();
       }
     }
   }else if(name==='bubble'){
-    sfx.bubbleS();
-    var av=currentAim(),fx=av.x,fy=av.y;
-    projectiles.push({x:player.x+fx*30,y:player.y+fy*30,vx:fx*440,vy:fy*440,life:1.05});
+    gameSound('bubble');if(!inSafeZone(player.x,player.y))combatCue();
+    shoot('bubble',castDir,440,1.05);
   }else{
+    ValeFX.begin('origin',cast.x,cast.y,castDir,{z:cast.z,tint:name});
+    ValeFX.begin('heal',player.x,player.y,castDir);
     var amount=32+comfort()*2+(placed.some(function(f){return f.type==='planta';})?8:0)+(['coroaFlores','coroaAurora'].indexOf(equip.hat)>=0?12:0);
     player.hp=Math.min(player.maxHp,player.hp+amount);
-    sfx.healS();
+    gameSound('heal');
     for(var j=0;j<34;j++){
       particles.push({x:player.x+(Math.random()-0.5)*70,y:player.y-6,vx:(Math.random()-0.5)*26,vy:-70-Math.random()*80,
         life:.9+Math.random()*.5,t:0,color:['#ffd95e','#fff3b0','#a7e08b'][j%3],size:3.4+Math.random()*3.6});
@@ -3928,11 +4004,11 @@ function sleep(){
   plots.forEach(function(pl){
     if(pl.crop&&pl.watered&&pl.stage<3){pl.stage=3;pl.watered=false;pl.timer=0;grew++;}
   });
-  generateOrders();
+  if(!delivery)generateOrders();
   sfx.level();
   floater(player.x,player.y-100,'🌙 Dia '+day,'#c7d2fe',24);
   burst(player.x,player.y-50,'#c7d2fe',24);
-  autosaveSoon();
+
   toast('Bom dia! Dia '+day+' ☀ Você e os Luminhos descansaram (casinha 💤) — energia e vida cheias'+(grew?'; '+grew+' canteiro(s) cresceram durante a noite 🌱':'; regue os canteiros para crescerem ao dormir')+'. Novas encomendas dos moradores no painel de Entregas 📦',5600);
   updateHUD();
 }
@@ -3942,7 +4018,7 @@ function toggleDecor(force){
   if(want&&scene!=='home'){toast('Entre na sua casinha para decorar ♥ (porta com plaquinha rosa)',3600);return;}
   if(want)resetRoomZoom(); /* decorar sempre com a casinha inteira visível */
   decorMode=want;selectedPlaced=-1;dragFurn=null;
-  if(!want)autosaveSoon();
+  if(!want)
   $('decorPanel').style.display=decorMode?'block':'none';
   syncSceneUI();
   if(decorMode){renderDecor();sfx.talk();requestAnimationFrame(measureTray);
@@ -4140,8 +4216,6 @@ function renderShop(){
   }else{
     html+=shopRow('🏮 Lampião de Cristal','A luz afasta bichos hostis num raio visível · guardados ×'+lanternOwned+' · colocados ×'+lanterns.length+' (colocar: menu ☰)',
       'Comprar · 60 🪙','',coins<60,'buyLantern');
-    html+=shopRow('🌱 Expandir a cerca da fazenda',fenceExpanded?'Cerca já expandida ♥':'Cerca maior ao redor da fazendinha, hostis não atravessam',
-      fenceExpanded?'Expandida':'Comprar · 150 🪙','',fenceExpanded||coins<150,'buyFence');
     Object.keys(FURN).forEach(function(k){
       var f=FURN[k];
       var placedCount=placed.filter(function(x){return x.type===k;}).length;
@@ -4157,8 +4231,11 @@ function renderShop(){
 function shopAction(act){
   var parts=act.split(':'),kind=parts[0],key=parts[1];
   if(kind==='growFarm'){
-    if(farmTier||coins<110)return;
-    coins-=110;farmTier=1;configureFarm();sfx.chest();toast('Terraço aberto: mais 6 canteiros a oeste!',3300);
+    const tier=Number(key),price=ValeTerrain.prices[tier];
+    if(tier!==farmTier+1||!price||coins<price)return;
+    coins-=price;farmTier=tier;sfx.chest();toast(ValeFieldModel.names[tier]+' aberto para cultivar e construir.',3600);
+  }else if(kind==='sellFish'){
+    window.ValeField?.sell(key);
   }else if(kind==='buySeed'){
     if(coins<CROPS[key].seedPrice)return;
     coins-=CROPS[key].seedPrice;seeds[key]++;selectedSeed=key;
@@ -4205,17 +4282,14 @@ function shopAction(act){
     if(coins<60)return;
     coins-=60;lanternOwned++;sfx.coin();
     toast('🏮 Lampião de Cristal guardado! Coloque pelo menu ☰ onde quiser proteger.',5200);
-  }else if(kind==='buyFence'){
-    if(coins<150||fenceExpanded)return;
-    coins-=150;fenceExpanded=true;sfx.chest();
-    toast('🌱 Cerca expandida! Sua fazendinha ficou maior e protegida.',5200);
+
   }else if(kind==='buyFurn'){
     if(coins<FURN[key].price)return;
     coins-=FURN[key].price;furnOwned[key]++;
     sfx.coin();toast(FURN[key].name+' no inventário! Em casa, F para colocar ♥',3600);
   }
   if(shopType==='farm')window.ValeFarm.render(act);else renderShop();
-  checkQuest();updateHUD();updateObjective();autosaveSoon();
+  checkQuest();updateHUD();updateObjective();
 }
 
 /* ---------- interior da casinha ---------- */
@@ -4223,8 +4297,8 @@ function drawFurniture(f,atX,atY){
   var c=cellCenter(f.cx,f.cy),x=(atX==null?c.x:atX),y=(atY==null?c.y+26:atY);
   ctx.save();ctx.translate(x,y);
   if(f.type==='tapete'){
-    ctx.fillStyle='#e2607e';ctx.beginPath();ctx.ellipse(0,-8,52,26,0,0,7);ctx.fill();
-    ctx.fillStyle='#ffc7dd';ctx.beginPath();ctx.ellipse(0,-8,38,18,0,0,7);ctx.fill();
+    ctx.fillStyle='#284f62';ctx.beginPath();ctx.ellipse(0,-8,52,26,0,0,7);ctx.fill();
+    ctx.fillStyle='#bc9b64';ctx.beginPath();ctx.ellipse(0,-8,38,18,0,0,7);ctx.fill();
     ctx.fillStyle='#fff3d6';ctx.beginPath();ctx.ellipse(0,-8,20,10,0,0,7);ctx.fill();
   }else if(f.type==='cama'){
     ctx.fillStyle='rgba(0,0,0,.15)';ctx.beginPath();ctx.ellipse(0,2,48,11,0,0,7);ctx.fill();
@@ -4234,7 +4308,7 @@ function drawFurniture(f,atX,atY){
     ctx.fillStyle='#7dd3fc';rr(ctx,-40,-30,80,22,8);ctx.fill();
     ctx.fillStyle='#38bdf8';ctx.fillRect(-40,-30,80,7);
     ctx.fillStyle='#ff8fb3';ctx.font='900 15px Trebuchet MS';ctx.textAlign='center';
-    ctx.fillText('♥',18,-14);
+    ctx.fillStyle='#edbe6b';ctx.fillText('◆',18,-14);
   }else if(f.type==='mesa'){
     ctx.fillStyle='rgba(0,0,0,.15)';ctx.beginPath();ctx.ellipse(0,2,42,9,0,0,7);ctx.fill();
     ctx.fillStyle='#7a4a21';ctx.fillRect(-32,-34,8,34);ctx.fillRect(24,-34,8,34);
@@ -4314,69 +4388,7 @@ function drawHome(){
   ctx.fillStyle=wallColor;ctx.fillRect(0,0,W,wallBottom);
   ctx.fillStyle=floorColor;ctx.fillRect(0,wallBottom,W,H-wallBottom);
   ctx.save();ctx.translate(v.ox,v.oy);ctx.scale(sc,sc);
-  /* parede */
-  ctx.fillStyle=wallColor;ctx.fillRect(0,0,ROOM.w,ROOM.gy);
-  ctx.fillStyle='rgba(255,255,255,.28)';
-  for(var i=0;i<8;i++)ctx.fillRect(26+i*76,18,36,7);
-  /* varal de luzinhas */
-  ctx.strokeStyle='rgba(122,74,33,.55)';ctx.lineWidth=2.4;
-  ctx.beginPath();ctx.moveTo(8,34);
-  ctx.quadraticCurveTo(ROOM.w/2,86,ROOM.w-8,34);ctx.stroke();
-  var bulbCols=['#ffd95e','#ff8fb3','#7dd3fc','#a7e08b','#c084fc'];
-  for(var b=0;b<13;b++){
-    var t=b/12,bx=8+(ROOM.w-16)*t,by=34+52*2*t*(1-t)+8;
-    ctx.fillStyle=bulbCols[b%5];
-    ctx.beginPath();ctx.arc(bx,by,6.5,0,7);ctx.fill();
-    ctx.fillStyle='rgba(255,255,255,.75)';
-    ctx.beginPath();ctx.arc(bx-2,by-2,2.2,0,7);ctx.fill();
-  }
-  /* piso */
-  ctx.fillStyle=floorColor;ctx.fillRect(0,ROOM.gy,ROOM.w,ROOM.h-ROOM.gy);
-  ctx.strokeStyle='rgba(70,42,18,.38)';ctx.lineWidth=3;
-  for(var y=ROOM.gy;y<ROOM.h;y+=53){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(ROOM.w,y);ctx.stroke();}
-  for(var x=0;x<ROOM.w;x+=104){ctx.beginPath();ctx.moveTo(x,ROOM.gy);ctx.lineTo(x-34,ROOM.h);ctx.stroke();}
-  ctx.fillStyle='#8a5a2b';ctx.fillRect(0,ROOM.gy-9,ROOM.w,12);
-  /* janela */
-  ctx.fillStyle='#aee7ff';rr(ctx,36,84,148,172,16);ctx.fill();
-  ctx.fillStyle='#8fd8f2';rr(ctx,36,84,148,84,16);ctx.fill();
-  ctx.fillStyle='#ffd95e';ctx.beginPath();ctx.arc(148,122,21,0,7);ctx.fill();
-  ctx.fillStyle='#69c24e';ctx.beginPath();ctx.ellipse(110,262,92,36,0,Math.PI,0);ctx.fill();
-  ctx.strokeStyle='#7a4a21';ctx.lineWidth=8;rr(ctx,36,84,148,172,16);ctx.stroke();
-  ctx.beginPath();ctx.moveTo(110,84);ctx.lineTo(110,256);ctx.moveTo(36,170);ctx.lineTo(184,170);ctx.stroke();
-  ctx.fillStyle='#ff8fb3';ctx.fillRect(24,76,26,188);ctx.fillRect(170,76,26,188);
-  ctx.fillStyle='#e2607e';ctx.fillRect(24,76,172,12);
-  /* lareira no centro */
-  ctx.fillStyle='#9a5a4a';rr(ctx,222,92,176,208,14);ctx.fill();
-  ctx.fillStyle='#7c4436';
-  for(var r=0;r<6;r++)for(var cix=0;cix<4;cix++)
-    ctx.fillRect(232+cix*42+(r%2)*18,102+r*32,34,23);
-  ctx.fillStyle='#3a2418';rr(ctx,268,196,84,104,36);ctx.fill();
-  var fl=1+Math.sin(tGlobal*9)*0.12;
-  ctx.save();ctx.translate(310,292);ctx.scale(fl,fl);
-  ctx.fillStyle='#ff7a2e';ctx.beginPath();ctx.moveTo(0,-84);ctx.quadraticCurveTo(34,-40,20,-8);ctx.quadraticCurveTo(9,5,-9,3);ctx.quadraticCurveTo(-32,-18,-16,-50);ctx.quadraticCurveTo(-7,-66,0,-84);ctx.fill();
-  ctx.fillStyle='#ffd95e';ctx.beginPath();ctx.moveTo(0,-54);ctx.quadraticCurveTo(18,-28,9,-7);ctx.quadraticCurveTo(-9,-2,-14,-21);ctx.quadraticCurveTo(-9,-40,0,-54);ctx.fill();
-  ctx.restore();
-  ctx.fillStyle='#5b3a16';ctx.fillRect(274,288,72,12);
-  ctx.fillStyle='#8a5a2b';ctx.fillRect(210,80,200,15);
-  ctx.fillStyle='#ff6fa5';ctx.font='900 24px Trebuchet MS';ctx.textAlign='center';
-  ctx.fillText('♥',310,72);
-  /* quadro */
-  ctx.fillStyle='#fff8ec';rr(ctx,438,92,148,124,12);ctx.fill();
-  ctx.strokeStyle='#7a4a21';ctx.lineWidth=7;rr(ctx,438,92,148,124,12);ctx.stroke();
-  ctx.fillStyle='#5cc8ff';ctx.beginPath();ctx.arc(512,144,28,0,7);ctx.fill();
-  ctx.fillStyle='#37b85c';ctx.beginPath();ctx.ellipse(512,200,62,22,0,Math.PI,0);ctx.fill();
-  ctx.fillStyle='#ff8fb3';ctx.font='900 26px Trebuchet MS';ctx.fillText('♥',512,153);
-  /* prateleirinha com plantinha */
-  ctx.fillStyle='#8a5a2b';ctx.fillRect(452,246,120,10);
-  ctx.fillStyle='#c94f38';ctx.fillRect(492,222,34,24);
-  ctx.fillStyle='#37b85c';
-  [[500,210],[510,200],[520,210]].forEach(function(lf){
-    ctx.beginPath();ctx.ellipse(lf[0],lf[1],11,6,0.5,0,7);ctx.fill();});
-  /* porta de saída */
-  ctx.fillStyle='#7a4a21';rr(ctx,258,ROOM.h-74,104,74,12);ctx.fill();
-  ctx.fillStyle='#a06a33';rr(ctx,268,ROOM.h-64,84,64,9);ctx.fill();
-  ctx.fillStyle='#ffd95e';ctx.beginPath();ctx.arc(338,ROOM.h-32,5.5,0,7);ctx.fill();
-  ctx.fillStyle='#fff';ctx.font='900 16px Trebuchet MS';ctx.fillText('SAIR ↓',310,ROOM.h-84);
+  window.ValeCabin.draw(ctx,wallColor,floorColor,tGlobal);
   /* grade de decoração */
   if(decorMode){
     ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=2.4;ctx.setLineDash([8,7]);
@@ -4401,7 +4413,7 @@ function drawHome(){
   var items=[];
   placed.forEach(function(f,i){
     if(dragFurn&&dragFurn.moved&&dragFurn.idx===i)return;
-    items.push({y:f.type==='tapete'?-1:cellCenter(f.cx,f.cy).y+26,f:function(){drawFurniture(f);}});});
+    items.push({y:f.type==='tapete'?-1:cellCenter(f.cx,f.cy).y+26,f:function(){const c=cellCenter(f.cx,f.cy);softStructure(f.type!=='tapete'&&Math.hypot(player.x-c.x,player.y-c.y)<48?.31:1,()=>drawFurniture(f));}});});
   items.push({y:player.y,f:function(){
     drawHero(ctx,player.x,player.y,1.14,{hair:look.hair,hairColor:look.hairColor,outfit:look.outfit,gender:look.gender,skin:look.skin,eyes:look.eyes,
       dir:player.dir,face:player.face,walk:player.walk,moving:player.moving,atkT:player.atkT,sword:false,equip:visualEquip(),
@@ -4524,7 +4536,7 @@ function trainCompanion(){
   if(!spendEnergy(6)){updateHUD();return;}
   var fr=friends.reduce(function(a,b){return a.level<=b.level?a:b;});
   fr.x=245-56;fr.y=1462+18;fr.target=null;
-  burst(245,1400,'#ffd95e',26);burst(fr.x,fr.y-26,fr.color,18);
+  burst(755,1698,'#ffd95e',26);burst(fr.x,fr.y-26,fr.color,18);
   sfx.level();
   gainFriendXp(fr,14);sfx.chirp(fr.type);
   var msg=fr.name+' treinou no boneco! +14 XP de habilidade (Nv.'+fr.level+').';
@@ -4689,7 +4701,7 @@ function renderAlbumPanel(title,sub,body){
       }
       fr.accessory=k;sfx.heart();sfx.chirp(fr.type);
       toast(k?ACCESSORIES[k].icon+' '+fr.name+' agora usa '+ACCESSORIES[k].name+'!':fr.name+' sem acessório.',3200);
-      rerender();autosaveSoon();
+      rerender();
     };
   });
   Array.prototype.forEach.call(body.querySelectorAll('button[data-craftacc]'),function(b){
@@ -4738,7 +4750,7 @@ function dailyProgress(id){
       if(t.reward.essence)essence+=t.reward.essence;
       burst(player.x,player.y-60,'#ffd95e',26);sfx.level();
       toast('📋 Tarefinha cumprida: '+t.name+'! +'+(t.reward.coins?t.reward.coins+' 🪙':'')+(t.reward.essence?t.reward.essence+' ✦ essência':'')+' 🎉',5200);
-      updateHUD();autosaveSoon();
+      updateHUD();
     }
   });
   syncDailySub();
@@ -4860,7 +4872,7 @@ function openInfo(kind){
       ['Eficiência de trabalho','custo de energia -'+Math.round((1-Math.max(0.6,1-(player.level-1)*0.05))*100)+'%'],
       ['Luminhos','coleção '+friends.length+' · com você '+followingFriends().length+'/'+companionLimit+' · comedouro ×'+feederTotal()],
       ['Modo de jogo',CAPTURE_MODES[captureMode].icon+' '+CAPTURE_MODES[captureMode].name+' · Caixinha 💛 '+captureQueue.length+' aguardando'],
-      ['Reputação','💛 '+reputation+' (preços de entrega +'+repBonusPct()+'%)'],
+      ['Reputação','💛 '+reputation+' com os moradores'],
       ['Aconchego da casa','♥ '+comfort()+' (fortalece a Luz do Lar)'],
       ['Resistência ativa',resistT>0?Math.ceil(resistT)+'s restantes':'—']
     ];
@@ -4920,7 +4932,9 @@ function drawBigMap(){
   g.fillStyle='#17324a';g.font='900 16px Trebuchet MS';
   g.fillText('VALE DO',260,104);g.fillText('ACONCHEGO',260,124);
   var sx=function(x){return 168+x/WORLD.w*184;},sy=function(y){return 130+y/WORLD.h*188;};
-  g.fillStyle='#2b9fd8';g.beginPath();g.ellipse(sx(lake.x),sy(lake.y),22,14,0,0,7);g.fill();
+  g.save();g.translate(168,130);
+  window.ValeWaterArt?.minimap(g,184/WORLD.w,188/WORLD.h);g.restore();
+  drawMapRoutes(g,184/WORLD.w,188/WORLD.h,168,130);
   function mark(x,y,label,color){
     g.fillStyle=color;g.strokeStyle='#17324a';g.lineWidth=2;
     g.beginPath();g.arc(sx(x),sy(y),7,0,7);g.fill();g.stroke();
@@ -4929,10 +4943,13 @@ function drawBigMap(){
   mark(arena.x,arena.y,'◆ Guardião','#c084fc');
   mark(ruinHouse().x+100,ruinHouse().y+80,'🏚 ruína','#ffd95e');
   mark(1200,1360,'🏙 cidade','#38bdf8');
-  mark(450,1210,'♥ casinha','#ff6fa5');
-  mark(510,1480,'🌱 fazenda','#57cc74');
+  mark(450,1780,'♥ casinha','#ff6fa5');
+  mark(MAILBOX.x,MAILBOX.y,'entregas','#ffda86');
+  mark(488,2640,'Campos do Sul','#c9ed8a');
+  mark(510,2050,'🌱 fazenda','#57cc74');
   mark(LUMIN_HOUSE.x+108,LUMIN_HOUSE.y+70,'🏠 Luminhos','#ff8fb3');
-  mark(245,1462,'🎯 treino','#f59e0b');
+  mark(755,1730,'🎯 treino','#f59e0b');
+  mark(980,1283,'Ponte do Moinho','#f3cc82');
   g.fillStyle='#fff';g.strokeStyle='#17324a';g.lineWidth=2.4;
   g.beginPath();g.arc(sx(player.x),sy(player.y),6+Math.sin(tGlobal*5)*1.4,0,7);g.fill();g.stroke();
   g.fillStyle='#2563eb';g.beginPath();g.arc(sx(player.x),sy(player.y),3,0,7);g.fill();
@@ -4996,6 +5013,7 @@ $('menuAlbum').onclick=function(){menuGo('album');};
 $('menuDelivery').onclick=function(){menuGo('delivery');};
 $('menuPotions').onclick=function(){menuGo('potions');};
 $('menuMap').onclick=function(){menuGo('map');};
+$('menuCamera').onclick=function(){closeMenu();window.ValeDesk?.show('camera');};
 $('menuStats').onclick=function(){menuGo('stats');};
 $('menuEquip').onclick=function(){menuGo('equip');};
 $('menuWardrobe').onclick=function(){menuGo('wardrobe');};
@@ -5005,19 +5023,33 @@ $('captureModeBtn').onclick=function(){audio();cycleCaptureMode();};
 $('menuMode').onclick=function(){audio();cycleCaptureMode();openMenu();};
 $('menuDaily').onclick=function(){menuGo('daily');};
 $('menuPhoto').onclick=function(){menuGo('photo');};
-$('menuSave').onclick=function(){closeMenu();window.ValeDesk?.show('saves');};
+$('menuSave').onclick=function(){closeMenu();window.ValeDesk?.show('settings');};
 $('menuInventory').onclick=function(){closeMenu();window.ValeDesk?.show('inventory');};
-$('menuSound').onclick=function(){audio();muted=!muted;updateSoundBtns();if(!muted)sfx.heart();openMenu();};
+$('menuSound').onclick=function(){audio();muted=!muted;window.ValeDesk?.persistSound();updateSoundBtns();if(!muted)sfx.heart();openMenu();};
 $('menuSeed').onclick=function(){cycleSeed();openMenu();};
+// Foundation check for future construction; this does not create a house or a tool.
+function checkWorldFoundation(x,y,w,h){
+  const plotProps=window.ValeField?.occupancy()||[];
+  const authored=trees.map(t=>({l:t.x-21*t.s,r:t.x+21*t.s,t:t.y-18*t.s,b:t.y+13*t.s}))
+    .concat(rocks.map(t=>({l:t.x-18*t.s,r:t.x+18*t.s,t:t.y-19*t.s,b:t.y+8*t.s})),
+            lanterns.map(t=>({l:t.x-14,r:t.x+14,t:t.y-9,b:t.y+10})));
+  return ValeMap.placement({x,y,w,h},{occupied:plotProps.concat(authored)});
+}
 $('menuLantern').onclick=function(){
   if(scene!=='world'){toast('Lampiões vão no mundo lá fora 🏮',3000);return;}
   if(lanternOwned<=0){toast('Nenhum lampião guardado — compre com o Téo na loja de móveis 🏮',4200);return;}
-  lanternOwned--;lanterns.push({x:player.x+34,y:player.y+6});
-  burst(player.x+34,player.y-40,'#a5f3fc',24);sfx.chest();
+  let point;
+  for(const [u,v] of [[34,6],[-34,6],[0,39],[0,-37],[39,24],[-39,24]]){
+    const x=player.x+u,y=player.y+v;
+    if(checkWorldFoundation(x-7,y-7,14,14).ok){point=[x,y];break;}
+  }
+  if(!point){closeMenu();toast('Aqui o lampião atrapalharia a passagem. Procure um pedaço de grama livre.',3800);return;}
+  const [x,y]=point;lanternOwned--;lanterns.push({x,y});
+  burst(x,y-40,'#a5f3fc',24);sfx.chest();
   toast('🏮 Lampião de Cristal colocado! A luz dele afasta bichos hostis num raio bem visível.',5200);
   closeMenu();updateHUD();
 };
-$('saveBtn').onclick=function(){audio();openInfo('save');};
+$('saveBtn').onclick=function(){audio();window.ValeDesk?.show('saves');};
 $('albumClose').onclick=closeAlbum;
 
 /* ---------- ligações de UI ---------- */
@@ -5140,7 +5172,7 @@ function equipCompareText(key){
   return delta>0?'▲ +'+delta+' '+label+' vs atual':delta<0?'▼ '+delta+' '+label+' vs atual':'= mesmo '+label+' do atual';
 }
 function gainEquip(key,rarity,aurora,source){
-  autosaveSoon();
+
   var cur=ownedEquip[key];
   var score=rarity+(aurora?4:0),curScore=cur?cur.rarity+(cur.aurora?4:0):-1;
   if(score<=curScore){
@@ -5225,7 +5257,7 @@ function renderEquip(title,sub,body){
       equip[EQUIP[k].slot]=k;
       sfx.heart();burst(player.x,player.y-50,'#ffd95e',16);
       toast(equipLabel(k)+' equipado ('+equipStatText(k)+')! Dano '+(player.dmg+weaponDmgBonus())+' · defesa '+totalDef()+'.',3800);
-      renderEquip(title,sub,body);updateHUD();autosaveSoon();
+      renderEquip(title,sub,body);updateHUD();
     };
   });
   Array.prototype.forEach.call(body.querySelectorAll('button[data-craftequip]'),function(b){
@@ -5237,7 +5269,7 @@ function renderEquip(title,sub,body){
       var rar=rollRarity(),aur=Math.random()<0.02;
       gainEquip(r.key,rar,aur,'Você fabricou na bancada: ');
       equip[EQUIP[r.key].slot]=r.key;
-      renderEquip(title,sub,body);updateHUD();autosaveSoon();
+      renderEquip(title,sub,body);updateHUD();
     };
   });
 }
@@ -5269,7 +5301,7 @@ function renderWardrobe(title,sub,body){
   $('transmogReset').onclick=function(){
     audio();transmog={weapon:null,armor:null,hat:null};sfx.heart();
     toast('Visual voltou a ser o do equipamento — atributos iguais.',3200);
-    renderWardrobe(title,sub,body);autosaveSoon();
+    renderWardrobe(title,sub,body);
   };
   Array.prototype.forEach.call(body.querySelectorAll('button[data-set]'),function(b){
     b.onclick=function(){
@@ -5283,7 +5315,7 @@ function renderWardrobe(title,sub,body){
       });
       sfx.capture();burst(player.x,player.y-50,'#ffc7dd',18);
       toast('Conjunto '+set.name+' vestido ('+applied+' peça(s)) — dano e defesa continuam os mesmos ♥',4200);
-      renderWardrobe(title,sub,body);autosaveSoon();
+      renderWardrobe(title,sub,body);
     };
   });
   Array.prototype.forEach.call(body.querySelectorAll('button[data-transmog]'),function(b){
@@ -5292,25 +5324,25 @@ function renderWardrobe(title,sub,body){
       transmog[EQUIP[k].slot]=k;
       sfx.heart();
       toast('Visual: '+equipLabel(k)+' — atributo continua o da peça equipada.',3400);
-      renderWardrobe(title,sub,body);autosaveSoon();
+      renderWardrobe(title,sub,body);
     };
   });
 }
 
 /* ================= v3: Luminhos entregadores, encomendas e salvamento ================= */
 var reputation=0,gear={mochilinha:false,saco:false},windArmed=false;
-var delivery=null,deliverySel={},orders=[];
-var asinhaWild={x:1635,y:1065,hop:0};
-var MAILBOX={x:712,y:1408},CITY_DROP={x:1330,y:1300};
-var lanterns=[{x:356,y:1396},{x:736,y:1618}],lanternOwned=0,fenceExpanded=false;
-function fenceRect(){return fenceExpanded?{x:300,y:1330,w:500,h:350}:{x:330,y:1360,w:430,h:280};}
+var delivery=null,townVisits=0,orders=[];
+function escHtml(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+var asinhaWild={x:ValeMap.mail.x-18,y:ValeMap.mail.y+36,hop:0};
+var MAILBOX={x:ValeMap.mail.x,y:ValeMap.mail.y},CITY_DROP={x:1330,y:1300};
+var lanterns=[{x:356,y:1941},{x:889,y:2170}],lanternOwned=0,fenceExpanded=false;
+function fenceRect(){return fenceExpanded?{x:300,y:1900,w:500,h:350}:{x:330,y:1930,w:430,h:280};}
 function inSafeZone(x,y){
   /* cidade + casa/fazenda do jogador: nenhum hostil entra nem ataca */
-  return y>1040&&x>58&&x<1890;
+  return y>1040&&x>35&&(x<1890||x<2200&&y>1340&&y<1825);
 }
 function insideFence(x,y){var f=fenceRect();return x>f.x-8&&x<f.x+f.w+8&&y>f.y-8&&y<f.y+f.h+8;}
 
-function repBonusPct(){return Math.min(20,reputation*2);}
 function asinhaFriend(){return friends.filter(function(f){return f.type==='asinha';})[0]||null;}
 function deliveryTypesCap(fr){
   var base=fr.aurora?8:[3,4,5,6][fr.rarity];
@@ -5360,11 +5392,6 @@ function itemAdd(key,delta){
   else if(p[0]==='potion')potions[p[1]]+=delta;
   else essence+=delta;
 }
-function deliveryValue(items){
-  var base=0;
-  Object.keys(items).forEach(function(k){base+=items[k]*itemUnitPrice(k);});
-  return Math.round(base*1.2*(1+repBonusPct()/100));
-}
 function meetAsinha(){
   var comp=COMPANIONS.asinha;
   var assignment=followingFriends().length<companionLimit?'comigo':'fazenda';
@@ -5373,9 +5400,8 @@ function meetAsinha(){
   flags.metAsinha=true;flags.befriended=true;
   sfx.capture();sfx.chirp('asinha');burst(asinhaWild.x,asinhaWild.y-40,'#ffd95e',30);
   floater(asinhaWild.x,asinhaWild.y-84,'♥ Asinha virou seu Luminho!','#ff8fb3',19);
-  showDialog('Piu-piu! Eu sou o Asinha, o Luminho entregador! Um item só é sacanagem, tadinho de mim — eu levo 3 TIPOS de itens de uma vez, até 5 de cada: 15 itens na primeira viagem! Monte a entrega no botão 📦 Entregas ou na caixa de correio da fazendinha, e eu vendo na cidade por +20% que na loja. '+(assignment==='comigo'?'Vou voar do seu ladinho!':'Você já tem companheiros ao lado, então fico na fazenda pronto para entregar — troque no menu ☰ → Luminhos quando quiser!'),
-    'Asinha · Luminho entregador',1250);
-  checkQuest();updateHUD();
+  showDialog('Piu-piu! Sou a Asinha. A cidade está precisando de morangos para as tortas; se você colher alguns, eu levo e trago de volta mais moedas do que a vendinha. Veja os pedidos na caixa de correio!', 'Asinha · Entregas da cidade',1250);
+  checkQuest();
 }
 function drawBird(x,y,s,aurora,carrying,wind){
   var flap=Math.sin(tGlobal*16)*0.55;
@@ -5492,58 +5518,25 @@ function drawWildAsinha(ox,oy){
   nameTag(x,y-86,'! Asinha · Luminho entregador 🐦','#ffd95e');
 }
 /* ---------- encomendas ---------- */
-function generateOrders(){
-  var pool=[
-    {npc:'Lina',items:{'crop:morango':4,'crop:flor':2}},
-    {npc:'Flora',items:{'crop:morango':3,'crop:abobora':2}},
-    {npc:'Téo',items:{'mat:madeira':5,'mat:pedra':3}},
-    {npc:'Rui',items:{'crop:flor':3,'essencia':2}},
-    {npc:'Lina',items:{'crop:abobora':3,'mat:cristal':2}},
-    {npc:'Flora',items:{'crop:flor':2,'crop:morango':5}},
-    {npc:'Téo',items:{'mat:cristal':2,'mat:madeira':4}},
-    {npc:'Rui',items:{'essencia':3,'crop:abobora':2}}
-  ];
-  orders=[];
-  var used={};
-  while(orders.length<3){
-    var o=pool[Math.floor(Math.random()*pool.length)];
-    if(used[o.npc+JSON.stringify(o.items)])continue;
-    used[o.npc+JSON.stringify(o.items)]=true;
-    var base=0;
-    Object.keys(o.items).forEach(function(k){base+=o.items[k]*itemUnitPrice(k);});
-    orders.push({npc:o.npc,items:o.items,reward:Math.round(base*1.5)+10,done:false});
-  }
-}
+function generateOrders(){orders=ValeMarket.board(day,townVisits,itemCount);}
 generateOrders();
-function escHtml(t){return String(t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-function orderItemsText(o){
-  return Object.keys(o.items).map(function(k){return o.items[k]+'× '+itemName(k);}).join(' + ');
-}
-function canFulfill(o){
-  return Object.keys(o.items).every(function(k){return itemCount(k)>=o.items[k];});
-}
-/* ---------- enviar / voar / voltar ---------- */
-function sendDelivery(items,order){
-  var bird=asinhaFriend();
-  if(!bird||delivery)return false;
+function sendDelivery(index){
+  var bird=asinhaFriend(),row=orders[index];
+  if(!bird||delivery||!row||!row.left)return false;
   normalizeFriend(bird);
-  if(bird.satiety<20){
-    toast('🐦 O Asinha está faminto 🍽️ — encha o comedouro da casinha ou alimente ele no menu ☰ → Luminhos antes de voar.',5600);
-    return false;
-  }
-  var types=Object.keys(items).length;
-  Object.keys(items).forEach(function(k){itemAdd(k,-items[k]);});
-  var total=deliveryTime(bird);
+  var qty=Math.min(row.left,itemCount(row.key),deliveryStackCap(bird));
+  if(qty<1)return false;
+  if(bird.satiety<20&&townVisits>0){toast('Alimente a Asinha antes da próxima viagem.',3400);return false;}
+  itemAdd(row.key,-qty);row.left-=qty;
   var wind=windArmed;windArmed=false;
-  if(wind)total=Math.max(8,Math.round(total/2));
-  delivery={bird:bird,items:items,types:types,order:order||null,
-    value:order?order.reward:deliveryValue(items),
+  var total=townVisits===0?10:deliveryTime(bird);
+  if(wind)total=Math.max(5,Math.round(total/2));
+  delivery={bird:bird,key:row.key,qty:qty,value:ValeMarket.quote(row,qty,itemUnitPrice(row.key)),
     phase:'ida',t:0,total:total,remain:total,wind:wind,
     fromX:MAILBOX.x,fromY:MAILBOX.y-70,toX:CITY_DROP.x,toY:CITY_DROP.y-90};
   bird.x=MAILBOX.x;bird.y=MAILBOX.y-70;bird.target=null;
-  deliverySel={};
   sfx.dash();tone(1250,.18,'sine',.06,500);
-  toast('🐦 Asinha decolou com '+types+' tipo(s) de itens'+(wind?' na Poção de Vento 💨':'')+'! Volta em ~'+total+'s — continue jogando.',4800);
+  toast('A Asinha levou '+qty+'× '+itemName(row.key)+'. Volta com '+delivery.value+' moedas em ~'+total+' s.',4600);
   closeAlbum();updateHUD();
   return true;
 }
@@ -5564,135 +5557,44 @@ function updateDelivery(dt){
   }
 }
 function finishDelivery(){
+  var d=delivery;delivery=null;townVisits++;
   dailyProgress('deliver');
-  var d=delivery;delivery=null;
-  var tip=Math.random()<0.3?10+Math.floor(Math.random()*16):0;
-  coins+=d.value+tip;
-  floater(player.x,player.y-76,'+'+(d.value+tip)+' 🪙','#ffd95e',19);
+  coins+=d.value;reputation++;
+  if(d.key.startsWith('crop:')){flags.sold=true;dailyProgress('sell');}
+  if(townVisits>=2||(flags.delivered3&&!flags.orderDone))flags.orderDone=true;
+  flags.delivered3=true;
+  floater(player.x,player.y-76,'+'+d.value+' moedas','#ffd95e',19);
   if(d.bird.assignment==='comigo'){d.bird.x=player.x-46;d.bird.y=player.y-38;}
   else{d.bird.x=MAILBOX.x-44;d.bird.y=MAILBOX.y-58;}
-  sfx.chirp('asinha');
-  gainFriendXp(d.bird,10+d.types*3);
-  sfx.coin();setTimeout(function(){sfx.heart();},180);
-  burst(d.bird.x,d.bird.y-20,'#ffd95e',24);
-  var gift='';
-  if(Math.random()<0.18){
-    var gk=['morango','abobora','flor'][Math.floor(Math.random()*3)];
-    seeds[gk]++;gift=' E trouxe de presente 1 semente de '+CROPS[gk].name+' 🌱';
-  }
-  if(d.order){
-    d.order.done=true;reputation++;flags.orderDone=true;
-    toast('💛 Encomenda de '+d.order.npc+' entregue pelo Asinha! +'+(d.value+tip)+' 🪙'+(tip?' (gorjeta de '+tip+'!)':'')+' e +1 reputação (preços +'+repBonusPct()+'%).'+gift,6800);
-  }else{
-    if(d.types>=3)flags.delivered3=true;
-    toast('🐦 Asinha voltou da cidade! Vendeu '+d.types+' tipo(s) por +'+(d.value+tip)+' 🪙'+(tip?' (gorjeta de '+tip+'!)':'')+' — entrega rende +20% que a loja.'+gift,6800);
-  }
-  checkQuest();updateHUD();autosaveSoon();
+  sfx.chirp('asinha');gainFriendXp(d.bird,10+d.qty);sfx.coin();
+  generateOrders();
+  toast('Asinha voltou com '+d.value+' moedas e novos pedidos da cidade!',5200);
+  if(panelOpen&&$('albumTitle').textContent==='A rota da Asinha')openInfo('delivery');
+  checkQuest();updateHUD();
 }
-/* ---------- painel de entregas ---------- */
 function renderDelivery(title,sub,body){
   var bird=asinhaFriend();
-  title.textContent='📦 Entregas do Asinha';
+  title.textContent='A rota da Asinha';
+  sub.textContent='A vendinha compra na hora. A cidade paga mais, mas só pelo que pediu.';
   if(!bird){
-    sub.textContent='O Asinha, Luminho entregador, mora nas árvores perto da loja da Lina, na cidade 🐦';
-    body.innerHTML='<p style="line-height:1.55;font-size:15px">Conheça o Asinha primeiro (siga a plaquinha dele no mapa). Ele <b>não leva um item só</b> — começa carregando <b>3 tipos de itens, até 5 de cada (15 itens!)</b>, vende na cidade por <b>+20%</b> que a loja e volta com as moedas enquanto você continua jogando.</p>';
+    body.innerHTML='<p>Fale com a Asinha perto da caixa de correio, na estrada da fazenda. Ela traz os pedidos da cidade.</p>';
     return;
   }
-  var capT=deliveryTypesCap(bird),capS=deliveryStackCap(bird),tempo=deliveryTime(bird);
-  normalizeFriend(bird);
-  sub.textContent='Asinha '+(bird.aurora?'Aurora ✦ ':'')+'· '+(bird.assignment==='comigo'?'com você':bird.assignment==='fazenda'?'na fazenda':'descansando')+' · barriguinha '+Math.round(bird.satiety)+'%'+(bird.satiety<35?' 🍽️ faminto':'')+' · '+'· '+RARITIES[bird.rarity].name+' · tamanho '+bird.size+' · Hab. Nv.'+bird.level+
-    ' — leva até '+capT+' tipos × '+capS+' unidades ('+(capT*capS)+' itens) em ~'+tempo+'s. Entrega rende +20%'+(repBonusPct()?' + '+repBonusPct()+'% de reputação 💛':'')+'.';
-  var html='';
-  if(delivery){
-    html+='<div class="delivHead">🐦 Asinha voando… '+(delivery.phase==='ida'?'indo para a cidade':'voltando com as moedas')+
-      ' — faltam '+Math.ceil(delivery.remain)+'s'+(delivery.wind?' 💨 vento a favor!':'')+'</div>';
-  }else{
-    var selTypes=Object.keys(deliverySel).filter(function(k){return deliverySel[k]>0;});
-    var units=selTypes.reduce(function(a,k){return a+deliverySel[k];},0);
-    var est=deliveryValue(deliverySel);
-    html+='<div class="delivHead">Mochilinha: '+selTypes.length+'/'+capT+' tipos · '+units+' itens · valor estimado <b>'+est+' 🪙</b> · tempo ~'+(windArmed?Math.max(8,Math.round(tempo/2)):tempo)+'s'+(windArmed?' 💨':'')+'</div>';
-    DELIVERABLES.forEach(function(it){
-      var have=itemCount(it.key),qty=deliverySel[it.key]||0;
-      if(have<=0&&qty<=0)return;
-      html+='<div class="shopRow"><div class="info"><b>'+it.icon+' '+itemName(it.key)+'</b>'+
-        '<small>você tem ×'+have+' · '+itemUnitPrice(it.key)+' 🪙 cada na loja · pilha máx. '+capS+'</small></div>'+
-        '<button class="qtyBtn" data-delminus="'+it.key+'" aria-label="Tirar um">−</button>'+
-        '<span class="qtyNum">'+qty+'</span>'+
-        '<button class="qtyBtn" data-delplus="'+it.key+'" aria-label="Adicionar um">+</button></div>';
-    });
-    if(!DELIVERABLES.some(function(it){return itemCount(it.key)>0;}))
-      html+='<p style="color:#4c6a82;line-height:1.5">Sua cesta está vazia — colha na fazendinha, vença Luminhos selvagens por materiais ou fabrique poções, e volte aqui. O Asinha adora levar <b>muitos</b> itens de uma vez!</p>';
-    html+='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">'+
-      '<button class="buyBtn" id="sendDeliveryBtn"'+(units<=0?' disabled':'')+'>🐦 Enviar o Asinha ('+selTypes.length+' tipos · '+units+' itens)</button>'+
-      '<button class="buyBtn sell" id="fillDeliveryBtn">Encher a mochilinha</button>'+
-      '<button class="buyBtn sell" id="windBtn"'+(potions.vento<=0||windArmed?' disabled':'')+'>💨 Poção de Vento ×'+potions.vento+(windArmed?' (ativa!)':'')+'</button></div>'+
-      '<p style="color:#4c6a82;font-size:13px;line-height:1.5">Capacidade cresce com raridade (Comum 3 · Raro 4 · Cristalino 5 · Lendário 6 · Aurora 8 tipos), tamanho (G = pilha maior, P = mais rápido), nível de habilidade, 🎒 Mochilinha (+1 tipo) e 🧺 Saco Reforçado (+3 por pilha) — à venda com a Lina.</p>';
-  }
-  html+='<h3 style="margin:18px 0 4px">💛 Encomendas dos moradores <small style="color:#4c6a82">(renovam ao dormir)</small></h3>';
-  orders.forEach(function(o,i){
-    var npcName=['Lina','Flora','Téo','Rui'].indexOf(o.npc)>=0?o.npc:'Morador';
-    var npc=npcs.filter(function(n){return n.name===npcName;})[0];
-    var nearNpc=npc&&scene==='world'&&Math.hypot(player.x-npc.x,player.y-npc.y)<150;
-    html+='<div class="shopRow"><div class="info"><b>'+(o.done?'✓ ':'')+escHtml(o.npc)+' quer: '+orderItemsText(o)+'</b>'+
-      '<small>'+(o.done?'entregue — obrigado! 💛':'paga '+o.reward+' 🪙 + 1 reputação · você '+(canFulfill(o)?'tem tudo ✓':'ainda não tem tudo'))+'</small></div>'+
-      (o.done?'':'<button class="buyBtn" data-orderbird="'+i+'"'+(delivery||!canFulfill(o)?' disabled':'')+'>🐦 Via Asinha</button>'+
-      '<button class="buyBtn sell" data-orderhand="'+i+'"'+(!canFulfill(o)||!nearNpc?' disabled':'')+'>🤲 Pessoalmente</button>')+'</div>';
+  var h=delivery?'<div class="delivHead">Em viagem: '+itemName(delivery.key)+' ×'+delivery.qty+' · '+delivery.value+' moedas na volta.</div>':
+    '<div class="delivHead">'+(townVisits===0?'Primeira viagem rápida: a padaria precisa de morangos. Até uma unidade já ajuda.':'Os pedidos mudam a cada retorno e ao dormir.')+'</div>';
+  h+='<h3>Pedidos da cidade</h3>';
+  orders.forEach(function(row,i){
+    var qty=Math.max(0,Math.min(row.left,deliveryStackCap(bird),itemCount(row.key)));
+    var unit=itemUnitPrice(row.key),price=ValeMarket.quote(row,qty,unit);
+    h+='<section class="shopRow"><div class="info"><b>'+itemName(row.key)+' · '+row.npc+'</b><small>'+row.why+
+      '</small><small>'+(row.left?'Pede '+row.left+' · você tem '+itemCount(row.key)+' · paga +'+(row.pct-100)+'% sobre a venda local':'Pedido atendido')+
+      (qty?' · '+qty*unit+' na vendinha / '+price+' na cidade':'')+'</small></div>'+
+      '<button class="buyBtn" data-ship="'+i+'"'+(!qty||delivery?' disabled':'')+'>'+(qty?'Enviar ×'+qty:'Indisponível')+'</button></section>';
   });
-  body.innerHTML=html;
-  Array.prototype.forEach.call(body.querySelectorAll('button[data-delplus]'),function(b){
-    b.onclick=function(){
-      var k=b.dataset.delplus,qty=deliverySel[k]||0;
-      var types=Object.keys(deliverySel).filter(function(x){return deliverySel[x]>0;}).length;
-      if(qty===0&&types>=capT){toast('Mochilinha cheia de tipos ('+capT+')! Raridade maior, nível ou 🎒 Mochilinha aumentam.',3600);return;}
-      if(qty>=Math.min(capS,itemCount(k))){toast('Pilha cheia: máx. '+capS+' por tipo (tamanho/nível/🧺 aumentam).',3200);return;}
-      deliverySel[k]=qty+1;tone(880,.05,'triangle',.04);renderDelivery(title,sub,body);
-    };
-  });
-  Array.prototype.forEach.call(body.querySelectorAll('button[data-delminus]'),function(b){
-    b.onclick=function(){
-      var k=b.dataset.delminus;
-      deliverySel[k]=Math.max(0,(deliverySel[k]||0)-1);
-      if(deliverySel[k]===0)delete deliverySel[k];
-      tone(660,.05,'triangle',.04);renderDelivery(title,sub,body);
-    };
-  });
-  var sendBtn=$('sendDeliveryBtn');
-  if(sendBtn)sendBtn.onclick=function(){
-    var items={};
-    Object.keys(deliverySel).forEach(function(k){if(deliverySel[k]>0)items[k]=deliverySel[k];});
-    if(Object.keys(items).length)sendDelivery(items,null);
-  };
-  var fillBtn=$('fillDeliveryBtn');
-  if(fillBtn)fillBtn.onclick=function(){
-    deliverySel={};
-    var sorted=DELIVERABLES.slice().sort(function(a,b){return itemUnitPrice(b.key)-itemUnitPrice(a.key);});
-    var types=0;
-    sorted.forEach(function(it){
-      if(types>=capT)return;
-      var have=itemCount(it.key);
-      if(have>0){deliverySel[it.key]=Math.min(capS,have);types++;}
-    });
-    sfx.plant();renderDelivery(title,sub,body);
-  };
-  var windBtn=$('windBtn');
-  if(windBtn)windBtn.onclick=function(){usePotion('vento');renderDelivery(title,sub,body);};
-  Array.prototype.forEach.call(body.querySelectorAll('button[data-orderbird]'),function(b){
-    b.onclick=function(){
-      var o=orders[+b.dataset.orderbird];
-      if(o&&canFulfill(o))sendDelivery(Object.assign({},o.items),o);
-    };
-  });
-  Array.prototype.forEach.call(body.querySelectorAll('button[data-orderhand]'),function(b){
-    b.onclick=function(){
-      var o=orders[+b.dataset.orderhand];
-      if(!o||!canFulfill(o))return;
-      Object.keys(o.items).forEach(function(k){itemAdd(k,-o.items[k]);});
-      o.done=true;coins+=o.reward;reputation++;flags.orderDone=true;
-      sfx.coin();sfx.heart();
-      toast('💛 Você entregou pessoalmente para '+o.npc+': +'+o.reward+' 🪙 e +1 reputação!',5600);
-      checkQuest();updateHUD();renderDelivery(title,sub,body);
-    };
-  });
+  h+='<button class="buyBtn sell" id="windBtn"'+(!potions.vento||windArmed||delivery?' disabled':'')+'>Poção de Vento ×'+potions.vento+(windArmed?' (ativa)':'')+'</button>';
+  body.innerHTML=h;
+  body.querySelectorAll('[data-ship]').forEach(b=>b.onclick=()=>sendDelivery(+b.dataset.ship));
+  $('windBtn').onclick=()=>{usePotion('vento');renderDelivery(title,sub,body);};
 }
 /* ---------- código de salvamento ---------- */
 function saveChecksum(str){
@@ -5700,20 +5602,20 @@ function saveChecksum(str){
   return h.toString(36);
 }
 function makeSaveCode(){
-  var data={v:4,roomV:2,farmTier:farmTier,selectedSeed:selectedSeed,vitralLot:window.VitralBuild?.exportLot(),
+  var data={v:4,roomV:2,worldLayout:6,farmTier:farmTier,selectedSeed:selectedSeed,field:window.ValeField?.pack(),
     name:player.name,look:look,level:player.level,xp:player.xp,hp:Math.round(player.hp),
     maxHp:player.maxHp,dmg:player.dmg,speedMul:player.speedMul||1,
-    coins:coins,day:day,px:Math.round(player.x),py:Math.round(player.y),scene:scene,energy:Math.round(energy),energyMax:energyMax,mana:Math.round(mana),
+    coins:coins,day:day,px:Math.round(player.x),py:Math.round(player.y),scene:scene,worldPos:worldPos,energy:Math.round(energy),energyMax:energyMax,mana:Math.round(mana),
     essence:essence,essenceAurora:essenceAurora,skillStones:skillStones,
     seeds:seeds,harvest:harvest,mats:mats,potions:potions,gear:gear,reputation:reputation,
     quest:quest,flags:flags,furnOwned:furnOwned,placed:placed,wallColor:wallColor,floorColor:floorColor,
-    plots:plots.map(function(pl){return{crop:pl.crop,stage:pl.stage,watered:pl.watered,timer:Math.round(pl.timer*10)/10};}),
+    plots:plots.map(function(pl){return{i:pl.i,j:pl.j,crop:pl.crop,stage:pl.stage,watered:pl.watered,timer:Math.round(pl.timer*10)/10};}),
     foods:foods,feeder:feeder,companionLimit:companionLimit,
     friends:friends.map(function(f){normalizeFriend(f);return{type:f.type,name:f.name,rarity:f.rarity,size:f.size,aurora:f.aurora,level:f.level,xp:f.xp,
       assignment:f.assignment,satiety:Math.round(f.satiety),happiness:Math.round(f.happiness),stamina:Math.round(f.stamina),accessory:f.accessory};}),
     captureQueue:captureQueue.map(function(d){return{type:d.type,rarity:d.rarity,size:d.size,aurora:d.aurora};}),
     captureMode:captureMode,transmog:transmog,ownedAccessories:ownedAccessories,pityCrystal:pityCrystal,daily:daily,
-    ruinLooted:ruinLooted,equipCount:equipCount,orders:orders,bossDead:boss.dead,kills:kills,
+    ruinLooted:ruinLooted,equipCount:equipCount,townVisits:townVisits,marketOrders:orders,marketFlight:delivery&&{key:delivery.key,qty:delivery.qty,value:delivery.value,remain:delivery.remain,wind:delivery.wind},bossDead:boss.dead,kills:kills,
     lanterns:lanterns,lanternOwned:lanternOwned,fenceExpanded:fenceExpanded,equip:equip,ownedEquip:ownedEquip};
   var body=btoa(unescape(encodeURIComponent(JSON.stringify(data))));
   return 'VALE4.'+body+'.'+saveChecksum(body);
@@ -5770,12 +5672,8 @@ function loadSaveCode(code){
     })();
     wallColor=d.wallColor||wallColor;floorColor=d.floorColor||floorColor;
     selectedSeed=Object.hasOwn(CROPS,d.selectedSeed)?d.selectedSeed:'morango';
-    farmTier=d.farmTier===1?1:0;configureFarm();
-    plots.forEach(function(pl,i){
-      var pd=(Array.isArray(d.plots)?d.plots[i]:null)||{};
-      pl.crop=Object.hasOwn(CROPS,pd.crop)?pd.crop:null;
-      pl.stage=Math.max(0,Math.min(3,pd.stage|0));pl.watered=!!pd.watered;pl.timer=Math.max(0,Math.min(8,Number(pd.timer)||0));
-    });
+    farmTier=Math.max(0,Math.min(ValeTerrain.prices.length-1,d.farmTier|0));
+    window.ValeField?.load(d.field,d.plots,farmTier,d.vitralLot);
     companionLimit=d.companionLimit===1?1:2;
     if(d.foods)Object.keys(FOODS).forEach(function(k){foods[k]=Math.max(0,Math.min(999,d.foods[k]|0));});
     if(d.feeder)Object.keys(FOODS).forEach(function(k){feeder[k]=Math.max(0,Math.min(FEEDER_CAP,d.feeder[k]|0));});
@@ -5804,28 +5702,15 @@ function loadSaveCode(code){
     daily=(d.daily&&typeof d.daily==='object')?{day:d.daily.day|0||day,counts:d.daily.counts||{},claimed:d.daily.claimed||{}}:{day:day,counts:{},claimed:{}};
     syncCaptureBtn(false);syncDailySub();
     ruinLooted=!!d.ruinLooted;equipCount=d.equipCount|0;kills=d.kills|0;
-    if(Array.isArray(d.orders)&&d.orders.length){
-      var validNpc=['Lina','Flora','Téo','Rui'];
-      var OLD_BAKER='B'+'ia'; /* saves antigos: encomenda da antiga padeira migra para a Flora */
-      var validKeys={};DELIVERABLES.forEach(function(it){validKeys[it.key]=true;});
-      var cleanOrders=d.orders.slice(0,3).map(function(o){
-        if(!o||!o.items)return null;
-        if(o.npc===OLD_BAKER)o={npc:'Flora',items:o.items,reward:o.reward,done:o.done};
-        if(validNpc.indexOf(o.npc)<0)return null;
-        var items={};
-        Object.keys(o.items).forEach(function(k){
-          if(validKeys[k])items[k]=Math.max(1,Math.min(20,o.items[k]|0));
-        });
-        if(!Object.keys(items).length)return null;
-        return{npc:o.npc,items:items,reward:Math.max(0,Math.min(9999,o.reward|0)),done:!!o.done};
-      }).filter(Boolean);
-      if(cleanOrders.length)orders=cleanOrders;
-    }
-    window.VitralBuild?.importLot(d.vitralLot);
-    if(d.bossDead){boss.dead=true;boss.awake=false;window.VitralBuild?.unlockIrrigator();}else {boss.dead=false;resetVitralBoss();}
+    townVisits=Math.max(0,Math.min(100000,d.townVisits|0));
+    orders=ValeMarket.restore(d.marketOrders)||ValeMarket.board(day,townVisits,itemCount);
+    if(d.bossDead){boss.dead=true;boss.awake=false;}else {boss.dead=false;resetVitralBoss();}
     if(Array.isArray(d.lanterns))lanterns=d.lanterns.slice(0,24).map(function(L){
-      return{x:Math.max(40,Math.min(WORLD.w-40,+L.x||0)),y:Math.max(40,Math.min(WORLD.h-40,+L.y||0))};});
+      return{x:Math.max(40,Math.min(WORLD.w-40,+L.x||0)),y:Math.max(40,Math.min(WORLD.h-40,ValeTerrain.migrateY(+L.x||0,+L.y||0,d.worldLayout)))};});
     lanternOwned=Math.max(0,Math.min(99,d.lanternOwned|0));
+    const movedLanterns=ValeMap.decorate(lanterns.map(l=>[l.x,l.y]),()=>14,112);
+    lanternOwned+=lanterns.length-movedLanterns.length;
+    lanterns=movedLanterns.map(([x,y])=>({x,y}));
     fenceExpanded=!!d.fenceExpanded;
     if(d.ownedEquip)Object.keys(d.ownedEquip).forEach(function(k){
       if(EQUIP[k]&&d.ownedEquip[k])ownedEquip[k]={rarity:Math.max(0,Math.min(3,d.ownedEquip[k].rarity|0)),aurora:!!d.ownedEquip[k].aurora};
@@ -5841,7 +5726,12 @@ function loadSaveCode(code){
     });
     if(typeof d.px==='number'&&typeof d.py==='number'){
       if(d.scene==='home'||d.scene==='ruin'){
-        scene=d.scene;worldPos={x:450,y:1336};
+        scene=d.scene;
+        const h=d.scene==='ruin'?ruinHouse():playerHouse();
+        const back=d.worldPos;
+        worldPos=d.worldLayout===6&&back&&Number.isFinite(back.x)&&Number.isFinite(back.y)
+          ?{x:Math.max(60,Math.min(WORLD.w-60,back.x)),y:Math.max(70,Math.min(WORLD.h-50,back.y))}
+          :{x:h.x+h.w/2,y:h.y+h.h+38};
         var px=d.roomV===2?d.px:d.px*ROOM.w/960;
         var py=d.roomV===2?d.py:d.py*ROOM.h/620;
         player.x=Math.max(60,Math.min(ROOM.w-60,px));
@@ -5849,12 +5739,18 @@ function loadSaveCode(code){
       }else{
         scene='world';
         player.x=Math.max(60,Math.min(WORLD.w-60,d.px));
-        player.y=Math.max(70,Math.min(WORLD.h-50,d.py));
-        cam.x=player.x;cam.y=player.y;
+        player.y=Math.max(70,Math.min(WORLD.h-50,ValeTerrain.migrateY(d.px,d.py,d.worldLayout)));
+        collide(player);cam.x=player.x;cam.y=player.y;
         followingFriends().forEach(function(fr,i){fr.x=player.x+(i===0?-58:58);fr.y=player.y+36;});
       }
     }
-    delivery=null;deliverySel={};windArmed=false;
+    delivery=null;windArmed=false;enemyBolts=[];skyImpact=null;
+    var flight=d.marketFlight,bird=asinhaFriend();
+    if(flight&&bird&&orders.some(o=>o.key===flight.key)&&flight.qty>0&&flight.value>0){
+      var remain=Math.min(45,Math.max(1,Number(flight.remain)||1));
+      delivery={bird:bird,key:flight.key,qty:Math.min(100,flight.qty|0),value:Math.min(9999,flight.value|0),
+        phase:'ida',t:0,total:remain,remain:remain,wind:!!flight.wind,fromX:MAILBOX.x,fromY:MAILBOX.y-70,toX:CITY_DROP.x,toY:CITY_DROP.y-90};
+    }
     if(decorMode)toggleDecor(false);
     syncSceneUI();
     updateObjective();updateHUD();
@@ -8173,7 +8069,7 @@ function syncFriends(dt){
     ent.lastX=fr.x;ent.lastY=fr.y;
     poseLuminho(ent.model,tGlobal+fr.id,fr.hop,moving||flying,hover);
     ent.pack.visible=flying;
-    var label=fr.name+(fr.aurora?' Aurora':'')+
+    var label=isTouchUI()?((fr.satiety<35?'! ':'')+fr.name):fr.name+(fr.aurora?' Aurora':'')+
       (fr.assignment==='comigo'?' · '+RARITIES[fr.rarity].name+' '+fr.size+' · Hab.Nv.'+fr.level:'')+
       (fr.assignment==='descansando'?' 💤':fr.satiety<35?' 🍽️ faminto':'');
     setTextSprite(ent.label,label);
@@ -8778,13 +8674,15 @@ function frame(now){
   var dt=Math.min(0.05,(now-last)/1000);last=now;
   smoothZoom(dt);
   update(dt);
+  updateValeAudio();
   drawWorld();
-  if(state==='play'&&scene==='world')drawMinimap();
-  else drawPreview();
+  if(state==='play'){
+    if(scene==='world'&&document.body.dataset.hudStyle==='expanded'&&document.body.dataset.hudFocus==='explore')drawMinimap();
+  }else drawPreview();
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 </script>
-<script src="./vitral.js?v=3"></script><script src="./build.js?v=4"></script><script src="./farm.js?v=2"></script><script src="./controls.js?v=4"></script><script src="./vault.js?v=4-public"></script><script src="./desk.js?v=4"></script><script src="./effects.js?v=4"></script>
+<script src="./arms.js?v=17.0.0"></script><script src="./vitral.js?v=17.0.0"></script><script src="./field.js?v=17.0.0"></script><script src="./cabin.js?v=17.0.0"></script><script src="./farm.js?v=17.0.0"></script><script src="./hud-focus.js?v=17.0.0"></script><script src="./controls.js?v=17.0.0"></script><script src="./vault.js?v=17.0.0"></script><script src="./desk.js?v=17.0.0"></script><script src="./effects.js?v=17.0.0"></script><script src="./vitral-finish.js?v=17.0.0"></script><script src="./sunstone.js?v=17.0.0"></script><script src="./glasswork.js?v=17.0.0"></script><script src="./landscape.js?v=17.0.0"></script><script src="./water-art.js?v=17.0.0"></script>
 </body>
 </html>
