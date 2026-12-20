@@ -1,0 +1,6 @@
+# Vale do Aconchego: versão 25
+- Terreno visual alinhado ao mesmo quadriculado do plantio (64 × 54 no mundo) nas parcelas abertas; trânsito segue livre. Cantos sob os pés na grama, terra e pedra, inclusive na praça. O contorno inteiro é da ferramenta; a água não recebe marcador. Modo de movimento reduzido mantém sinal estável.
+- Moinho: calha aberta, uma única lâmina d'água com queda, respingos e saída pela mesma bacia. A ponte e a colisão com água são preservadas.
+- Guardião, Assassino, Patrulheiro, Mago e Tecelão para Kael ou Luna. Aventureiro clássico preserva o sistema de armas anterior; Menu > Classe de combate permite trocar em área segura. Tecelão separa o aliado do alvo de ataque, suporta o próprio herói e Luminhos acompanhantes, cura individual maior por alvo e passiva crescente com vida baixa. Sem multiplayer.
+- Bosque do Poente, com clareiras e construção, e Pedreira: quatro veios que renovam com o dia, energia, XP e bancada de lapidação. Um Luminho do tipo adequado ganha rendimento extra. Não há mina subterrânea com andares neste release.
+- Mantém saves no endereço de origem. O jogo oficial e a prévia usam espaços separados. Use exportação/importação para transferir uma cópia em espaço vazio, sem substituir um progresso existente.

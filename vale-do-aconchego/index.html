@@ -11,7 +11,7 @@
 <meta name="color-scheme" content="light">
 <link rel="icon" href="data:,">
 <title>Reino de Cristal · Vitral Vivo</title>
-<meta name="vale-release" content="17.0.0">
+<meta name="vale-release" content="25.0.0">
 <style>
   /* regra de jogabilidade: segurar/tocar duas vezes nunca seleciona nem dá zoom do navegador */
   *,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent;
@@ -287,9 +287,9 @@
   #previewTurn{display:flex;gap:8px;margin-top:2px}
   #previewTurn button{width:46px;height:42px;border-radius:50%;border:2.5px solid #17324a;background:rgba(255,253,244,.92);font-weight:900;font-size:17px;color:#17324a;box-shadow:0 3px 0 rgba(23,50,74,.4)}
 </style>
-<link rel="stylesheet" href="./vitral.css?v=17.0.0"><link rel="stylesheet" href="./view-fit.css?v=17.0.0"><link rel="stylesheet" href="./build.css?v=17.0.0">
-<script src="./vale-audio.js?v=17.0.0"></script><script src="./vale-life.js?v=17.0.0"></script><script src="./action-core.js?v=17.0.0"></script><script src="./hero-status.js?v=17.0.0"></script><script src="./save-options.js?v=17.0.0"></script>
-<script src="./terrain-config.js?v=17.0.0"></script><script src="./water-model.js?v=17.0.0"></script><script src="./cover.js?v=17.0.0"></script><script src="./map-plan.js?v=17.0.0"></script><script src="./field-model.js?v=17.0.0"></script><link rel="stylesheet" href="./field.css?v=17.0.0"><script src="./town-market.js?v=17.0.0"></script>
+<link rel="stylesheet" href="./vitral.css?v=23.0.0"><link rel="stylesheet" href="./view-fit.css?v=23.0.0"><link rel="stylesheet" href="./build.css?v=23.0.0">
+<link rel="stylesheet" href="./classes.css?v=25.0.0"><link rel="stylesheet" href="./combat.css?v=23.0.0"><link rel="stylesheet" href="./entry.css?v=23.0.0"><script src="./target-core.js?v=23.0.0"></script><script src="./bosque.js?v=23.0.0"></script><script src="./vale-audio.js?v=23.0.0"></script><script src="./vale-life.js?v=23.0.0"></script><script src="./action-core.js?v=23.0.0"></script><script src="./hero-status.js?v=23.0.0"></script><script src="./save-options.js?v=23.0.0"></script>
+<script src="./terrain-config.js?v=23.0.0"></script><script src="./water-model.js?v=23.0.0"></script><script src="./cover.js?v=23.0.0"></script><script src="./map-plan.js?v=23.0.0"></script><script src="./field-model.js?v=23.0.0"></script><link rel="stylesheet" href="./field.css?v=23.0.0"><script src="./town-market.js?v=23.0.0"></script>
 </head>
 <body>
 <div id="wrap">
@@ -331,7 +331,7 @@
     <button class="skillBtn" id="skillHeal" title="3 · Luz do Lar" aria-label="Luz do Lar"><b aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 1l2.4 7.6L22 6l-5.3 6 5.3 6-7.6-2.6L12 23l-2.4-7.6L2 18l5.3-6L2 6l7.6 2.6Z"/><circle cx="12" cy="12" r="3.5" fill="#fff8d5"/></svg></b><em>3</em><span>Luz do Lar</span><i id="cdHeal"></i></button>
   </div>
   <nav id="hudRail" aria-label="Atalhos da partida" hidden><button id="quickSaveBtn" type="button" title="Salvar agora" aria-label="Salvar agora"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="disk" d="M5 3h12l4 4v14H3V3h2zm2 0v6h9V3M7 21v-7h10v7"/><path class="check" d="m5 12 4 4 10-10"/></svg></button>  <button id="bagBtn" type="button" aria-label="Abrir inventário" title="Inventário (Mochila · U)"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M7 6h10a3 3 0 0 1 3 3v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V9a3 3 0 0 1 3-3Z"/><path d="M7 14h10v4H7zM4 10h16"/></svg></button>
-<button id="menuBtn" type="button" aria-label="Abrir menu" title="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></nav>
+<button id="allyChoice" type="button" hidden aria-label="Trocar alvo de cura"></button><button id="menuBtn" type="button" aria-label="Abrir menu" title="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></nav>
   <span id="quickSaved" role="status" aria-live="polite"></span>
   <div class="hud" id="safeChip">🕊️ Área segura</div>
   <div class="panel" id="menuPanel">
@@ -356,7 +356,7 @@
       <button class="menuItem" id="menuSeed">🌱 Semente<small id="menuSeedSub">trocar (Q)</small></button>
       <button class="menuItem" id="menuSound">🔊 Som<small id="menuSoundSub">ligado — toque para silenciar</small></button>
     </div>
-    <div id="menuInv" style="margin-top:14px"></div>
+    <label class="class-option">Classe de combate<select id="classMenu" aria-label="Trocar classe em área segura"></select><small>Troque em área segura, sem alterar sua fazenda.</small></label><div id="menuInv" style="margin-top:14px"></div>
     <div id="resRow">
       <span class="chip" id="resCoins">🪙 0</span><span class="chip" id="resDay">Dia 1</span>
       <span class="chip" id="resHarvest">🧺 0</span><span class="chip" id="resEssence">✦ 0</span>
@@ -401,50 +401,36 @@
 
   <div id="create">
     <div class="card">
-      <div class="previewSide">
-        <h1>REINO DE<br>CRISTAL</h1>
-        <span class="sub">VITRAL VIVO · VALE EM FOCO</span>
-        <button id="fsBtnCreate">⛶ Tela cheia</button>
-        <div id="fsHint">📱 No iPhone: toque em <b>Compartilhar</b> → <b>Adicionar à Tela de Início</b> para jogar em tela cheia, sem a barra do navegador.<button id="fsHintClose" aria-label="Fechar dica">✕</button></div>
-        <canvas id="preview" width="380" height="460" aria-label="Prévia do personagem escolhido"></canvas>
-        <div id="previewTurn"><button id="turnLeft" aria-label="Virar personagem para a esquerda">◀</button><button id="turnRight" aria-label="Virar personagem para a direita">▶</button></div>
-      </div>
+      <header class="previewSide">
+        <div class="title-lockup"><span class="sub">VALE DO ACONCHEGO</span><h1>Reino de<br>Cristal</h1></div>
+        <button id="fsBtnCreate" title="Tela cheia" aria-label="Tela cheia">⛶</button>
+        <div id="fsHint" style="display:none"><b>Jogue em tela cheia:</b> adicione o Vale à Tela de Início.<button id="fsHintClose" aria-label="Fechar dica">✕</button></div>
+        <div class="entry-avatar">
+          <canvas id="preview" width="380" height="460" aria-label="Prévia do personagem escolhido"></canvas>
+          <div id="previewTurn" aria-label="Girar personagem"><button id="turnLeft" aria-label="Virar personagem para a esquerda">‹</button><button id="turnRight" aria-label="Virar personagem para a direita">›</button></div>
+        </div>
+      </header>
       <div class="formSide">
-        <div id="continueBox">
-          <b id="continueTitle">💾 Progresso salvo neste aparelho</b>
-          <small id="continueSub">O jogo salva sozinho enquanto você joga.</small>
-          <button id="continueBtn">▶ Continuar</button>
-          <button id="saveSlotsTitle">Salvamentos</button>
-        </div>
-        <h2>Crie seu personagem</h2>
-        <p>Escolha onde abrir sua horta. Use Terreno ao sul de casa, ou siga pela Ponte do Moinho até a vila.</p>
-        <label class="lab">Personagem</label>
-        <div class="opts" id="genderOpts">
-          <button class="opt sel" data-v="menino">Kael · Herói</button>
-          <button class="opt" data-v="menina">Luna · Heroína</button>
-        </div>
-        <label class="lab" for="nameInput">Nome</label>
-        <input id="nameInput" maxlength="14" value="Kael" autocomplete="off">
-        <label class="lab retired-look">Cabelo</label>
-        <div class="opts retired-look" id="hairOpts"></div>
-        <label class="lab retired-look">Cor do cabelo</label>
-        <div class="opts retired-look" id="hairColors"></div>
-        <label class="lab retired-look">Tom de pele</label>
-        <div class="opts retired-look" id="skinColors"></div>
-        <label class="lab retired-look">Cor dos olhos</label>
-        <div class="opts retired-look" id="eyeColors"></div>
-        <label class="lab">Paleta do traje</label>
-        <div class="opts" id="outfitColors"></div>
-        <button id="startBtn">Morar no Vale</button>
-        <div style="margin-top:16px;border-top:2px dashed #e3d5b8;padding-top:12px">
-        <label class="lab" for="loadCodeCreate">Já tem um código de salvamento? Cole aqui</label>
-        <textarea class="saveBox" id="loadCodeCreate" placeholder="VALE4.… (VALE3 também funciona)"></textarea>
-        <button class="miniBtn" id="loadBtnCreate" style="margin-top:8px">Importar salvamento</button>
-      </div>
-      <div class="keys"><kbd>WASD</kbd> mover · <kbd>E</kbd> usar/conversar · <kbd>Espaço</kbd> atacar · <kbd>1/2/3</kbd> skills · <kbd>F</kbd> decorar em casa — no celular, joystick e botões na tela; pinça de dois dedos ou +/− aproxima a câmera.</div>
+        <section id="entryCharacter" aria-label="Personalizar personagem">
+          <div class="entry-title"><h2>Seu personagem</h2><button id="saveSlotsTitle" class="entry-journal">Minhas partidas</button></div>
+          <div class="opts" id="genderOpts" role="group" aria-label="Escolher personagem">
+            <button class="opt sel" type="button" data-v="menino" aria-pressed="true"><img src="./assets/hero-front.webp" alt=""><span>Kael</span></button>
+            <button class="opt" type="button" data-v="menina" aria-pressed="false"><img src="./assets/luna-front.webp" alt=""><span>Luna</span></button>
+          </div>
+          <div class="entry-editor">
+            <label class="entry-field" for="nameInput"><span>Nome</span><input id="nameInput" maxlength="14" value="Kael" autocomplete="off"></label>
+            <div class="entry-field"><span>Traje</span><div class="opts" id="outfitColors" role="group" aria-label="Cor do traje"></div></div>
+          </div>
+          <div hidden aria-hidden="true"><div id="hairOpts"></div><div id="hairColors"></div><div id="skinColors"></div><div id="eyeColors"></div></div>
+          <div id="classEntry" class="class-option"><label for="classChoice">Classe de combate</label><select id="classChoice"></select><small id="classDesc"></small></div><div class="entry-actions">
+            <div id="continueBox" hidden><button id="continueBtn" class="entry-primary">Continuar aventura</button><small id="continueSub"></small><strong id="continueTitle" hidden></strong></div>
+            <button id="startBtn" class="entry-primary">Entrar no Vale</button>
+          </div>
+        </section>
       </div>
     </div>
   </div>
+
 </div>
 
 
@@ -667,7 +653,7 @@ var trees=[],flowers=[],grassTufts=[],rocks=[];
   for(var j=0;j<340;j++)grassTufts.push({x:30+rnd()*(WORLD.w-60),y:40+rnd()*(WORLD.h-80)});
   for(var k=0;k<75&&rocks.length<26;k++){
     const x=60+rnd()*(WORLD.w-120),y=70+rnd()*3000,scale=.7+rnd()*.9;
-    if(ValeMap.allowScatter(x,y,22*scale))rocks.push({x,y,s:scale});
+    if(!ValeBosque.glade(x,y)&&ValeMap.allowScatter(x,y,22*scale))rocks.push({x,y,s:scale});
   }
 })();
 
@@ -686,12 +672,15 @@ var COMPANIONS={
  agua:{name:'Gota',kind:'Slime d’Água',color:'#5cc8ff',role:'rega canteiros secos'},
  folha:{name:'Folhinha',kind:'Slime Folha',color:'#57cc74',role:'acelera o crescimento das plantas'},
  cristal:{name:'Brilho',kind:'Vagalume de Cristal',color:'#f2c14e',role:'ajuda na batalha e acha materiais'},
+ musgo:{name:'Musguito',kind:'Javali de Musgo',color:'#7db176',role:'companheiro do bosque'},
+ ambar:{name:'Lumiar',kind:'Mariposa Âmbar',color:'#f5b75d',role:'ajuda na batalha e acha materiais'},
  asinha:{name:'Asinha',kind:'Passarinho Entregador',color:'#ffb020',role:'entrega suas vendas na cidade voando — muitos itens por viagem!'}
 };
 var slimes=[];
 function spawnSlimes(){
   var pts=[[760,940],[1650,940],[900,720],[1550,720],[1200,850],[560,880],[2010,1150],[716,1246]];
   var types=['agua','folha','cristal','agua','folha','cristal','agua','agua'];
+  for(const [x,y,t] of ValeBosque.creatures){pts.push([x,y]);types.push(t);}
   slimes=pts.map(function(p,i){
     var rar=rollRarity(),sz=rollSize(),aur=Math.random()<0.015;
     var hp=Math.round(42*RARITIES[rar].mul*sizeMul(sz));
@@ -822,7 +811,7 @@ document.addEventListener('keydown',audio,{passive:true});
 document.addEventListener('visibilitychange',function(){if(document.hidden)updateValeAudio();});
 function tone(f,d,type,vol,slide){if(!muted&&!document.hidden)valeMix?.tone(f,d,type,vol||.055,slide);}
 function gameSound(k){if(!muted&&!document.hidden)valeMix?.play(k);}
-function engagedNearby(){return boss.awake&&!boss.dead||slimes.some(e=>!e.dead&&e.windup>0&&Math.hypot(e.x-player.x,e.y-player.y)<330);}
+function engagedNearby(){return boss.awake&&!boss.dead||slimes.some(e=>!e.dead&&(e.windup>0||e.behavior==='chase')&&Math.hypot(e.x-player.x,e.y-player.y)<330);}
 function updateValeAudio(){
   if(!valeMix)return;
   const world=scene==='world',playing=state==='play';
@@ -1008,9 +997,11 @@ function buildSwatches(elId,colors,key){
   colors.forEach(function(c,i){
     var b=document.createElement('button');
     b.className='swatch'+(look[key]===c?' sel':'');b.style.background=c;
-    b.setAttribute('aria-label','Cor '+c);
+    b.type='button';
+    b.setAttribute('aria-label',key==='outfit'?['Azul safira','Verde musgo','Violeta','Vermelho terracota','Azul petróleo'][i]:'Cor '+c);
+    b.setAttribute('aria-pressed',String(look[key]===c));
     b.onclick=function(){look[key]=c;audio();tone(880,.06,'triangle',.05);
-      Array.prototype.forEach.call(el.children,function(x){x.classList.remove('sel');});b.classList.add('sel');};
+      Array.prototype.forEach.call(el.children,function(x){x.classList.remove('sel');x.setAttribute('aria-pressed','false');});b.classList.add('sel');b.setAttribute('aria-pressed','true');};
     el.appendChild(b);
   });
 }
@@ -1034,7 +1025,7 @@ Array.prototype.forEach.call($('genderOpts').children,function(b){
   b.onclick=function(){
     if(look.gender===b.dataset.v)return;
     look.gender=b.dataset.v;look.hair=0;audio();tone(990,.08,'triangle',.05);
-    Array.prototype.forEach.call($('genderOpts').children,function(x){x.classList.remove('sel');});b.classList.add('sel');
+    Array.prototype.forEach.call($('genderOpts').children,function(x){x.classList.remove('sel');x.setAttribute('aria-pressed','false');});b.classList.add('sel');b.setAttribute('aria-pressed','true');
     var nameEl=$('nameInput');
     if(look.gender==='menina'&&(nameEl.value.trim()==='Kael'||!nameEl.value.trim()))nameEl.value='Luna';
     if(look.gender==='menino'&&nameEl.value.trim()==='Luna')nameEl.value='Kael';
@@ -1068,7 +1059,6 @@ $('zoomOut').onclick=function(){audio();nudgeZoom(1/1.18);};
 $('fsBtn').onclick=function(){audio();toggleFullscreen();};
 $('fsBtnCreate').onclick=function(){audio();toggleFullscreen();};
 $('fsHintClose').onclick=function(){$('fsHint').style.display='none';};
-if(isIOS()&&!isStandalone()&&!fsSupported())showFsHint();
 function enterGame(welcomeMsg){
   state='play';
   window.ValeControls?.showObjective();
@@ -1137,7 +1127,7 @@ addEventListener('blur',function(){keys={};joyVec.x=joyVec.y=0;});
   function bind(idBtn,fn){var b=$(idBtn);b.addEventListener('pointerdown',function(e){if(e.button!==0)return;e.preventDefault();audio();fn();});
     b.addEventListener('click',function(e){if(e.detail===0){audio();fn();}});
   }
-  bind('btnAtk',attack);bind('btnDash',dash);bind('btnUse',interact);bind('btnDecor',function(){toggleDecor();});
+  bind('btnDash',dash);bind('btnUse',interact);bind('btnDecor',function(){toggleDecor();});
 })();
 
 /* ---------- ações ---------- */
@@ -1146,21 +1136,26 @@ function currentAim(){
 }
 function readyAction(name,dir){
   const [duration,release]=ValeAction.timing[name];
-  player.cast={name,dir,elapsed:0,duration,release,fired:false,weapon:equip.weapon,scene};
+  player.cast={name,dir,elapsed:0,duration,release,fired:false,weapon:window.ValeClasses?.weapon()||equip.weapon,scene};
   player.atkDir=ValeAction.direction(dir,player.dir);player.dir=player.atkDir;
   player.atkT=duration;player.heading=dir;
   if(dir.x)player.face=dir.x>0?1:-1;
 }
-function attack(buffered){
+function weaponAction(){
+  const profile=window.ValeClasses?.get();if(profile)return profile.kind;
+  const w=equip.weapon;
+  return ['martelo','enxadaDourada'].includes(w)?'heavy':w.startsWith('arco')?'arrow':w.startsWith('cajado')?'magic':'blade';
+}
+function attack(buffered,manual){
   if(window.ValeField?.active)return;
   if(state!=='play'||scene!=='world'||dialogOpen||panelOpen||menuOpen||decorMode)return;
-  const dir=buffered&&typeof buffered==='object'?buffered:currentAim();
+  const kind=weaponAction();
+  const dir=buffered&&typeof buffered==='object'?buffered:(window.ValeCombat?window.ValeCombat.basic(kind,manual):currentAim());
+  if(!dir)return;
   if(player.atkCd>0||player.dashT>0||player.cast){
-    if(player.atkCd<.19&&player.dashT<.18)player.attackBuffer={dir,until:tGlobal+.24};
+    if(player.atkCd<.19&&player.dashT<.18)player.attackBuffer={dir,manual,until:tGlobal+.24};
     return;
   }
-  const w=equip.weapon;
-  const kind=['martelo','enxadaDourada'].includes(w)?'heavy':w.startsWith('arco')?'arrow':w.startsWith('cajado')?'magic':'blade';
   readyAction(kind,dir);
   player.attackVector=dir;player.atkCd=ValeAction.timing[kind][0];
 }
@@ -1175,7 +1170,7 @@ function releaseAttack(kind,dir){
   gameSound(kind);combatCue();
   if(kind==='arrow'||kind==='magic'){
     shoot(kind,dir,kind==='arrow'?640:480,kind==='arrow'?.85:.95,
-      Math.max(4,Math.round((player.dmg+weaponDmgBonus())*(kind==='magic'?1.15:1))));
+      Math.max(4,Math.round((player.dmg+weaponDmgBonus())*(window.ValeClasses?.basicDmg()||1)*(kind==='magic'?1.15:1))));
     return;
   }
   const hitRays=ValeAction.radial((...p)=>coverBetween(...p,true),player.x,player.y,84);
@@ -1187,8 +1182,8 @@ function releaseAttack(kind,dir){
     if(!ValeAction.hit(dx,dy,e.r,dir,91)||coverBetween(player.x,player.y,e.x,e.y,true))return;
     hitAny=true;
     const crit=Math.random()<0.15;
-    const dmg=Math.round((player.dmg+weaponDmgBonus())*(0.85+Math.random()*0.4)*(crit?1.8:1));
-    e.hp-=dmg;e.flash=0.12;
+    const dmg=Math.round((player.dmg+weaponDmgBonus())*(window.ValeClasses?.basicDmg()||1)*(0.85+Math.random()*0.4)*(crit?1.8:1));
+    e.hp-=dmg;e.flash=0.12;disturbMonster(e);
     ValeFX.begin('impact',e.x,e.y,dir,{tint:'blade',z:isBoss?76:30});
     floater(e.x,e.y-e.r-16,(crit?'CRIT ':'')+dmg,crit?'#ff9500':'#ffffff',crit?24:18);
     burst(e.x,e.y-14,isBoss?'#c084fc':'#7ee787',isBoss?14:9);
@@ -1214,7 +1209,9 @@ function advanceAction(dt){
 }
 function dash(){
   if(window.ValeField?.active)return;
-  if(state!=='play'||scene!=='world'||player.cast||player.dashCd>0||dialogOpen||panelOpen||menuOpen||decorMode)return;
+  if(state!=='play'||scene!=='world'||(player.cast&&!player.cast.fired)||player.dashCd>0||dialogOpen||panelOpen||menuOpen||decorMode)return;
+  window.ValeCombat?.cancelWalk();
+  if(player.cast){player.cast=null;player.atkT=0;player.attackBuffer=null;}
   player.dashVector=currentAim();player.heading=player.dashVector;
   player.dir=ValeAction.direction(player.dashVector,player.dir);
   player.dashCd=1.6;player.dashT=0.18;player.iframe=Math.max(player.iframe,0.32);
@@ -1222,10 +1219,17 @@ function dash(){
 }
 function nearVitralGate(){return scene==='world'&&!boss.dead&&!boss.awake&&Math.hypot(player.x-arena.x,player.y-(arena.y+166))<102;}
 function resetVitralBoss(){if(boss.dead)return;enemyBolts=[];skyImpact=null;Object.assign(boss,{pattern:0,awake:false,x:arena.x,y:arena.y-60,hp:boss.maxHp,tele:0,slamT:0,atkCd:2.6});}
+function disturbMonster(e){
+  if(e!==boss&&!e.dead&&e.behavior!=='return'&&!inSafeZone(player.x,player.y)&&!inSafeZone(e.x,e.y)){
+    e.behavior='chase';e.notice=0;
+  }
+}
 function hurtPlayer(dmg,fromX,fromY){
   if((scene==='world'&&inSafeZone(player.x,player.y))||player.iframe>0||player.dashT>0)return;
   dmg=Math.max(1,dmg-totalDef());
-  if(resistT>0)dmg=Math.max(1,Math.ceil(dmg/2));
+  if(window.ValeClasses?.dodging)return;
+  dmg=Math.max(1,dmg-(window.ValeClasses?.def||0));
+  if(resistT>0||window.ValeClasses?.guard)dmg=Math.max(1,Math.ceil(dmg/2));
   player.hp-=dmg;player.iframe=0.7;player.hurtT=0.25;shake=Math.max(shake,5);
   floater(player.x,player.y-64,'-'+dmg,'#ff5a4e',19);
   burst(player.x,player.y-24,'#ff8a7a',8);gameSound('hurt');combatCue();
@@ -1356,6 +1360,7 @@ function makeFriend(data,assignment){
     satiety:typeof data.satiety==='number'?data.satiety:82,
     happiness:typeof data.happiness==='number'?data.happiness:74,
     stamina:typeof data.stamina==='number'?data.stamina:100,petCd:0,eating:0,
+    battleHp:Number.isFinite(data.battleHp)?Math.max(0,Math.min(66+9*(data.level||1),data.battleHp)):undefined,
     accessory:ACCESSORIES[data.accessory]?data.accessory:null};
   friends.push(fr);
   if(fr.assignment==='comigo'){fr.x=player.x+(followingFriends().length>1?58:-58);fr.y=player.y+34;}
@@ -1616,6 +1621,7 @@ function luminhoFace(g,eyeY,spread){
   g.beginPath();g.ellipse(0,eyeY+9.4,2.6,1.6,0,0,7);g.fill();
 }
 function drawLuminhoShape(g,x,y,scale,type,color,aurora,accessory,rarity){
+  if(type==='ambar'||type==='musgo'){g.save();g.translate(x,y);g.scale(scale,scale);ValeBosque.animal(g,type,color,tGlobal);g.restore();return;}
   g.save();g.translate(x,y);g.scale(scale,scale);
   var breathe=1+Math.sin(tGlobal*2.6+x*0.05)*0.025;
   g.fillStyle='rgba(20,50,30,.20)';
@@ -2106,6 +2112,7 @@ function interact(){
   if(nearElder()&&!flags.talked){flags.talked=true;checkQuest();showDialog('A terra é sua para desenhar. Vá ao gramado ao sul, abra Terreno e escolha Arar. Depois plante e regue. A Lina vende sementes, a Asinha leva encomendas e o poço dos Salgueiros é bom para pescar.','Ancião Bram',300);return;}
   if(window.ValeField?.active){window.ValeField.use();return;}
   if(window.ValeField?.fishing())return;
+  if(window.ValeQuarry?.use())return;
   if(window.ValeFarm?.nearStand()){openShop('farm');return;}
   if(nearChest()){openChest();return;}
   if(nearVitralGate()){boss.awake=true;boss.atkCd=2.2;sfx.boss();toast('O Guardião despertou. Quando o chão acender, saia do círculo ou use Dash.',4400);return;}
@@ -2191,7 +2198,9 @@ function update(dt){
   shake=Math.max(0,shake-dt*26);
 
   /* jogador */
-  var move=ValeAction.input(keys,joyVec),ix=move.x,iy=move.y,im=move.n;
+  var move=ValeAction.input(keys,joyVec),autoMove=window.ValeCombat?.drive(move,dt);
+  if(autoMove)move=autoMove;
+  var ix=move.x,iy=move.y,im=move.n;
   var controlsFree=!dialogOpen&&!panelOpen&&!menuOpen;
   var walking=im>.13&&controlsFree;
   var x0=player.x,y0=player.y,dp=player.dashT>0&&controlsFree;
@@ -2203,20 +2212,22 @@ function update(dt){
     player.heading={x:ix/im,y:iy/im};
     player.dir=ValeAction.direction(player.heading,player.dir);
     if(player.heading.x)player.face=player.heading.x>0?1:-1;
-    var facingSpeed=(keys.shift||im>.92?1.32:1)*213*(player.speedMul||1)*(player.atkT>.09?.78:1);
+    var facingSpeed=(keys.shift||im>.92?1.32:1)*213*(player.speedMul||1)*(window.ValeClasses?.speed||1)*(player.atkT>.09?.78:1);
     player.x+=ix*facingSpeed*dt;player.y+=iy*facingSpeed*dt;
   }
   collide(player,x0,y0);
   var actual=Math.hypot(player.x-x0,player.y-y0);
+  if(autoMove)window.ValeCombat?.checkStep(actual,dt);
   player.moving=!dp&&walking&&actual>.03;
   if(player.moving)player.walk=(player.walk+actual*Math.PI*2/79)%(Math.PI*2);
   else player.walk=0;
+  window.ValeField?.stepLight();
   advanceAction(dt);player.atkCd=Math.max(0,player.atkCd-dt);
   player.dashT=Math.max(0,player.dashT-dt);player.dashCd=Math.max(0,player.dashCd-dt);
   if(player.attackBuffer&&(tGlobal>player.attackBuffer.until||!controlsFree)){
     player.attackBuffer=null;
   }else if(player.attackBuffer&&player.atkCd===0&&player.dashT===0&&!player.cast){
-    var nextAttack=player.attackBuffer.dir;player.attackBuffer=null;attack(nextAttack);
+    var nextAttack=player.attackBuffer;player.attackBuffer=null;attack(null,nextAttack.manual);
   }
   player.iframe=Math.max(0,player.iframe-dt);player.hurtT=Math.max(0,player.hurtT-dt);
 
@@ -2236,33 +2247,44 @@ function update(dt){
   /* slimes */
   slimes.forEach(function(s){
     if(scene!=='world')return;
-    if(s.dead){s.respawn-=dt;if(s.respawn<=0){s.dead=false;s.x=s.homeX;s.y=s.homeY;s.windup=0;
+    if(s.dead){s.respawn-=dt;if(s.respawn<=0){s.dead=false;s.x=s.homeX;s.y=s.homeY;s.windup=0;s.behavior='idle';s.notice=0;
       s.rarity=pityCrystal>=PITY_MAX-1?2:rollRarity();if(s.rarity>=2)pityCrystal=0;s.size=rollSize();s.aurora=Math.random()<0.015;s.scale=sizeMul(s.size);s.r=24*s.scale;
       s.maxHp=Math.round(42*RARITIES[s.rarity].mul*s.scale);s.hp=s.maxHp;
       s.color=s.aurora?'#ffd95e':COMPANIONS[s.type].color;s.level=1+s.rarity+(s.size==='G'?1:0)+Math.min(3,Math.floor(kills/10));}return;}
     s.hop+=dt*7;s.flash=Math.max(0,s.flash-dt);s.hitCd=Math.max(0,s.hitCd-dt);
     var dx=player.x-s.x,dy=player.y-s.y,d=Math.hypot(dx,dy);
     var prevX=s.x,prevY=s.y;
+    const forest=s.type==='musgo'||s.type==='ambar',ranged=s.type==='cristal'||s.type==='ambar';
     var playerSafe=inSafeZone(player.x,player.y);
-    if(!playerSafe&&!(s.windup>0)&&d<270&&d>34){var sp=88+Math.sin(s.hop)*36;s.x+=dx/d*sp*dt;s.y+=dy/d*sp*dt;}
-    else{s.x+=Math.sin(tGlobal*0.7+s.seed)*14*dt;s.y+=Math.cos(tGlobal*0.55+s.seed)*11*dt;}
+    const home=Math.hypot(s.x-s.homeX,s.y-s.homeY);
+    const sight=!playerSafe&&(d<285||s.behavior==='chase')&&!coverBetween(s.x,s.y,player.x,player.y,true);
+    const next=ValeAim.aggro({mode:s.behavior,dt,playerDistance:d,homeDistance:home,
+      playerHomeDistance:Math.hypot(player.x-s.homeX,player.y-s.homeY),safe:playerSafe,sight,notice:s.notice,leash:forest?185:266});
+    s.behavior=next.mode;s.notice=next.notice;
+    if(next.mode==='return'){
+      s.windup=0;s.x+=(s.homeX-s.x)/(home||1)*91*dt;s.y+=(s.homeY-s.y)/(home||1)*91*dt;
+    }else if(next.mode==='chase'&&!(s.windup>0)&&d>(ranged?122:36)){
+      const sp=(s.type==='musgo'?117:87)+Math.sin(s.hop)*18;s.x+=dx/d*sp*dt;s.y+=dy/d*sp*dt;
+    }else if(next.mode==='idle'){
+      s.x+=Math.sin(tGlobal*0.7+s.seed)*9*dt;s.y+=Math.cos(tGlobal*0.55+s.seed)*8*dt;
+    }
     /* luz dos lampiões afasta hostis */
     lanterns.forEach(function(L){
       var lx=s.x-L.x,ly=s.y-L.y,ld=Math.hypot(lx,ly);
       if(ld<196&&ld>0){s.x+=lx/ld*150*dt;s.y+=ly/ld*150*dt;}
     });
     collide(s,prevX,prevY);
-    if(inSafeZone(s.x,s.y)||insideFence(s.x,s.y)){s.x=prevX;s.y=prevY;}
-    if(playerSafe||s.flash>.07){s.windup=0;}
+    if((forest&&!ValeBosque.bounds(s.x,s.y))||inSafeZone(s.x,s.y)||insideFence(s.x,s.y)){s.x=prevX;s.y=prevY;}
+    if(playerSafe||s.behavior!=='chase'||s.flash>.07){s.windup=0;}
     else if(s.windup>0){
       s.windup-=dt;
       if(s.windup<=0){
         s.hitCd=1.06;
-        if(s.type==='cristal')fireEnemyBolt(s.x,s.y,player.x,player.y,9,'#f2c66e');
-        else if(Math.hypot(player.x-s.x,player.y-s.y)<57&&!coverBetween(s.x,s.y,player.x,player.y))hurtPlayer(7,s.x,s.y);
+        if(ranged)fireEnemyBolt(s.x,s.y,player.x,player.y,9,s.type==='ambar'?'#ffd884':'#f2c66e');
+        else if(Math.hypot(player.x-s.x,player.y-s.y)<57&&!coverBetween(s.x,s.y,player.x,player.y)){hurtPlayer(7,s.x,s.y);if(!(s.provokedUntil>tGlobal))window.ValeClasses?.petImpact(s.x,s.y,55,9);}
         burst(s.x,s.y-6,'#ffbd78',8);
       }
-    }else if(d<(s.type==='cristal'?238:52)&&d>1&&s.hitCd<=0)s.windup=s.type==='cristal'?.52:.29;
+    }else if(sight&&d<(ranged?(s.type==='ambar'?185:238):52)&&d>1&&s.hitCd<=0)s.windup=ranged?.52:.29;
   });
 
   /* boss */
@@ -2278,6 +2300,7 @@ function update(dt){
           boss.slamT=0.32;shake=8;gameSound('sky');combatCue();skyImpact={x:boss.teleX,y:boss.teleY,life:.5};
           burst(boss.teleX,boss.teleY,'#c084fc',30);burst(boss.teleX,boss.teleY,'#e7d8ff',18);
           if(Math.hypot(player.x-boss.teleX,player.y-boss.teleY)<118)hurtPlayer(20,boss.teleX,boss.teleY);
+          window.ValeClasses?.petImpact(boss.teleX,boss.teleY,118,23);
           boss.atkCd=3.1;
         }
       }else{
@@ -2304,7 +2327,7 @@ function update(dt){
   updateNPCs(dt);updateFriends(dt);updateProjectiles(dt);updateEnemyBolts(dt);updatePlots(dt);updateDelivery(dt);updateDrops(dt);
   mana=Math.min(100,mana+dt*(5+(placed.some(function(f){return f.type==='luminaria';})?3:0)+(['cajado','cajadoAurora'].indexOf(equip.weapon)>=0?5:0)+(['manto','vesteAurora'].indexOf(equip.armor)>=0?4:0)));
   ['petals','bubble','heal'].forEach(function(k){skillCd[k]=Math.max(0,skillCd[k]-dt);});
-  resistT=Math.max(0,resistT-dt);
+  resistT=Math.max(0,resistT-dt);window.ValeClasses?.update(dt);
   /* prompt de interação */
   var pr=$('prompt');
   if(dialogOpen||panelOpen||decorMode){pr.style.display='none';}
@@ -2322,6 +2345,7 @@ function update(dt){
     else{pr.innerHTML=keyCap('F')+' Arrumar os móveis';pr.style.display='block';}
   }
   else if(nearElder()&&!flags.talked){pr.innerHTML=keyCap('E')+' Falar com Bram';pr.style.display='block';}
+  else if(window.ValeQuarry?.target()){pr.textContent='';pr.innerHTML=keyCap('E')+' '+window.ValeQuarry.target().label;pr.style.display='block';}
   else if(window.ValeField?.nearFish()){pr.textContent='';pr.innerHTML=keyCap('E')+' '+window.ValeField.prompt();pr.style.display='block';}
   else if(window.ValeFarm?.nearStand()){pr.innerHTML=keyCap('E')+' Vendinha da Lina · sementes e colheitas';pr.style.display='block';}
   else if(nearVitralGate()){pr.innerHTML=keyCap('E')+' Desafiar o Guardião · Ruína do Vitral';pr.style.display='block';}
@@ -3290,6 +3314,8 @@ function drawWorld(){
   window.ValeField?.draw(ox,oy,Z);
   window.ValeFarm?.prepareGround();
   plots.forEach(pl=>window.ValeFarm?.plot(pl,ox,oy,'ground'));
+  window.ValeField?.drawGroundLight(ox,oy);
+  window.ValeClasses?.paint(ctx,ox,oy);
   /* telégrafo do boss */
   if(boss.tele>0){
     var tx=boss.teleX-ox,ty=boss.teleY-oy,prog=1-boss.tele/1.12;
@@ -3303,8 +3329,8 @@ function drawWorld(){
     if(e.dead||!(e.windup>0))return;
     var xx=e.x-ox,yy=e.y-oy;
     if(xx<-65||yy<-58||xx>VW+65||yy>VH+58)return;
-    var a=1-e.windup/(e.type==='cristal'?.52:.29);
-    if(e.type==='cristal'){
+    var a=1-e.windup/((e.type==='cristal'||e.type==='ambar')?.52:.29);
+    if(e.type==='cristal'||e.type==='ambar'){
       ctx.strokeStyle='#ffe596';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(xx,yy-21,12+16*a,8+9*a,0,0,7);ctx.stroke();return;
     }
     ctx.beginPath();ctx.ellipse(xx,yy,54,34,0,0,7);ctx.fillStyle='rgba(202,95,53,.27)';ctx.fill();
@@ -3315,6 +3341,7 @@ function drawWorld(){
   window.ValeLandscape?.depth(drawables,ox,oy);
   window.VitralFinish?.depth(drawables,ox,oy);
   window.ValeField?.depth(drawables,ox,oy);
+  window.ValeQuarry?.draw(drawables,ox,oy);
   if(window.ValeFarm)drawables.push({y:ValeMap.market.y,f:function(){const m=ValeMap.market;softStructure(buildingAlpha({x:m.x-m.w/2,y:m.y-m.h,w:m.w,h:m.h}),()=>{if(!window.ValeLandscape?.stall(ox,oy))window.ValeFarm.stand(ox,oy);});}});
   drawables.push({y:LUMIN_HOUSE.y+LUMIN_HOUSE.h+44,f:function(){softStructure(buildingAlpha(LUMIN_HOUSE,17),()=>drawLuminhoHouse(ox,oy));}});
   houses.forEach(function(h){drawables.push({y:h.y+h.h,f:function(){softStructure(buildingAlpha(h),()=>drawHouse(h,ox,oy));}});});
@@ -3331,7 +3358,7 @@ function drawWorld(){
   if(chest)drawables.push({y:chest.y+4,f:function(){drawChest(ox,oy);}});
   drawables.push({y:player.y,f:function(){
     drawHero(ctx,player.x-ox,player.y-oy,0.98,{hair:look.hair,hairColor:look.hairColor,outfit:look.outfit,gender:look.gender,skin:look.skin,eyes:look.eyes,
-      dir:player.cast?player.atkDir:player.dir,cast:player.cast,face:player.face,walk:player.walk,moving:player.moving,dashing:player.dashT>0,atkT:player.atkT,sword:true,equip:visualEquip(),
+      dir:player.cast?player.atkDir:player.dir,cast:player.cast,face:player.cast&&Math.abs(player.cast.dir.x)>.05?Math.sign(player.cast.dir.x):player.face,walk:player.walk,moving:player.moving,dashing:player.dashT>0,atkT:player.atkT,sword:true,equip:visualEquip(),
       iframe:player.iframe,hurt:player.hurtT>0});
     nameTag(player.x-ox,player.y-oy-122,player.name);
   }});
@@ -3344,6 +3371,16 @@ function drawWorld(){
   if(!flags.metAsinha)drawables.push({y:asinhaWild.y,f:function(){if(!window.VitralArt?.npc('asinha',asinhaWild,ox,oy))drawWildAsinha(ox,oy);}});
   drawables.sort(function(a,b){return a.y-b.y;});
   drawables.forEach(function(d){d.f();});
+  for(const e of [...slimes,...(boss.awake?[boss]:[])]){
+    if(e.dead||e!==boss&&!['alert','chase'].includes(e.behavior))continue;
+    const x=e.x-ox,y=e.y-oy-(e===boss?192:Math.max(75,64*(e.scale||1)));
+    if(x<-25||x>VW+25||y<-24||y>VH+24)continue;
+    const warning=e.behavior==='alert'&&e!==boss;
+    ctx.save();ctx.translate(x,y);ctx.lineWidth=1.6;
+    ctx.fillStyle=warning?'#544132ef':'#77283def';ctx.strokeStyle=warning?'#ffdc98':'#ffabaf';
+    ctx.beginPath();ctx.moveTo(0,-12);ctx.lineTo(11,0);ctx.lineTo(0,12);ctx.lineTo(-11,0);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle='#fff8de';ctx.textAlign='center';ctx.font='900 14px system-ui';ctx.fillText(warning?'?':'!',0,5);ctx.restore();
+  }
   drawEnemyBolts(ox,oy);
   captureOrbs.forEach(function(o){
     var x=o.x-ox,y=o.y-oy,r=o.special?17:14;
@@ -3355,6 +3392,7 @@ function drawWorld(){
     ctx.fillText('♥',x,y+6);
   });
   window.ValeLife?.draw(ctx,ox,oy,VW,VH,tGlobal,energy/energyMax<.22,engagedNearby()||combatAudioUntil>tGlobal);
+  window.ValeCombat?.draw(ctx,ox,oy,VW,VH);
   if(!window.ValeFX)drawAttackArc(ox,oy);
   window.ValeFX?.draw(ox,oy);
   projectiles.forEach(function(prj){
@@ -3424,6 +3462,8 @@ function drawWorld(){
 }
 function drawMapRoutes(g,sx,sy,ox=0,oy=0){
   g.save();g.lineCap='round';g.lineJoin='round';
+  g.fillStyle='#357d5f';
+  for(const c of ValeBosque.glades){g.beginPath();g.ellipse(c.x*sx+ox,c.y*sy+oy,c.rx*sx,c.ry*sy,0,0,7);g.fill();}
   g.fillStyle='#ead0a4';
   for(const p of ValeMap.pads){
     g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x*sx+ox,y*sy+oy):g.moveTo(x*sx+ox,y*sy+oy));g.closePath();g.fill();
@@ -3461,19 +3501,12 @@ function drawMinimap(){
 }
 function drawPreview(){
   pvx.clearRect(0,0,380,460);
-  var halo=pvx.createRadialGradient(190,220,26,190,220,174);
-  halo.addColorStop(0,'rgba(255,239,178,.28)');
-  halo.addColorStop(1,'rgba(255,239,178,0)');
-  pvx.fillStyle=halo;pvx.fillRect(0,0,380,460);
-  pvx.fillStyle='#152c42b8';pvx.beginPath();pvx.ellipse(190,410,78,15,0,0,7);pvx.fill();
-  var dirs=['down','right','up','left'];
-  var phase=previewDirIdx!==null?previewDirIdx:0;
-  drawHero(pvx,190,418,3.25,{hair:look.hair,hairColor:look.hairColor,outfit:look.outfit,gender:look.gender,skin:look.skin,eyes:look.eyes,
+  const phase=previewDirIdx===null?0:previewDirIdx,dirs=['down','right','up','left'];
+  const sway=matchMedia('(prefers-reduced-motion: reduce)').matches?1:1+Math.sin(tGlobal*2.3)*.008;
+  pvx.save();pvx.translate(190,418);pvx.scale(1,sway);
+  drawHero(pvx,0,0,3.75,{hair:look.hair,hairColor:look.hairColor,outfit:look.outfit,gender:look.gender,skin:look.skin,eyes:look.eyes,
     dir:dirs[phase],face:dirs[phase]==='left'?-1:1,walk:0,moving:false,sword:true,atkT:0,avatarPreview:true});
-  pvx.font='900 30px Trebuchet MS';pvx.textAlign='center';
-  pvx.lineWidth=6;pvx.strokeStyle='rgba(23,50,74,.8)';
-  var nm=($('nameInput').value.trim()||(look.gender==='menina'?'Luna':'Kael'));
-  pvx.strokeText(nm,190,446);pvx.fillStyle='#fff';pvx.fillText(nm,190,446);
+  pvx.restore();
 }
 
 
@@ -3692,7 +3725,7 @@ function updateFriends(dt){
     }
     var canWork=!veryHungry&&!tired;
     /* Brilho: batalha com você / acha materiais na fazenda */
-    if(fr.type==='cristal'&&canWork&&fr.actCd<=0){
+    if((fr.type==='cristal'||fr.type==='ambar')&&canWork&&fr.actCd<=0){
       fr.actCd=5/Math.min(2.2,friendPower(fr));
       if(fr.assignment==='comigo'){
         var best=null,bd=290;
@@ -3801,6 +3834,7 @@ function drawFriend(fr,ox,oy){
   var lw=ctx.measureText(label).width+14;
   ctx.fillStyle='rgba(23,50,74,.66)';rr(ctx,x-lw/2,y+hover-72,lw,19,9);ctx.fill();
   ctx.fillStyle='#fff';ctx.fillText(label,x,y+hover-58);
+  window.ValeClasses?.petBar(ctx,fr,x,y);
 }
 const ValeCoverView=window.ValeCoverView={
   alpha(x,y,h,w){
@@ -3847,7 +3881,7 @@ function updateEnemyBolts(dt){
     if(wall&&(!hero||wall.t<=hero.t)){
       ValeFX.begin('impact',wall.x,wall.y,null,{tint:'magic',z:29});burst(wall.x,wall.y-25,'#ffe9b2',10);return false;
     }
-    if(hero){hurtPlayer(p.damage,p.x,p.y);return false;}
+    if(hero){hurtPlayer(p.damage,p.x,p.y);window.ValeClasses?.petImpact(hero.x,hero.y,46,p.damage);return false;}
     p.x=x;p.y=y;p.life-=dt;return p.life>0;
   });
 }
@@ -3896,7 +3930,7 @@ function updateProjectiles(dt){
     prj.x=contact?.x??x;prj.y=contact?.y??y;prj.life-=dt;
     if(struck){
       const pdmg=prj.dmg||13,large=struck===boss;
-      struck.hp-=pdmg;struck.flash=.14;
+      struck.hp-=pdmg;struck.flash=.14;disturbMonster(struck);
       if(!large){
         const a=struck.x,b=struck.y,d=Math.hypot(a-player.x,b-player.y)||1;
         struck.x+=(a-player.x)/d*54;struck.y+=(b-player.y)/d*54;collide(struck,a,b);
@@ -3922,21 +3956,27 @@ function updateProjectiles(dt){
 }
 
 /* ---------- skills ---------- */
-function useSkill(name){
+function useSkill(name,manual){
   if(window.ValeField?.active)return;
   if(state!=='play'||scene!=='world'||player.cast||player.dashT>0||dialogOpen||panelOpen||menuOpen||decorMode)return;
-  var costs={petals:20,bubble:15,heal:30};
-  var cds={petals:6,bubble:4,heal:12};
+  const cfg=window.ValeClasses?.ready(name);
+  const cost=cfg?.[1]??({petals:20,bubble:15,heal:30})[name], cd=cfg?.[2]??({petals:6,bubble:4,heal:12})[name];
+  if(!Number.isFinite(cost)||window.ValeClasses?.validate(name)===false)return;
   if(skillCd[name]>0){toast('Skill recarregando… '+Math.ceil(skillCd[name])+'s',1400);return;}
-  if(mana<costs[name]){toast('Mana insuficiente — ela regenera sozinha (luminária ajuda!)',2400);return;}
-  mana-=costs[name];
+  if(mana<cost){toast('Mana insuficiente — ela regenera sozinha (luminária ajuda!)',2400);return;}
+  const role=window.ValeClasses?.id;
+  const aimKind=role?(window.ValeClasses.supportive(role,name)?'heal':name==='petals'?'bubble':name):name;
+  const dir=window.ValeCombat?window.ValeCombat.choose(aimKind,manual):currentAim();
+  if(!dir)return;
+  mana-=cost;
   var shelf=placed.some(function(f){return f.type==='estante';});
-  skillCd[name]=cds[name]*(shelf?0.8:1);
-  readyAction(name,currentAim());updateHUD();
+  skillCd[name]=cd*(shelf?0.8:1);
+  readyAction(name,dir);updateHUD();
 }
 function releaseSkill(name,castDir){
   const cast=ValeFX.socket(player.x,player.y,castDir,name);
   flags.usedSkill=true;
+  if(window.ValeClasses?.release(name,castDir)){checkQuest();updateHUD();return;}
   if(name==='petals'){
     const rays=ValeAction.radial((...p)=>coverBetween(...p,true),player.x,player.y,172);
     ValeFX.begin('origin',cast.x,cast.y,castDir,{z:cast.z,tint:name});
@@ -3947,7 +3987,7 @@ function releaseSkill(name,castDir){
         if(s.dead)return;
         var d=Math.hypot(s.x-player.x,s.y-player.y);
         if(d<172&&!coverBetween(player.x,player.y,s.x,s.y,true)){
-          s.hp-=((['cajado','cajadoAurora'].indexOf(equip.weapon)>=0?29:19));s.flash=0.14;
+          s.hp-=((['cajado','cajadoAurora'].indexOf(equip.weapon)>=0?29:19));s.flash=0.14;disturbMonster(s);
           const x=s.x,y=s.y;s.x+=(s.x-player.x)/(d||1)*44;s.y+=(s.y-player.y)/(d||1)*44;collide(s,x,y);
           floater(s.x,s.y-56,(['cajado','cajadoAurora'].indexOf(equip.weapon)>=0?'29':'19')+' ✿','#ff8fb3',17);
           if(s.hp<=0)killSlime(s);
@@ -5027,7 +5067,7 @@ $('menuSave').onclick=function(){closeMenu();window.ValeDesk?.show('settings');}
 $('menuInventory').onclick=function(){closeMenu();window.ValeDesk?.show('inventory');};
 $('menuSound').onclick=function(){audio();muted=!muted;window.ValeDesk?.persistSound();updateSoundBtns();if(!muted)sfx.heart();openMenu();};
 $('menuSeed').onclick=function(){cycleSeed();openMenu();};
-// Foundation check for future construction; this does not create a house or a tool.
+// One foundation check for fixed objects, field structures, and placeable lights.
 function checkWorldFoundation(x,y,w,h){
   const plotProps=window.ValeField?.occupancy()||[];
   const authored=trees.map(t=>({l:t.x-21*t.s,r:t.x+21*t.s,t:t.y-18*t.s,b:t.y+13*t.s}))
@@ -5053,9 +5093,6 @@ $('saveBtn').onclick=function(){audio();window.ValeDesk?.show('saves');};
 $('albumClose').onclick=closeAlbum;
 
 /* ---------- ligações de UI ---------- */
-$('skillPetals').onclick=function(){audio();useSkill('petals');};
-$('skillBubble').onclick=function(){audio();useSkill('bubble');};
-$('skillHeal').onclick=function(){audio();useSkill('heal');};
 $('seedBtn').onclick=function(){audio();cycleSeed();};
 
 
@@ -5108,6 +5145,7 @@ function visualEquip(){
     var t=transmog[slot];
     v[slot]=(t&&EQUIP[t]&&EQUIP[t].slot===slot&&(t==='nenhum'||ownedEquip[t]))?t:equip[slot];
   });
+  if(window.ValeClasses?.get())v.weapon=window.ValeClasses.weapon();
   return v;
 }
 function dropEquipPool(s){
@@ -5145,12 +5183,12 @@ function equipRarityMul(key){
   var o=ownedEquip[key];if(!o)return 1;
   return [1,1.3,1.7,2.2][o.rarity]*(o.aurora?1.5:1);
 }
-function weaponDmgBonus(){return Math.round((EQUIP[equip.weapon].dmg||0)*equipRarityMul(equip.weapon));}
+function weaponDmgBonus(){const w=window.ValeClasses?.weapon()||equip.weapon;return Math.round((EQUIP[w].dmg||0)*equipRarityMul(w));}
 function totalDef(){
   return Math.round((EQUIP[equip.armor].def||0)*equipRarityMul(equip.armor))+
          Math.round((EQUIP[equip.hat].def||0)*equipRarityMul(equip.hat));
 }
-function heroTitle(){return EQUIP[equip.weapon].title||'Aventureiro';}
+function heroTitle(){return window.ValeClasses?.get()?.name||EQUIP[equip.weapon].title||'Aventureiro';}
 function equipLabel(key){
   var o=ownedEquip[key];
   return EQUIP[key].icon+' '+EQUIP[key].name+(o&&o.aurora?' Aurora ✦':o&&o.rarity>0?' · '+RARITIES[o.rarity].name:'');
@@ -5338,6 +5376,8 @@ var MAILBOX={x:ValeMap.mail.x,y:ValeMap.mail.y},CITY_DROP={x:1330,y:1300};
 var lanterns=[{x:356,y:1941},{x:889,y:2170}],lanternOwned=0,fenceExpanded=false;
 function fenceRect(){return fenceExpanded?{x:300,y:1900,w:500,h:350}:{x:330,y:1930,w:430,h:280};}
 function inSafeZone(x,y){
+  if(ValeBosque.glade(x,y,0))return true;
+  if(ValeBosque.bounds(x,y))return false;
   /* cidade + casa/fazenda do jogador: nenhum hostil entra nem ataca */
   return y>1040&&x>35&&(x<1890||x<2200&&y>1340&&y<1825);
 }
@@ -5602,8 +5642,8 @@ function saveChecksum(str){
   return h.toString(36);
 }
 function makeSaveCode(){
-  var data={v:4,roomV:2,worldLayout:6,farmTier:farmTier,selectedSeed:selectedSeed,field:window.ValeField?.pack(),
-    name:player.name,look:look,level:player.level,xp:player.xp,hp:Math.round(player.hp),
+  var data={v:4,roomV:2,worldLayout:6,farmTier:farmTier,selectedSeed:selectedSeed,field:window.ValeField?.pack(),quarry:window.ValeQuarry?.pack(),
+    name:player.name,look:look,classId:window.ValeClasses?.id||null,level:player.level,xp:player.xp,hp:Math.round(player.hp),
     maxHp:player.maxHp,dmg:player.dmg,speedMul:player.speedMul||1,
     coins:coins,day:day,px:Math.round(player.x),py:Math.round(player.y),scene:scene,worldPos:worldPos,energy:Math.round(energy),energyMax:energyMax,mana:Math.round(mana),
     essence:essence,essenceAurora:essenceAurora,skillStones:skillStones,
@@ -5612,7 +5652,7 @@ function makeSaveCode(){
     plots:plots.map(function(pl){return{i:pl.i,j:pl.j,crop:pl.crop,stage:pl.stage,watered:pl.watered,timer:Math.round(pl.timer*10)/10};}),
     foods:foods,feeder:feeder,companionLimit:companionLimit,
     friends:friends.map(function(f){normalizeFriend(f);return{type:f.type,name:f.name,rarity:f.rarity,size:f.size,aurora:f.aurora,level:f.level,xp:f.xp,
-      assignment:f.assignment,satiety:Math.round(f.satiety),happiness:Math.round(f.happiness),stamina:Math.round(f.stamina),accessory:f.accessory};}),
+      assignment:f.assignment,satiety:Math.round(f.satiety),happiness:Math.round(f.happiness),stamina:Math.round(f.stamina),battleHp:Number.isFinite(f.battleHp)?Math.round(f.battleHp):undefined,accessory:f.accessory};}),
     captureQueue:captureQueue.map(function(d){return{type:d.type,rarity:d.rarity,size:d.size,aurora:d.aurora};}),
     captureMode:captureMode,transmog:transmog,ownedAccessories:ownedAccessories,pityCrystal:pityCrystal,daily:daily,
     ruinLooted:ruinLooted,equipCount:equipCount,townVisits:townVisits,marketOrders:orders,marketFlight:delivery&&{key:delivery.key,qty:delivery.qty,value:delivery.value,remain:delivery.remain,wind:delivery.wind},bossDead:boss.dead,kills:kills,
@@ -5673,7 +5713,7 @@ function loadSaveCode(code){
     wallColor=d.wallColor||wallColor;floorColor=d.floorColor||floorColor;
     selectedSeed=Object.hasOwn(CROPS,d.selectedSeed)?d.selectedSeed:'morango';
     farmTier=Math.max(0,Math.min(ValeTerrain.prices.length-1,d.farmTier|0));
-    window.ValeField?.load(d.field,d.plots,farmTier,d.vitralLot);
+    window.ValeField?.load(d.field,d.plots,farmTier,d.vitralLot);window.ValeQuarry?.load(d.quarry);
     companionLimit=d.companionLimit===1?1:2;
     if(d.foods)Object.keys(FOODS).forEach(function(k){foods[k]=Math.max(0,Math.min(999,d.foods[k]|0));});
     if(d.feeder)Object.keys(FOODS).forEach(function(k){feeder[k]=Math.max(0,Math.min(FEEDER_CAP,d.feeder[k]|0));});
@@ -5715,6 +5755,7 @@ function loadSaveCode(code){
     if(d.ownedEquip)Object.keys(d.ownedEquip).forEach(function(k){
       if(EQUIP[k]&&d.ownedEquip[k])ownedEquip[k]={rarity:Math.max(0,Math.min(3,d.ownedEquip[k].rarity|0)),aurora:!!d.ownedEquip[k].aurora};
     });
+    window.ValeClasses?.pick(d.classId,true);
     if(d.equip)['weapon','armor','hat'].forEach(function(slot){
       var k=d.equip[slot];
       if(EQUIP[k]&&EQUIP[k].slot===slot&&(k==='nenhum'||ownedEquip[k]))equip[slot]=k;
@@ -8676,6 +8717,7 @@ function frame(now){
   update(dt);
   updateValeAudio();
   drawWorld();
+  window.ValeCombat?.tick();
   if(state==='play'){
     if(scene==='world'&&document.body.dataset.hudStyle==='expanded'&&document.body.dataset.hudFocus==='explore')drawMinimap();
   }else drawPreview();
@@ -8683,6 +8725,8 @@ function frame(now){
 }
 requestAnimationFrame(frame);
 </script>
-<script src="./arms.js?v=17.0.0"></script><script src="./vitral.js?v=17.0.0"></script><script src="./field.js?v=17.0.0"></script><script src="./cabin.js?v=17.0.0"></script><script src="./farm.js?v=17.0.0"></script><script src="./hud-focus.js?v=17.0.0"></script><script src="./controls.js?v=17.0.0"></script><script src="./vault.js?v=17.0.0"></script><script src="./desk.js?v=17.0.0"></script><script src="./effects.js?v=17.0.0"></script><script src="./vitral-finish.js?v=17.0.0"></script><script src="./sunstone.js?v=17.0.0"></script><script src="./glasswork.js?v=17.0.0"></script><script src="./landscape.js?v=17.0.0"></script><script src="./water-art.js?v=17.0.0"></script>
+<script src="./arms.js?v=23.0.0"></script><script src="./vitral.js?v=25.0.0"></script><script src="./ground-light.js?v=25.0.0"></script>
+<script src="./field.js?v=25.0.0"></script><script src="./cabin.js?v=23.0.0"></script><script src="./farm.js?v=23.0.0"></script><script src="./hud-focus.js?v=23.0.0"></script><script src="./controls.js?v=23.0.0"></script><script src="./vault.js?v=25.0.0"></script><script src="./desk.js?v=25.0.0"></script><script src="./effects.js?v=23.0.0"></script><script src="./vitral-finish.js?v=23.0.0"></script><script src="./sunstone.js?v=23.0.0"></script><script src="./glasswork.js?v=23.0.0"></script><script src="./mill-bridge.js?v=23.0.0"></script><script src="./landscape.js?v=25.0.0"></script><script src="./water-art.js?v=23.0.0"></script>
+<script src="./classes.js?v=25.0.0"></script><script src="./quarry.js?v=25.0.0"></script><script src="./combat-input.js?v=25.0.0"></script>
 </body>
 </html>
