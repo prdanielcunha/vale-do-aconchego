@@ -15,3 +15,6 @@ Base: a24dbb3b7a5d93f23a0ee22c1f14456e60d7e2b4. Nenhuma alteração aos arquivos
 
 ## Firebase Hosting
 A branch não possui configuração de Firebase e não há CLI autenticado neste ambiente. O script `scripts/deploy-vale-preview.cjs` exige checkout da branch, projeto e site explícitos e publica apenas o canal temporário vitral-v7 (7 dias), isolado do jogo oficial. Nenhum deploy efetuado. Não usar o comando de produção `firebase deploy` para a prévia.
+
+## Verificação adicional no navegador
+Commit 56c873334224448eab38c9fa14c7955ddd8d72f2 aberto via HTMLPreview no Chrome cloud. Seletor de classes carregou a arte original de Kael Guardião; Kael Patrulheiro executou Tiro Preciso no campo de treino; Luna Tecelã executou Círculo de Cura no campo de treino. Não houve erro Canvas na inspeção de console após o Patrulheiro. Teste pontual do campo de treino, não teste integral da jogabilidade. O acesso ao HTMLPreview no dispositivo do usuário continua não garantido; não é Firebase Hosting.
