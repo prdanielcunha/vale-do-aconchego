@@ -1,0 +1,299 @@
+{
+  "kael-front": {
+    "source": "seis_vistas_de_kael_e_luna.png",
+    "rect": [
+      0,
+      0,
+      512,
+      512
+    ],
+    "w": 512,
+    "h": 512
+  },
+  "kael-right": {
+    "source": "seis_vistas_de_kael_e_luna.png",
+    "rect": [
+      512,
+      0,
+      512,
+      512
+    ],
+    "w": 512,
+    "h": 512
+  },
+  "kael-back": {
+    "source": "seis_vistas_de_kael_e_luna.png",
+    "rect": [
+      1024,
+      0,
+      512,
+      512
+    ],
+    "w": 512,
+    "h": 512
+  },
+  "luna-front": {
+    "source": "seis_vistas_de_kael_e_luna.png",
+    "rect": [
+      0,
+      512,
+      512,
+      512
+    ],
+    "w": 512,
+    "h": 512
+  },
+  "luna-right": {
+    "source": "seis_vistas_de_kael_e_luna.png",
+    "rect": [
+      512,
+      512,
+      512,
+      512
+    ],
+    "w": 512,
+    "h": 512
+  },
+  "luna-back": {
+    "source": "seis_vistas_de_kael_e_luna.png",
+    "rect": [
+      1024,
+      512,
+      512,
+      512
+    ],
+    "w": 512,
+    "h": 512
+  },
+  "guard-chest-front": {
+    "source": "prancha_técnica_da_armadura_modular_de_kael.png",
+    "rect": [
+      157,
+      25,
+      184,
+      209
+    ],
+    "w": 184,
+    "h": 209
+  },
+  "guard-shoulder-front": {
+    "source": "prancha_técnica_da_armadura_modular_de_kael.png",
+    "rect": [
+      145,
+      257,
+      206,
+      196
+    ],
+    "w": 206,
+    "h": 196
+  },
+  "guard-chest-right": {
+    "source": "prancha_técnica_da_armadura_modular_de_kael.png",
+    "rect": [
+      520,
+      26,
+      152,
+      203
+    ],
+    "w": 152,
+    "h": 203
+  },
+  "guard-shoulder-right": {
+    "source": "prancha_técnica_da_armadura_modular_de_kael.png",
+    "rect": [
+      505,
+      259,
+      166,
+      195
+    ],
+    "w": 166,
+    "h": 195
+  },
+  "guard-chest-back": {
+    "source": "prancha_técnica_da_armadura_modular_de_kael.png",
+    "rect": [
+      851,
+      25,
+      193,
+      207
+    ],
+    "w": 193,
+    "h": 207
+  },
+  "guard-shoulder-back": {
+    "source": "prancha_técnica_da_armadura_modular_de_kael.png",
+    "rect": [
+      860,
+      258,
+      188,
+      194
+    ],
+    "w": 188,
+    "h": 194
+  },
+  "guard-chest-left": {
+    "source": "prancha_técnica_da_armadura_modular_de_kael.png",
+    "rect": [
+      1229,
+      25,
+      152,
+      203
+    ],
+    "w": 152,
+    "h": 203
+  },
+  "guard-shoulder-left": {
+    "source": "prancha_técnica_da_armadura_modular_de_kael.png",
+    "rect": [
+      1227,
+      258,
+      175,
+      196
+    ],
+    "w": 175,
+    "h": 196
+  },
+  "ranger-chest-front": {
+    "source": "ficha_técnica_de_equipamentos_modulares.png",
+    "rect": [
+      401,
+      19,
+      164,
+      231
+    ],
+    "w": 164,
+    "h": 231
+  },
+  "mage-chest-front": {
+    "source": "ficha_técnica_de_equipamentos_modulares.png",
+    "rect": [
+      393,
+      521,
+      173,
+      226
+    ],
+    "w": 173,
+    "h": 226
+  },
+  "ranger-shoulder-front": {
+    "source": "ficha_técnica_de_equipamentos_modulares.png",
+    "rect": [
+      62,
+      32,
+      204,
+      209
+    ],
+    "w": 204,
+    "h": 209
+  },
+  "mage-shoulder-front": {
+    "source": "ficha_técnica_de_equipamentos_modulares.png",
+    "rect": [
+      32,
+      534,
+      246,
+      206
+    ],
+    "w": 246,
+    "h": 206
+  },
+  "leather-pants-front": {
+    "source": "ficha_técnica_de_equipamentos_modulares.png",
+    "rect": [
+      1283,
+      21,
+      179,
+      226
+    ],
+    "w": 179,
+    "h": 226
+  },
+  "mage-pants-front": {
+    "source": "ficha_técnica_de_equipamentos_modulares.png",
+    "rect": [
+      1263,
+      521,
+      214,
+      229
+    ],
+    "w": 214,
+    "h": 229
+  },
+  "guard-boots-front": {
+    "source": "equipamentos_modulares_de_vale_do_aconchego.png",
+    "rect": [
+      813,
+      58,
+      140,
+      125
+    ],
+    "w": 140,
+    "h": 125
+  },
+  "rogue-boots-front": {
+    "source": "equipamentos_modulares_de_vale_do_aconchego.png",
+    "rect": [
+      810,
+      271,
+      153,
+      132
+    ],
+    "w": 153,
+    "h": 132
+  },
+  "ranger-boots-front": {
+    "source": "equipamentos_modulares_de_vale_do_aconchego.png",
+    "rect": [
+      719,
+      481,
+      145,
+      131
+    ],
+    "w": 145,
+    "h": 131
+  },
+  "mage-boots-front": {
+    "source": "equipamentos_modulares_de_vale_do_aconchego.png",
+    "rect": [
+      768,
+      686,
+      129,
+      115
+    ],
+    "w": 129,
+    "h": 115
+  },
+  "healer-boots-front": {
+    "source": "equipamentos_modulares_de_vale_do_aconchego.png",
+    "rect": [
+      821,
+      871,
+      122,
+      128
+    ],
+    "w": 122,
+    "h": 128
+  },
+  "ring-front": {
+    "source": "ficha_técnica_de_equipamentos_modulares.png",
+    "rect": [
+      974,
+      804,
+      180,
+      164
+    ],
+    "w": 180,
+    "h": 164
+  },
+  "necklace-front": {
+    "source": "ficha_técnica_de_equipamentos_modulares.png",
+    "rect": [
+      1283,
+      779,
+      172,
+      218
+    ],
+    "w": 172,
+    "h": 218
+  }
+}

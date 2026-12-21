@@ -43,3 +43,6 @@ Este plano registra propostas e decisões de direção, não autorização autom
 
 
 > **Oficina V4 (21/12/2026):** arquitetura experimental independente, com 37 objetos, 47 ações e validação geométrica reproduzível. Consulte [LABORATORIO_ANATOMIA_V4.md](LABORATORIO_ANATOMIA_V4.md). Preview isolado: https://games.millionsnest.com/vale-preview/rig-lab/v4/ . Não autoriza integração no jogo nem substitui a aprovação artística.
+
+
+> **Ateliê V5:** [corpo original e peças ilustradas independentes](LABORATORIO_ANATOMIA_V5.md). Substitui a abordagem visual geométrica da V4, sem modificar o jogo. Preview: https://games.millionsnest.com/vale-preview/rig-lab/v5/ .
