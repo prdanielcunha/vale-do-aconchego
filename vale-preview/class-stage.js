@@ -38,9 +38,63 @@
    g.fillStyle='#132937';g.fillRect(-20,-84,40,5);g.fillStyle=ally?'#99ebbe':'#e4a08d';
    g.fillRect(-20,-84,ally?(hit?34:15):(hit?25:40),5);g.restore();
  }
+ // The stage actor is the exact authored class sprite (same art the
+ // reference showed), animated as a whole body: anticipation, strike,
+ // recoil and recovery. No recolored base body pretending to be the class.
+ let classSheet=null;
+ const classCrops={guard:[55,415],rogue:[425,760],ranger:[793,1140],mage:[1155,1535],weaver:[1555,1920]};
+ function loadClassSheet(){
+   if(!classSheet&&typeof Image!=='undefined'){
+     classSheet=new Image();
+     classSheet.src='./art-v2/candidates/lote-01/04-kael-luna-cinco-classes.png';
+   }
+   return classSheet;
+ }
+ function motion(f,time,move,on){
+   const release=Math.max(.001,move?.release||.14),duration=Math.max(release+.001,move?.duration||.4);
+   if(!on)return {dx:0,dy:0,rot:0,sx:1,sy:1,alpha:1,ghost:0};
+   const anti=ease(Math.min(1,time/(release*.55)));
+   const strike=time<release?ease(Math.max(0,(time-release*.45)/(release*.55))):1;
+   const recover=time>release?ease(Math.min(1,(time-release)/(duration-release))):0;
+   const peak=strike*(1-recover),wind=anti*(1-strike);
+   const table={
+     blade:[-16,52,-.07,.11],knife:[-14,58,-.08,.12],shadow:[-18,66,-.09,.13],
+     shield:[-8,34,-.03,.06],taunt:[0,6,0,0],ward:[0,0,0,0],
+     rush:[-20,128,-.10,.14],veil:[0,-34,.05,-.05],
+     arrow:[-12,-24,-.04,-.06],precise:[-14,-30,-.05,-.07],repel:[-10,-42,-.04,-.09],stride:[0,-72,.06,-.04],
+     spark:[-8,-10,-.05,.06],orb:[-10,-14,-.06,.08],pulse:[0,0,0,0],barrier:[0,0,0,0],
+     seed:[-8,-10,-.05,.06],thread:[-8,-12,-.05,.07],circle:[0,0,0,0],bond:[0,0,0,0]
+   };
+   const [back,forward,r0,r1]=table[f]||[-10,30,-.05,.08];
+   const hop=['taunt','pulse','circle','bond','ward','barrier'].includes(f)?-16*peak:0;
+   const crouch=['shield','blade','knife','shadow','rush'].includes(f)?1-.05*wind+.02*peak:1;
+   return {
+     dx:back*wind+forward*peak,
+     dy:hop+(['arrow','precise','repel','spark','orb','seed','thread'].includes(f)?-8*peak:0),
+     rot:r0*wind+r1*peak,
+     sx:1+.03*peak,sy:crouch,
+     alpha:f==='veil'?1-.62*peak:1,
+     ghost:f==='rush'||f==='shadow'?peak:0
+   };
+ }
+ function drawClassSprite(g,id,gender,x,y,height,m){
+   const im=loadClassSheet(),crop=classCrops[id];
+   if(!im?.complete||!im.naturalWidth||!crop)return false;
+   const [x0,x1]=crop,sy=gender==='menina'?386:0,sh=gender==='menina'?407:386,sw=x1-x0;
+   const w=height*sw/sh;
+   const draw=(dx,alpha)=>{
+     g.save();g.globalAlpha=alpha;
+     g.translate(x+m.dx+dx,y+m.dy);g.rotate(m.rot);g.scale(m.sx,m.sy);
+     g.drawImage(im,x0,sy,sw,sh,-w/2,-height,w,height);
+     g.restore();
+   };
+   if(m.ghost>0){draw(-52*m.ghost,.22*m.ghost);draw(-26*m.ghost,.34*m.ghost);}
+   draw(0,m.alpha);
+   return true;
+ }
  function render(g,w,h,{id,move,age,look,actor,reduced=false,direction='auto',walking=false,walk=0,equip}){
    g.clearRect(0,0,w,h);
-   if(walking||direction!=='auto'){
+   if(walking||direction!=='auto'||equip||!classCrops[id]){
      const y=h*.85,x=w*.5,s=h/132;
      ring(g,x,y,33,9,roles[id]?.[2]||'#eadaae',.68,1.4);
      const active=!walking&&age>=0&&age*playbackSpeed(reduced)<move.duration;
@@ -54,34 +108,29 @@
    const ranged=['arrow','precise','repel','spark','orb','seed','thread'].includes(f);
    const ally=f==='bond'||f==='circle';
    const close=['blade','knife','shadow','rush','shield','taunt'].includes(f);
-   const leftTarget=(id==='guard'&&f==='blade')||(id==='rogue'&&f==='knife')||(['mage','weaver'].includes(id)&&ranged);
-   const tx=leftTarget?w*(ranged?.18:.27):close?w*.73:w*.80, y=h*.85, s=h/132;
-   const boost=f==='rush'?47*ease((time-(move?.release||0))/.12):f==='stride'? -34*ease((time-(move?.release||0))/.13):0;
-   const settle=age>=0?1-ease((time-move.duration)/.36):0;
-   const step=f==='shield'&&on?18*ease(time/Math.max(.001,move.release))*(1-ease((time-move.release)/Math.max(.001,move.duration-move.release))):0;
-   const x=w*(.50+((id==='guard'||id==='rogue'?.50:leftTarget?.55:close?.45:.37)-.50)*settle)+(on?boost:0)+step;
+   const tx=w*.80,y=h*.88,x=w*.36,height=h*.80;
+   const m=motion(f,Math.max(0,time),move,on);
+   if(real&&g.canvas?.dataset)g.canvas.dataset.stageCast=id+':'+move.slot+':'+look.gender;
    const after=on&&time>=move.release;
    const p=after?Math.max(0,(time-move.release)/(ranged?.38:.44)):0;
    const a=Math.max(0,1-p);
    const contact=after&&p>.18;
-   // Training floor tracks the actor, with a physically separate target bay.
    ring(g,w/2,y+2,w*.42,15,c,.26,1);
-   ring(g,x,y,33,9,c,.68,1.4);
+   ring(g,x+m.dx,y,52,11,c,.68,1.4);
    if(on&&(ranged||ally||close||f==='pulse')){
      target(g,tx,y,ally,contact);
-     if(f==='circle'||f==='pulse')target(g,w*.535,y+11,ally,contact);
+     if(f==='circle'||f==='pulse')target(g,w*.585,y+11,ally,contact);
    }
-   if(after&&f==='veil'){g.save();g.globalAlpha=.42+Math.min(1,p)*.35;}
-   const cast=real?{...move,name:move.kind,elapsed:time,dir:{x:1,y:0}}:null;
-   const facing=id==='ranger'?'right':'down';
-   actor(g,x,y,s,{...look,dir:facing,face:1,moving:false,sword:true,avatarPreview:true,previewClass:id,cast,equip});
-   if(after&&f==='veil')g.restore();
+   if(!drawClassSprite(g,id,look.gender,x,y,height,m)){
+     actor(g,x,y,h/132,{...look,dir:'down',face:1,moving:false,sword:true,avatarPreview:true,previewClass:id,cast:null});
+   }
    if(!after||p>=1)return;
    const FX=window.ValeFX;
-   const anchor=window.ValeClassArt?.socket(id,look.gender,facing,{...move,elapsed:move.release},102*s);
+   const weaponSide={guard:-.34,rogue:.34,ranger:.30,mage:-.40,weaver:-.38}[id]||.3;
+   const spriteW=height*.92;
    if(ranged){
-     const from=x+(anchor?.x??55),py=y+(anchor?.y??-122);
-     const q=Math.min(1,p*1.6),px=from+(tx-from)*q,yy=py+(y-55-py)*q;
+     const from=x+m.dx+weaponSide*spriteW,py=y-height*.62;
+     const q=Math.min(1,p*1.6),px=from+(tx-from)*q,yy=py+(y-55-py)*q-Math.sin(q*Math.PI)*16;
      const nature=id==='weaver',magic=id==='mage'||nature;
      if(q<1){
        if(magic&&FX?.spellOrb)FX.spellOrb(g,px,yy,nature?'nature':'arcane',f,time,13,1);
@@ -90,13 +139,13 @@
      }else if(magic&&FX?.spellField)FX.spellField(g,tx,y-8,nature?'nature':'arcane','impact',p,35,a);
      else ring(g,tx,y-54,7+28*p,9+22*p,c,a,2);
    }else if(tactical){
-     const ro=f==='bond'?tx:x, col=f==='veil'?'#eab1f1':c;
-     const k=['pulse','circle','taunt'].includes(f)?132:43;
+     const ro=f==='bond'?tx:x+m.dx,col=f==='veil'?'#eab1f1':c;
+     const k=['pulse','circle','taunt'].includes(f)?132:52;
      if((id==='mage'||id==='weaver')&&FX?.spellField)FX.spellField(g,ro,y-4,id==='weaver'?'nature':'arcane',f,p,k*.64,a);
      else ring(g,ro,y-4,10+p*k,6+p*k*.37,col,a,f==='barrier'||f==='ward'?3:2);
      if(f==='bond'){
        g.save();g.globalAlpha=a;g.strokeStyle=c;g.lineWidth=2.5;g.beginPath();
-       g.moveTo(x+(anchor?.x??32),y+(anchor?.y??-100));g.quadraticCurveTo((x+tx)*.5,y-149,tx,y-57);g.stroke();g.restore();
+       g.moveTo(x+m.dx+weaponSide*spriteW,y-height*.62);g.quadraticCurveTo((x+tx)*.5,y-149,tx,y-57);g.stroke();g.restore();
      }
      for(let j=0;j<(id==='mage'||id==='weaver'?0:reduced?2:5);j++){
        const px=ro+Math.cos(j*1.65)*(15+p*k*.56),py=y-22-Math.sin(j*.8+p)*38-p*36;
@@ -106,13 +155,14 @@
      if(ally){g.fillStyle=c;g.font='bold 16px system-ui';g.fillText(f==='bond'?'+50%':'+24%',tx-17,y-89-p*12);}
    }else if(f==='shield'){
      g.save();g.globalAlpha=a;g.strokeStyle=c;g.lineWidth=4;g.lineJoin='round';
-     const xx=x+(anchor?.x??61)+p*48,yy=y+(anchor?.y??-100);
+     const xx=x+m.dx+spriteW*.34+p*48,yy=y-height*.55;
      for(let j=0;j<3;j++){g.beginPath();g.moveTo(xx-j*12-7,yy-21);g.lineTo(xx-j*12,yy);g.lineTo(xx-j*12-7,yy+21);g.stroke();}
      g.restore();if(contact)sigil(g,tx-3,y-54,10+p*15,c,a);
    }else{
-     g.save();g.globalAlpha=a;g.strokeStyle=c;g.lineWidth=3.5;g.lineCap='round';
-     g.beginPath();g.ellipse(x+(leftTarget?-45:18),y-91, id==='guard'?47:92,21+p*12,leftTarget?.30:-.30,leftTarget?2.1:-1.35,leftTarget?4.35:.98+p*.38);g.stroke();
-     if(f==='shadow'||f==='rush'){g.beginPath();g.ellipse(x+19,y-77,79,15,-.34,-1.35,.81);g.stroke();}
+     // Slash arc lands on the target, in front of the lunging body.
+     g.save();g.globalAlpha=a;g.strokeStyle=c;g.lineWidth=4;g.lineCap='round';
+     g.beginPath();g.ellipse(tx-18,y-height*.52,58,30+p*14,-.35,-1.5,.9+p*.4);g.stroke();
+     if(f==='shadow'||f==='rush'){g.beginPath();g.ellipse(tx-24,y-height*.40,66,20,-.3,-1.4,.8);g.stroke();}
      g.restore();if(contact)sigil(g,tx-3,y-54,10+p*15,c,a);
    }
  }

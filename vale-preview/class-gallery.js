@@ -19,7 +19,7 @@
    bar.append(b);return b;
  });
  const note=document.createElement('small');
- note.textContent='Só no palco · não muda seu personagem';note.style.alignSelf='center';bar.append(note);
+ note.textContent='Ver como:';note.style.alignSelf='center';bar.append(note);
  panel.after(bar);
  const controls=document.createElement('div');controls.id='galleryInspection';
  controls.setAttribute('aria-label','Inspeção de movimento e equipamento');
@@ -42,6 +42,10 @@
  }
  // The expanded slot controls remain optional on mobile; no saved gear is changed.
  bar.after(controls);
+ // Player-facing gallery: inspection tools and the separate reference
+ // drawing only appear with ?inspecao=1. The stage itself now shows the
+ // authored class outfit, so there is no second, different character.
+ if(new URLSearchParams(location.search).get('inspecao')!=='1')controls.style.display='none';
  const ref=document.createElement('details');ref.id='galleryReference';ref.open=true;
  const rs=document.createElement('summary');rs.textContent='Desenho original da classe';ref.append(rs);
  const original=document.createElement('div');original.setAttribute('role','img');original.className='gallery-reference-image';original.style.width='min(100%,140px)';ref.append(original);

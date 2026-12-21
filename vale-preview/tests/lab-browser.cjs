@@ -37,26 +37,15 @@ async function localRoute(page){
  assert.equal(await page.locator('[data-pose="stowed"]').isDisabled(),true);
  await page.getByRole('link',{name:'Abrir galeria das cinco classes'}).click();
  await page.locator('#classGallery').waitFor();
- await page.evaluate(()=>{
-   const render=window.ValeClassStage.render;
-   window.labFrame={};
-   window.ValeClassStage.render=(g,w,h,o)=>{
-     const actual=o.actor;
-     render(g,w,h,{...o,actor:(...args)=>{
-       const cast=args[4].cast;
-       if(cast)window.labFrame={id:o.id,slot:o.move.slot,model:o.look.gender};
-       actual(...args);
-     }});
-   };
- });
+ await page.evaluate(()=>{window.labFrame={};});
  for(const model of ['menino','menina']){
    await page.locator('[data-model="'+model+'"]').click();
    for(const id of ['guard','rogue','ranger','mage','weaver']){
      await page.locator('#classCards [data-class="'+id+'"]').click();
      for(const slot of ['basic','petals','bubble','heal']){
-       await page.evaluate(()=>{window.labFrame={};});
+       await page.evaluate(()=>{delete document.querySelector('#galleryHero').dataset.stageCast;});
        await page.locator('[data-move="'+slot+'"]').click();
-       await page.waitForFunction(([i,s,m])=>labFrame.id===i&&labFrame.slot===s&&labFrame.model===m,[id,slot,model]);
+       await page.waitForFunction(([i,s,m])=>document.querySelector('#galleryHero').dataset.stageCast===i+':'+s+':'+m,[id,slot,model]);
        assert.equal(await page.locator('[data-move="'+slot+'"]').getAttribute('aria-pressed'),'true');
      }
      if(PROOFS)await page.locator('.gallery-stage').screenshot({path:path.join(PROOFS,'palco-'+model+'-'+id+'.png')});

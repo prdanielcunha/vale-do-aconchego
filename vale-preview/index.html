@@ -287,8 +287,8 @@
   #previewTurn{display:flex;gap:8px;margin-top:2px}
   #previewTurn button{width:46px;height:42px;border-radius:50%;border:2.5px solid #17324a;background:rgba(255,253,244,.92);font-weight:900;font-size:17px;color:#17324a;box-shadow:0 3px 0 rgba(23,50,74,.4)}
 </style>
-<link rel="stylesheet" href="./vitral.css?v=23.0.0"><link rel="stylesheet" href="./view-fit.css?v=23.0.0"><link rel="stylesheet" href="./build.css?v=23.0.0">
-<link rel="stylesheet" href="./classes.css?v=vitral-2930152"><link rel="stylesheet" href="./talents.css?v=29.0.0"><link rel="stylesheet" href="./combat.css?v=23.0.1"><link rel="stylesheet" href="./rpg-bag.css?v=2"><link rel="stylesheet" href="./entry.css?v=23.0.0"><script src="./target-core.js?v=23.0.1"></script><script src="./bosque.js?v=23.0.0"></script><script src="./vale-audio.js?v=23.0.0"></script><script src="./vale-life.js?v=23.0.0"></script><script src="./action-core.js?v=23.0.0"></script><script src="./hero-status.js?v=23.0.0"></script><script src="./save-options.js?v=23.0.0"></script>
+<link rel="stylesheet" href="./vitral.css?v=ajuste-20261221"><link rel="stylesheet" href="./view-fit.css?v=23.0.0"><link rel="stylesheet" href="./build.css?v=23.0.0">
+<link rel="stylesheet" href="./classes.css?v=ajuste-20261221"><link rel="stylesheet" href="./talents.css?v=29.0.0"><link rel="stylesheet" href="./combat.css?v=23.0.1"><link rel="stylesheet" href="./rpg-bag.css?v=2"><link rel="stylesheet" href="./entry.css?v=23.0.0"><script src="./target-core.js?v=23.0.1"></script><script src="./bosque.js?v=23.0.0"></script><script src="./vale-audio.js?v=23.0.0"></script><script src="./vale-life.js?v=23.0.0"></script><script src="./action-core.js?v=23.0.0"></script><script src="./hero-status.js?v=23.0.0"></script><script src="./save-options.js?v=23.0.0"></script>
 <script src="./terrain-config.js?v=23.0.0"></script><script src="./water-model.js?v=27.0.1"></script><script src="./cover.js?v=23.0.0"></script><script src="./map-plan.js?v=23.0.0"></script><script src="./field-model.js?v=23.0.0"></script><link rel="stylesheet" href="./field.css?v=23.0.0"><script src="./town-market.js?v=23.0.0"></script>
 </head>
 <body>
@@ -467,7 +467,7 @@ var W=0,H=0,DPR=1,VWg=1200,VHg=800;
 /* ---------- zoom controlado da câmera (nunca o zoom do navegador) ---------- */
 var ZOOM_LIMITS={world:{min:0.70,max:1.80},room:{min:1.00,max:1.80}};
 var camZoomFactor=1,camZoomTarget=1,roomZoomFactor=1,roomZoomTarget=1;
-function baseCamZoom(){return W<760?(H>W?0.60:0.74):0.82;}
+function baseCamZoom(){if(H<W&&H<520)return 0.56;return W<760?(H>W?0.60:0.74):0.82;}
 function camZoom(){return baseCamZoom()*camZoomFactor;}
 function currentZoomKind(){return (typeof scene!=='undefined'&&scene!=='world')?'room':'world';}
 function zoomBlocked(){
@@ -8801,7 +8801,7 @@ requestAnimationFrame(frame);
 </script>
 <script src="./arms.js?v=26.0.0"></script><script src="./mill-pond.js?v=27.0.1"></script><script src="./signature-art.js?v=3"></script><script src="./vitral.js?v=vitral-hands-magic-2"></script><script src="./ground-light.js?v=25.0.0"></script>
 <script src="./field.js?v=26.0.1"></script><script src="./cabin.js?v=23.0.0"></script><script src="./farm.js?v=23.0.1"></script><script src="./hud-focus.js?v=23.0.0"></script><script src="./controls.js?v=23.0.0"></script><script src="./vault.js?v=25.0.0"></script><script src="./item-icons.js?v=1"></script><script src="./desk.js?v=25.0.1-preview-1"></script><script src="./quick-items.js?v=1"></script><script src="./effects.js?v=vitral-hands-magic-2"></script><script src="./vitral-finish.js?v=23.0.0"></script><script src="./sunstone.js?v=23.0.0"></script><script src="./glasswork.js?v=23.0.0"></script><script src="./mill-bridge.js?v=23.0.0"></script><script src="./flora-motion.js?v=26.0.0"></script><script src="./landscape.js?v=27.0.3"></script><script src="./water-art.js?v=23.0.0"></script>
-<script src="./original-limbs.js?v=vitral-hands-magic-2"></script><script src="./wardrobe-parts.js?v=vitral-2930152"></script><script src="./class-art.js?v=vitral-separate-grips-3"></script><script src="./skill-icons.js?v=28.0.1"></script><script src="./talents.js?v=29.0.0"></script><script src="./classes.js?v=vitral-hands-magic-2"></script><script src="./class-stage.js?v=vitral-separate-grips-3"></script><script src="./class-gallery.js?v=vitral-hands-magic-2"></script><script src="./talent-ui.js?v=29.0.0"></script><script src="./quarry.js?v=25.0.1"></script><script src="./combat-input.js?v=25.0.1"></script>
+<script src="./original-limbs.js?v=vitral-hands-magic-2"></script><script src="./wardrobe-parts.js?v=vitral-2930152"></script><script src="./class-art.js?v=vitral-separate-grips-3"></script><script src="./skill-icons.js?v=28.0.1"></script><script src="./talents.js?v=29.0.0"></script><script src="./classes.js?v=vitral-hands-magic-2"></script><script src="./class-stage.js?v=ajuste-20261221"></script><script src="./class-gallery.js?v=ajuste-20261221"></script><script src="./talent-ui.js?v=29.0.0"></script><script src="./quarry.js?v=25.0.1"></script><script src="./combat-input.js?v=25.0.1"></script>
 </body>
 </html>
 
