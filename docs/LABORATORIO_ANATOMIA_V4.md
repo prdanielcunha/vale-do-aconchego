@@ -34,3 +34,5 @@ Resultado local: 104.832 amostras (2 personagens × 4 direções × pares objeto
 
 ## Inspeção inicial em navegador
 O preview V4 foi aberto no domínio oficial. Kael frontal, armadura Guardião e espada longa, Luna lateral com arco foram inspecionados. Na primeira publicação, a cabeça frontal apresentava uma lacuna no pescoço; revisamos gola, volume do pescoço, junção dos ombros, postura neutra e solas das botas. A matriz de 104.832 amostras foi repetida após a revisão: 0 desvios acima da tolerância. A revisão artística de todos os frames permanece obrigatória.
+
+Exportações ZIP de camadas e atlas de quatro vistas dispararam downloads reais no navegador. A revisão 4.1 usa versão nas URLs de scripts para evitar cache de arquivos antigos após a implantação. A integridade interna dos downloads não foi reaberta no navegador.
