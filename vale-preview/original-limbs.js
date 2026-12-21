@@ -65,12 +65,12 @@
    const side=(-uy*(prefer[0]-px)+ux*(prefer[1]-py))<0?-1:1;
    return [px-uy*h*side,py+ux*h*side];
  }
- function draw(g,img,key,side,socket,preferred,grip,part='limb'){
+ function draw(g,img,key,side,socket,preferred,grip,part='limb',profileFar=false){
    const A=get(img,key,side);if(!A)return false;
    // Shorten the far limb only in screen projection; never narrow its painted armor.
-   const foreshorten=key.endsWith('side')&&side===1?.77:!key.endsWith('side')?.87:.98;
+   const foreshorten=(profileFar||key.endsWith('side')&&side===1)?.77:!key.endsWith('side')?.87:.98;
    const e=elbow(socket,grip,preferred,A.L*foreshorten,A.K*foreshorten);
-   const width=side===1&&key.endsWith('side')?.92:1;
+   const width=(profileFar||side===1&&key.endsWith('side'))?.92:1;
    if(part==='limb'){affine(g,A.upper,A.a,A.b,socket,e,width);affine(g,A.brace,A.b,A.c,e,grip,width);}
    if(part==='hand'){
      // Same matrix as the forearm. The one glove goes above the prop, at the same wrist.
