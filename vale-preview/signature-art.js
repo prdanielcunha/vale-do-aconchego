@@ -25,19 +25,22 @@ function resolvePieces(pieces,rig,dir){
  if(selected.get('mainHand')?.hands===2&&selected.has('offHand')){rejected.push({id:selected.get('offHand').id,errors:['two-handed weapon conflict']});selected.delete('offHand');}
  return {chosen:[...selected.values()].map(p=>({piece:p,frame:p.views?.[directionView(dir)]||null})),rejected};
 }
-const treeVariant=(x,y)=>{const n=((Math.imul(Math.floor(x),73856093)^Math.imul(Math.floor(y),19349663))>>>0)%10;return n===0?'flower':n===1||n===2?'vitral':null;};
+// No unapproved tree variants in the playable art direction.
+const treeVariant=()=>null;
+const GRID=Object.freeze({dx:64,dy:54,origin:Object.freeze([58,35])});
+const terrainEdgeColors=Object.freeze({dirt:['#e2c38b','#80613e'],stone:['#f7dfb4','#8d7259'],soil:['#c69767','#4d3029'],wetSoil:['#986d58','#392b33']});
 const enabledFromSearch=s=>/(?:^|[?&])vitral=signature(?:&|$)/.test(s);
-const core={views,slots,directionView,validatePiece,placement,resolvePieces,treeVariant,enabledFromSearch};
+const core={views,slots,directionView,validatePiece,placement,resolvePieces,treeVariant,enabledFromSearch,GRID,terrainEdgeColors};
 if(typeof module==='object'&&module.exports)module.exports=core;
 if(!root||!root.document)return;
 root.ValeSignatureCore=core;
 const enabled=!/(?:^|[?&])vitral=legacy(?:&|$)/.test(root.location.search),images={},listeners=[];
 function load(name,src,cb){const img=new root.Image();images[name]=img;img.onload=()=>{if(cb)cb();};img.src=src;}
 const ready=k=>images[k]?.complete&&images[k].naturalWidth>0;
-if(enabled){load('grass','./art-v2/pilot/grass-vitral-192.png',()=>{for(const cb of listeners.splice(0))cb();});load('flower','./art-v2/pilot/arvore-flor-branca.png');load('vitral','./art-v2/pilot/arvore-vitral.png');}
-function ground(g,w,h){if(!enabled||!ready('grass'))return false;const pat=g.createPattern(images.grass,'repeat');if(!pat)return false;g.save();g.globalAlpha=.40;g.fillStyle=pat;g.fillRect(0,0,w,h);g.restore();return true;}
+if(enabled)load('grass','./art-v2/pilot/grass-vitral-192.png',()=>{for(const cb of listeners.splice(0))cb();});
+function ground(g,w,h){if(!enabled||!ready('grass'))return false;const pat=g.createPattern(images.grass,'repeat');if(!pat)return false;g.save();g.globalAlpha=.20;g.fillStyle=pat;g.fillRect(0,0,w,h);g.restore();return true;}
 function onGroundReady(cb){if(enabled&&!ready('grass'))listeners.push(cb);}
-function tree(g,sx,sy,w,h,x,y){const k=enabled&&treeVariant(x,y);if(!k||!ready(k))return false;const img=images[k],width=Math.min(w,h*img.naturalWidth/img.naturalHeight),height=width*img.naturalHeight/img.naturalWidth;g.drawImage(img,sx-width/2,sy-height,width,height);return true;}
+function tileEdge(g,x,y,kind,w=GRID.dx-4,h=GRID.dy-4){if(!enabled||!terrainEdgeColors[kind])return false;const [light,dark]=terrainEdgeColors[kind],a=x-w/2,b=y-h/2;g.save();g.globalAlpha=.55;g.fillStyle=light;g.fillRect(a+3,b,w-6,1);g.fillRect(a,b+3,1,h-6);g.fillStyle=dark;g.fillRect(a+3,b+h-1,w-6,1);g.fillRect(a+w-1,b+3,1,h-6);g.restore();return true;}
 function heroShadow(g,x,y,s){if(!enabled||!Number.isFinite(s)||s<=0)return false;g.save();g.translate(x,y);g.scale(23*s,7*s);const grad=g.createRadialGradient(0,0,0,0,0,1);grad.addColorStop(0,'#211c2e73');grad.addColorStop(.4,'#29253359');grad.addColorStop(1,'#29253300');g.fillStyle=grad;g.fillRect(-1,-1,2,2);g.restore();return true;}
-root.ValeSignature={enabled,ground,onGroundReady,tree,heroShadow};
+root.ValeSignature={enabled,ground,onGroundReady,tileEdge,heroShadow};
 })(typeof window==='object'?window:null);
