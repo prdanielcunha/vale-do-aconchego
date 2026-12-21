@@ -135,6 +135,46 @@
         "medir pivôs/escala e guardar offsets",
         "testar no motor em preview"
       ]
+    },
+    {
+      "file": "04-kael-luna-cinco-classes.png",
+      "kind": "assembled-concept-only",
+      "description": "Comparativo visual Kael e Luna nas cinco classes, não sprite de runtime. Armas e vestes inspiradas no lote, proporções ainda a calibrar.",
+      "sha": "99f7f45023422bebd5bf03eb183f2c78b238bdb9",
+      "image": {
+        "w": 1983,
+        "h": 793,
+        "type": 6,
+        "depth": 8,
+        "alphaCounts": [
+          808460,
+          761423,
+          2636
+        ],
+        "edgeAlphaCounts": [
+          5479,
+          69,
+          0
+        ],
+        "samples": {
+          "0,0": 0,
+          "991,0": 0,
+          "1982,0": 0,
+          "0,396": 0,
+          "991,396": 0,
+          "1982,396": 0,
+          "0,792": 0,
+          "991,792": 0,
+          "1982,792": 0
+        }
+      },
+      "status": "draft",
+      "requires": [
+        "não usar montagem como asset de jogo",
+        "comparar identidade com WebP canônico",
+        "verificar mãos, contorno e diferenças de escala",
+        "encaixar cada peça no rig"
+      ]
     }
   ],
   "rules": {

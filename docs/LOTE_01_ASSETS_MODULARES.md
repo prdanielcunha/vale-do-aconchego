@@ -11,6 +11,8 @@ Usar Kael e Luna com roupa interna opaca de linho creme, ajustada ao corpo, curt
 - [03 — Peças de cenário](../vale-do-aconchego/art-v2/candidates/lote-01/03-cenario-modular.png)
 Inspeção dos bytes: PNG RGBA, há pixels de alfa zero e pixels parcialmente transparentes, inclusive bordas. Produzidos em pranchas, não peças já recortadas. A prancha cenário tem resíduos cromáticos em certas bordas; todas exigem checagem sobre preto e branco. Grama e água precisam ser verdadeiramente seamless e tiles opacos por natureza (alpha apenas onde máscara ou transição exige). Não confundir fundo transparente com textura de tile.
 
+- [04 — Comparativo visual das cinco classes Kael/Luna](../vale-do-aconchego/art-v2/candidates/lote-01/04-kael-luna-cinco-classes.png) — montagem conceitual, não sprite runtime. A prancha mostra as dez aparências, não dispensa rig e peças individuais.
+
 ## Catálogo de produção de personagens (Kael e Luna)
 Para cada classe e cada aparência: 3 vistas por peça, espelho permitido por item, máscara de oclusão e encaixes; validar idle, passo, ataque e esquiva. Priorizar peças universais apenas quando comprovadamente compatíveis com os dois rigs. Frente/lado/costas não podem mudar proporções ou mãos.
 - Guardião: diadema solar, torso reforçado, ombros, braceletes/luvas, calça/saia de placas, botas, capa, espada longa, escudo solar.
