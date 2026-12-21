@@ -12,3 +12,6 @@ A propriedade opcional `wardrobeParts` no save VALE4 é validada contra o catál
 ## Testes
 - `node --test vale-preview/tests/wardrobe-parts.test.cjs`: 4/4 testes, todos os IDs de armadura, validação de propriedade/slots, preservação de alpha/rosto/pele/cristais, hooks de movimento e save.
 - 22/22 testes de regressão do jogo executados contra o código do preview recuperado; os dois testes de vault foram adaptados ao namespace já existente do preview (sem mudança do teste oficial). Não se trata de uma validação artística completa.
+
+## Validação no Chrome (21/12/2026)
+Na primeira execução via HTMLPreview, Canvas bloqueou leitura dos pixels cross-origin e o personagem não apareceu. O commit 210f11baa26d2c9649cc50d0cdde972e6e95d3cc configura `crossOrigin=anonymous` antes de carregar as seis imagens originais. Após correção, Kael apareceu no seletor, Luna Guardiã no mapa; a armadura de couro foi equipada, o guarda-roupa mostrou os sete controles, botas e capa Fazendeiro foram selecionadas, defesa permaneceu 2 e dano 16. Luna deslocou-se e ativou Impacto de Escudo (cooldown e mana), sem novo erro Canvas. Salvamento acionado e reabertura do álbum manteve as duas escolhas. 26 testes repetidos após correção, aprovados. Não foram visualmente verificados todos os frames de todos os conjuntos, classes e ações; não aprovar para produção com base apenas nisso.
