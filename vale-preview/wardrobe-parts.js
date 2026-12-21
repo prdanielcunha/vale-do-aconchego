@@ -34,6 +34,11 @@ function resolve(equipment,raw,owned,catalog){
  const overrides=sanitize(raw,owned,catalog);
  return Object.fromEntries(slots.map(s=>[s,overrides[s]||base]));
 }
+const classWeapons=Object.freeze({guard:['espada','espadaCristal'],rogue:['adaga','adagaQuartzo'],ranger:['arco','arcoFloresta'],mage:['cajado','cajadoAurora'],weaver:['cajado','cajadoAurora']});
+function compatibleWeapon(id,key){return !id||!!classWeapons[id]?.includes(key)}
+function chooseWeapon(id,desired,actual,owned,catalog){
+ return compatibleWeapon(id,desired)&&own(catalog,desired)&&catalog[desired].slot==='weapon'&&own(owned,desired)&&owned[desired]?desired:actual;
+}
 function signature(parts){return slots.map(s=>parts?.[s]||'').join('|')}
 function style(parts,fallback){return profiles[parts?.chest]?.style||fallback}
 const hex=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));
@@ -161,6 +166,6 @@ function drawHeadwear(c,w,h,o,pose){
 
  c.restore();return true;
 }
-const api={slots,allSlots,labels,profiles,validArmor,sanitize,resolve,signature,style,partAt,recolorPixels,tint,drawHeadwear};
+const api={slots,allSlots,labels,profiles,validArmor,sanitize,resolve,signature,style,compatibleWeapon,chooseWeapon,partAt,recolorPixels,tint,drawHeadwear};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.ValeWardrobeParts=api;
 })(typeof window==='object'?window:globalThis);

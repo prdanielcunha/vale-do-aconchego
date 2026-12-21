@@ -32,3 +32,14 @@ test('actual preview hooks use same animation source and persist validated appea
  assert.match(html,/wardrobeParts:wardrobeParts/);assert.match(html,/sanitize\(d\.wardrobeParts,ownedEquip,EQUIP\)/);assert.match(html,/data-wardrobe-part/);
  assert.match(html,/function totalDef\(\)\{\s*return Math\.round\(\(EQUIP\[equip\.armor\]/);
 });
+test('class-compatible visual weapon honors only owned skins; gameplay weapon remains separate',()=>{
+ const owned={espadaCristal:{},adagaQuartzo:{},arcoFloresta:{},cajadoAurora:{},martelo:{}};
+ for(const [id,base,variant] of [['guard','espada','espadaCristal'],['rogue','adaga','adagaQuartzo'],['ranger','arco','arcoFloresta'],['mage','cajado','cajadoAurora'],['weaver','cajado','cajadoAurora']]){
+  assert.equal(P.chooseWeapon(id,variant,base,owned,catalog),variant);
+  assert.equal(P.chooseWeapon(id,variant,base,{},catalog),base);
+  assert.equal(P.chooseWeapon(id,'martelo',base,owned,catalog),base);
+ }
+ assert.equal(P.chooseWeapon('mage','__proto__','cajado',owned,catalog),'cajado');
+ assert.match(html,/chooseWeapon\(window\.ValeClasses\.id,transmog\.weapon,window\.ValeClasses\.weapon\(\)/);
+ assert.match(html,/function weaponDmgBonus\(\)\{const w=window\.ValeClasses\?\.weapon\(\)\|\|equip\.weapon/);
+});

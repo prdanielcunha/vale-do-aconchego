@@ -178,15 +178,21 @@
    if(active)removeDust(g,c.width,c.height);
    versions.set(variant,c);return c;
  }
+ // Same original grip, blade outline and animation; owned upgrade changes material.
+ function weaponPalette(id,key,outfit){
+   const L=palette(id,outfit);
+   const variants={espadaCristal:{blade:'#a68ce2',edge:'#7656ba',bladeLight:'#f5e7ff',weaponGem:'#e6c5ff'},adagaQuartzo:{blade:'#a077cb',bladeLight:'#f2d9ff',weaponGem:'#bba0ff'},arcoFloresta:{wood:'#547749',trim:'#c7e9a5',grip:'#41633d'},cajadoAurora:{wood:'#c69a43',trim:'#ffe1a2',gem:'#fff1ab'}};
+   return {...L,...variants[key]};
+ }
  function steel(g,p,angle,L){
    g.save();g.translate(...p);g.rotate(angle);
    poly(g,[[-4,18],[-5,-9],[5,-9],[5,18],[0,24]],'#936849',L.dark,2.7);
    for(let j=0;j<3;j++)line(g,[[-3,7+4*j],[3,5+4*j]],'#edbf84',1.5);
    poly(g,[[-18,-9],[-13,-19],[-5,-16],[0,-20],[6,-16],[14,-19],[19,-10],[10,-7],[-10,-7]],'#d9a55c',L.dark,2.9);
-   poly(g,[[-9,-17],[-10,-78],[-6,-99],[0,-114],[8,-96],[12,-77],[10,-18]],'#8bb8cc',L.dark,3.1);
-   poly(g,[[0,-109],[0,-25],[-7,-21],[-7,-77],[-4,-97]],'#f0fcfa');
-   poly(g,[[1,-108],[8,-94],[10,-77],[8,-22],[1,-25]],'#6d97b6');
-   poly(g,[[0,-53],[6,-42],[0,-23],[-6,-41]],'#a5e9e5','#578b9c',1.9);
+   poly(g,[[-9,-17],[-10,-78],[-6,-99],[0,-114],[8,-96],[12,-77],[10,-18]],L.blade||'#8bb8cc',L.dark,3.1);
+   poly(g,[[0,-109],[0,-25],[-7,-21],[-7,-77],[-4,-97]],L.bladeLight||'#f0fcfa');
+   poly(g,[[1,-108],[8,-94],[10,-77],[8,-22],[1,-25]],L.edge||'#6d97b6');
+   poly(g,[[0,-53],[6,-42],[0,-23],[-6,-41]],L.weaponGem||'#a5e9e5','#578b9c',1.9);
    poly(g,[[0,-19],[6,-12],[0,-7],[-6,-12]],'#baf7e8','#8b6547',1.7);
    g.restore();
  }
@@ -200,14 +206,14 @@
    line(g,[[-18,-19],[-20,-2],[-16,8]],'#ffefbd',2);
    g.restore();
  }
- function bowShape(g,p,pull,arrow,pointRight=true,angle=0,squeeze=1){
+ function bowShape(g,p,pull,arrow,pointRight=true,angle=0,squeeze=1,L={}){
    g.save();g.translate(...p);g.rotate(angle);g.scale(squeeze,1);if(!pointRight)g.scale(-1,1);
    const t=-43,b=43,nock=[-12-pull*29,-1];
    g.beginPath();g.moveTo(-11,t);g.bezierCurveTo(0,-36,13,-13,6,0);g.bezierCurveTo(13,14,0,36,-11,b);
-   g.strokeStyle='#302b31';g.lineWidth=9;g.stroke();g.strokeStyle='#a16a42';g.lineWidth=5.9;g.stroke();
-   g.strokeStyle='#ffd290';g.lineWidth=2.5;g.stroke();
+   g.strokeStyle='#302b31';g.lineWidth=9;g.stroke();g.strokeStyle=L.wood||'#a16a42';g.lineWidth=5.9;g.stroke();
+   g.strokeStyle=L.trim||'#ffd290';g.lineWidth=2.5;g.stroke();
    line(g,[[-11,t],nock,[-11,b]],'#fff1ce',1.65);
-   poly(g,[[0,-9],[9,-8],[11,8],[3,10]],'#805242','#301f2b',2);
+   poly(g,[[0,-9],[9,-8],[11,8],[3,10]],L.grip||'#805242','#301f2b',2);
    if(arrow){
      line(g,[[nock[0]-6,-1],[33,-1]],'#3b2829',3.3);
      line(g,[[nock[0]-5,-2],[32,-2]],'#d7ab68',1.7);
@@ -218,8 +224,8 @@
  }
  function staff(g,p,angle,L,glow){
    g.save();g.translate(...p);g.rotate(angle);
-   poly(g,[[-4,49],[-4,-43],[4,-45],[4,49],[0,57]],'#99664a','#362b37',3);
-   line(g,[[1,-29],[1,48]],'#d5a56e',2);
+   poly(g,[[-4,49],[-4,-43],[4,-45],[4,49],[0,57]],L.wood||'#99664a','#362b37',3);
+   line(g,[[1,-29],[1,48]],L.trim||'#d5a56e',2);
    poly(g,[[-9,-40],[0,-54],[12,-42],[8,-26],[-7,-25]],'#ad8853','#443641',3);
    poly(g,[[-6,-47],[1,-62],[11,-51],[8,-41],[0,-35],[-7,-41]],L.gem,L.dark,2.7);
    poly(g,[[1,-59],[8,-51],[0,-44],[-5,-47]],'#f0f9ed');
@@ -231,10 +237,10 @@
    poly(g,[[-4,14],[-5,-11],[4,-11],[4,13],[0,18]],'#704f65','#2b2235',2.6);
    line(g,[[-3,5],[3,1],[-3,0],[3,-5]],'#bc93a8',1.8);
    poly(g,[[-11,-8],[-15,-16],[-6,-14],[2,-19],[9,-13],[13,-14],[9,-7]],'#b38bae','#2b2235',2.8);
-   poly(g,[[-6,-14],[-9,-30],[-5,-46],[10,-62],[19,-67],[11,-50],[6,-28],[5,-15]],'#9a9bc5','#30223b',3.1);
-   poly(g,[[19,-67],[7,-47],[1,-29],[2,-17],[-5,-20],[-5,-31],[-1,-47]],'#eadbeb');
+   poly(g,[[-6,-14],[-9,-30],[-5,-46],[10,-62],[19,-67],[11,-50],[6,-28],[5,-15]],L.blade||'#9a9bc5','#30223b',3.1);
+   poly(g,[[19,-67],[7,-47],[1,-29],[2,-17],[-5,-20],[-5,-31],[-1,-47]],L.bladeLight||'#eadbeb');
    line(g,[[4,-27],[6,-39],[11,-50]],'#ef9ed5',1.9);
-   poly(g,[[0,-16],[5,-11],[0,-7],[-5,-11]],'#ffc9de','#5f3e5e',1.6);
+   poly(g,[[0,-16],[5,-11],[0,-7],[-5,-11]],L.weaponGem||'#ffc9de','#5f3e5e',1.6);
    g.restore();
  }
  function phase(cast){
@@ -244,7 +250,7 @@
    return {draw:e<release?ease(e/release):Math.max(0,1-(e-release)/.035),follow:e>release?ease(clamp((e-release)/(d-release))):0,active:true,shot:e>=release};
  }
  function paint(g,w,h,o,key,id,layer='front',source){
-   const k=refs[key];if(!k||!gems[id])return;const L=palette(id,o.outfit);
+   const k=refs[key];if(!k||!gems[id])return;const L=weaponPalette(id,o.equip?.weapon,o.outfit);
    
    const pose=key.split('-').at(-1),mirror=o.dir==='left',u=h/340,m=phase(o.cast),t=m.draw;
    const moving=o.moving&&!o.cast;
@@ -253,13 +259,24 @@
    const bob=moving?Math.sin(o.walk||0)*3.7:0;
    const limb=(a,b,c,far=false,part='limb')=>window.ValeOriginalLimbs?.draw(g,source,key,far?1:0,a,b,c,part);
    const hand=(p,a,b,far=false)=>limb(a,b,p,far,'hand');
+   // Rear resting pose already contains both painted arms. Do not cut and
+   // reassemble them merely to show a held item: use the original wrist anchors.
+   if(back&&!m.active&&id!=='ranger'){
+     const grips=key.startsWith('luna')?[[128,221],[17,221]]:[[156,242],[19,242]];
+     if(layer==='front'){
+       if(id==='guard'){shield(g,grips[1],L);steel(g,grips[0],.24,L);}
+       else if(id==='rogue')dagger(g,grips[0],2.82,L);
+       else staff(g,grips[0],.10,L,0);
+     }
+     g.restore();return;
+   }
    if(id==='guard'){
      const p=[n[0]+14+t*29,n[1]+40-t*39+m.follow*19],q=[f[0]-5+t*10,f[1]+38-t*17];
      const shieldCast=o.cast?.visualKind==='shield',e=[n[0]+9,p[1]+13],ef=[f[0]-8,f[1]+25];
      if(layer==='rear'){
-       if(side||back){limb(f,ef,q,true);if(!shieldCast){shield(g,q,L);hand(q,f,ef,true);}}
+       if(side||back){limb(f,ef,q,true);if(!shieldCast)shield(g,q,L);hand(q,f,ef,true);}
      }else{
-       if(!side&&!back){limb(f,ef,q,true);if(!shieldCast){shield(g,q,L);hand(q,f,ef,true);}}
+       if(!side&&!back){limb(f,ef,q,true);if(!shieldCast)shield(g,q,L);hand(q,f,ef,true);}
        limb(n,e,p);
        if(shieldCast){shield(g,p,L);hand(p,n,e);}
        else{steel(g,p,m.active?-.62+t*.21+m.follow*1.94:side?.49:.63,L);hand(p,n,e);}
@@ -276,10 +293,10 @@
      }
      if(!m.active||o.cast?.visualKind==='stride'){
        if(layer==='rear'){g.restore();return;}
-       if(pose==='back') bowShape(g,[q0[0]-18,q0[1]+5+bob],0,false,true,-.47,.88);
+       if(pose==='back') bowShape(g,[q0[0]-18,q0[1]+5+bob],0,false,true,-.47,.88,L);
        else{
          const p=[n[0]+21,n[1]+70+bob],e=[n[0]-2,p[1]-19];
-         limb(n,e,p);bowShape(g,p,0,false,true,.27,.91);hand(p,n,e);
+         limb(n,e,p);bowShape(g,p,0,false,true,.27,.91,L);hand(p,n,e);
        }
      }else{
        const angle=side?.13:back?-.85:.83,squeeze=side?1:.74;
@@ -294,7 +311,7 @@
          if(!side&&!back)limb(f,rearElbow,pulled,true);
          const elbow=[mix(n[0],p[0],.49),p[1]+(1-t)*11+12];
          limb(n,elbow,p);
-         bowShape(g,p,t,!m.shot,true,angle,squeeze);
+         bowShape(g,p,t,!m.shot,true,angle,squeeze,L);
          hand(p,n,elbow);hand(pulled,f,rearElbow,true);
        }
 
@@ -312,6 +329,6 @@
    }
    g.restore();
  }
- window.ValeClassArt={base,paint,phase};
+ window.ValeClassArt={base,paint,phase,weaponPalette};
 })();
 
