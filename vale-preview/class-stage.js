@@ -54,11 +54,12 @@
    const ranged=['arrow','precise','repel','spark','orb','seed','thread'].includes(f);
    const ally=f==='bond'||f==='circle';
    const close=['blade','knife','shadow','rush','shield','taunt'].includes(f);
-   const tx=close?w*.69:w*.80, y=h*.85, s=h/132;
+   const leftTarget=(id==='guard'&&f==='blade')||(id==='rogue'&&f==='knife')||(['mage','weaver'].includes(id)&&ranged);
+   const tx=leftTarget?w*(ranged?.18:.27):close?w*.73:w*.80, y=h*.85, s=h/132;
    const boost=f==='rush'?47*ease((time-(move?.release||0))/.12):f==='stride'? -34*ease((time-(move?.release||0))/.13):0;
    const settle=age>=0?1-ease((time-move.duration)/.36):0;
    const step=f==='shield'&&on?18*ease(time/Math.max(.001,move.release))*(1-ease((time-move.release)/Math.max(.001,move.duration-move.release))):0;
-   const x=w*(.50+((close?.45:.37)-.50)*settle)+(on?boost:0)+step;
+   const x=w*(.50+((id==='guard'||id==='rogue'?.50:leftTarget?.55:close?.45:.37)-.50)*settle)+(on?boost:0)+step;
    const after=on&&time>=move.release;
    const p=after?Math.max(0,(time-move.release)/(ranged?.38:.44)):0;
    const a=Math.max(0,1-p);
@@ -72,11 +73,12 @@
    }
    if(after&&f==='veil'){g.save();g.globalAlpha=.42+Math.min(1,p)*.35;}
    const cast=real?{...move,name:move.kind,elapsed:time,dir:{x:1,y:0}}:null;
-   actor(g,x,y,s,{...look,dir:age>=0||id==='ranger'?'right':'down',face:1,moving:false,sword:true,avatarPreview:true,previewClass:id,cast,equip});
+   const facing=id==='ranger'?'right':'down';
+   actor(g,x,y,s,{...look,dir:facing,face:1,moving:false,sword:true,avatarPreview:true,previewClass:id,cast,equip});
    if(after&&f==='veil')g.restore();
    if(!after||p>=1)return;
    const FX=window.ValeFX;
-   const anchor=window.ValeClassArt?.socket(id,look.gender,'right',{...move,elapsed:move.release},102*s);
+   const anchor=window.ValeClassArt?.socket(id,look.gender,facing,{...move,elapsed:move.release},102*s);
    if(ranged){
      const from=x+(anchor?.x??55),py=y+(anchor?.y??-122);
      const q=Math.min(1,p*1.6),px=from+(tx-from)*q,yy=py+(y-55-py)*q;
@@ -109,7 +111,7 @@
      g.restore();if(contact)sigil(g,tx-3,y-54,10+p*15,c,a);
    }else{
      g.save();g.globalAlpha=a;g.strokeStyle=c;g.lineWidth=3.5;g.lineCap='round';
-     g.beginPath();g.ellipse(x+18,y-91,f==='shield'?66:92,21+p*12,-.30,-1.35,.98+p*.38);g.stroke();
+     g.beginPath();g.ellipse(x+(leftTarget?-45:18),y-91, id==='guard'?47:92,21+p*12,leftTarget?.30:-.30,leftTarget?2.1:-1.35,leftTarget?4.35:.98+p*.38);g.stroke();
      if(f==='shadow'||f==='rush'){g.beginPath();g.ellipse(x+19,y-77,79,15,-.34,-1.35,.81);g.stroke();}
      g.restore();if(contact)sigil(g,tx-3,y-54,10+p*15,c,a);
    }
