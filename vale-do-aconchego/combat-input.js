@@ -3,19 +3,21 @@
  const A=ValeAim,wrap=$('wrap'),lock=document.createElement('button');
  lock.id='combatLock';lock.type='button';lock.hidden=true;lock.textContent='◎';
  lock.setAttribute('aria-label','Trocar alvo; pressione para liberar');
- wrap.append(lock);
- let selected=null,aiming=null,tap=null,frameView=null,lockTimer=null,didHold=false,nextMessage=0,walk=null;
+ const clear=document.createElement('button');clear.id='combatClear';clear.type='button';clear.hidden=true;clear.textContent='×';clear.setAttribute('aria-label','Liberar alvo');wrap.append(lock,clear);
+ let explicit=false,selected=null,aiming=null,tap=null,frameView=null,lockTimer=null,didHold=false,nextMessage=0,walk=null;
  const enabled=()=>state==='play'&&scene==='world'&&!dialogOpen&&!panelOpen&&!menuOpen&&!decorMode&&!window.ValeDesk?.isOpen()&&!window.ValeField?.active;
  const enemies=()=>slimes.concat(!boss.dead&&boss.awake?[boss]:[]).filter(A.alive);
  const blocked=e=>!!coverBetween(player.x,player.y,e.x,e.y,true);
  const shown=(e,m=56)=>frameView&&e.x>=frameView.x-m&&e.x<=frameView.x+frameView.w+m&&e.y>=frameView.y-m&&e.y<=frameView.y+frameView.h+m;
  const inRange=e=>A.near(player,e)<710;
- function usable(){return A.alive(selected)&&inRange(selected)?selected:null;}
- function mark(e){walk=null;selected=e||null;lock.setAttribute('aria-pressed',selected?'true':'false');lock.title=selected?'Alvo fixado · toque para trocar, segure para liberar':'Fixar alvo';}
+ function usable(kind=weaponAction()){return A.retain(kind,player,enemies(),selected,e=>shown(e,14))?selected:null;}
+ function mark(e,manual=false){walk=null;selected=e||null;explicit=!!(selected&&manual);lock.setAttribute('aria-pressed',selected?'true':'false');lock.title=selected?'Alvo selecionado · toque para trocar':'Selecionar alvo próximo';clear.hidden=!selected||!enabled();}
+ clear.onclick=()=>mark(null);
  function cycle(){
    if(!enabled())return;
-   const ordered=enemies().filter(e=>inRange(e)&&shown(e)&&!blocked(e)).sort((a,b)=>A.near(player,a)-A.near(player,b));
-   const i=ordered.indexOf(usable());mark(ordered.length?ordered[(i+1)%ordered.length]:null);
+   const kind=weaponAction(),list=enemies();
+   const ordered=list.filter(e=>A.retain(kind,player,list,e,m=>shown(m,14))&&!blocked(e)).sort((a,b)=>Number(A.status(kind,player,a,blocked)!=='clear')-Number(A.status(kind,player,b,blocked)!=='clear')||A.near(player,a)-A.near(player,b));
+   const i=ordered.indexOf(usable(kind));mark(ordered.length&&!(ordered.length===1&&i===0)?ordered[(i+1)%ordered.length]:null,true);
  }
  function say(t){
    if(tGlobal>=nextMessage){toast(t,1250);nextMessage=tGlobal+.72;}
@@ -29,23 +31,18 @@
    const aim=currentAim();
    if(!A.directional(kind))return aim;
    if(manual)return A.dir(manual.x,manual.y,aim);
-   const e=usable()||available().find(e=>A.hostile(e)&&A.near(player,e)<=A.ranges[kind]+32&&!blocked(e));
+   const old=usable(kind),list=available();
+   const e=A.selectAttack(kind,player,list.filter(m=>m===old||A.hostile(m)),aim,{selected:old,manual:explicit,visible:m=>shown(m,14),blocked});
    // Skills never enter the selection or approach state. The projectile can miss or meet cover.
-   return e?A.dir(e.x-player.x,e.y-player.y,aim):aim;
+   return e&&A.status(kind,player,e,blocked)==='clear'?A.dir(e.x-player.x,e.y-player.y,aim):aim;
  }
  function basic(kind,manual){
    if(!enabled())return null;
    if(manual){walk=null;return A.dir(manual.x,manual.y,currentAim());}
-   if(selected&&!usable())mark(null);
-   let e=usable();
-   if(!e){
-     const list=available().filter(m=>!blocked(m));
-     const threatening=list.find(A.hostile);
-     e=threatening||list[0];
-     if(!e){say('Nenhum inimigo por perto.');return null;}
-     mark(e);
-     if(!threatening){say('Alvo selecionado. Toque de novo para atacar.');return null;}
-   }
+   const old=usable(kind),had=!!selected;
+   const e=A.selectAttack(kind,player,enemies(),currentAim(),{selected:old,manual:explicit,visible:m=>shown(m,14),blocked});
+   if(!e){if(selected)mark(null);say('Nenhum inimigo por perto.');return null;}
+   if(e!==old){mark(e);if(!had&&!A.hostile(e)){say('Alvo selecionado. Toque de novo para atacar.');return null;}}
    const state=A.status(kind,player,e,blocked);
    if(state==='cover'){walk=null;say('Alvo atrás de um obstáculo.');return null;}
    if(state==='range'){
@@ -101,7 +98,8 @@
      if(s<score){best=mob;score=s;}
    }
    if(window.ValeClasses?.tap(p))return;
-   if(best)mark(best===selected?null:best);
+   if(best&&A.retain(weaponAction(),player,enemies(),best,m=>shown(m,14)))mark(best===selected?null:best,true);
+   else if(selected)mark(null);
  });
  lock.addEventListener('pointerdown',e=>{
    if(e.button!==0)return;didHold=false;
@@ -141,11 +139,11 @@
  function removeAim(){if(aiming){aiming.b.classList.remove('aiming');aiming=null;wrap.classList.remove('combat-aiming');}}
  addEventListener('blur',()=>{removeAim();cancelWalk();endLock();tap=null;});
  function tick(){
-   if(state!=='play'||scene!=='world'){mark(null);removeAim();lock.hidden=true;return;}
+   if(state!=='play'||scene!=='world'){mark(null);removeAim();lock.hidden=true;clear.hidden=true;return;}
    if(selected&&!usable())mark(null);
    if(!enabled())removeAim();
    const next=!enabled()||(!selected&&!enemies().some(e=>shown(e)&&A.near(e,player)<335));
-   if(lock.hidden!==next)lock.hidden=next;
+   if(lock.hidden!==next)lock.hidden=next;clear.hidden=next||!selected;
  }
  function draw(g,ox,oy,w,h){
    frameView={x:ox,y:oy,w,h};
@@ -174,5 +172,5 @@
    }
    g.restore();
  }
- window.ValeCombat={choose,basic,drive,checkStep,cancelWalk,draw,tick,cycle};
+ window.ValeCombat={choose,basic,drive,checkStep,cancelWalk,draw,tick,cycle,clear:()=>mark(null),target:()=>usable()};
 })();

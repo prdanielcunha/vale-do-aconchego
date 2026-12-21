@@ -7,7 +7,7 @@
   const prefs=ValeOptions.create({getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)});
   let options=prefs.read(), lastWrite=Date.now(), stopping=false;
   muted=options.muted;updateSoundBtns();document.body.dataset.hudStyle=options.hud;
-  let current=null, pane='', from=null, tab='farm', message='', feedId=null;
+  let current=null, pane='', from=null, tab='farm', message='', feedId=null, selectedItem=null;
   const modal=document.createElement('dialog');
   modal.id='valeDesk';modal.setAttribute('aria-labelledby','deskTitle');
   document.body.append(modal);
@@ -131,6 +131,7 @@
   }
   let lastHUD='';
   function syncHUD(){
+    window.ValeQuickItems?.sync();
     const hidden=state!=='play'||panelOpen||dialogOpen||menuOpen||decorMode;
     const sig=String(hidden)+'/'+menuOpen;
     if(sig!==lastHUD){$('hudRail').hidden=hidden&&!menuOpen;lastHUD=sig;}
@@ -246,7 +247,7 @@
       el('p','','Vida '+Math.ceil(player.hp)+'/'+player.maxHp+' · Mana '+Math.ceil(mana)+'/100 · Energia '+Math.ceil(energy)+'/'+energyMax));
     body.append(balance,nav);
     const rows=[];
-    const add=(icon,name,desc,n,action=null)=>{if(n>0)rows.push({icon,name,desc,n,action});};
+    const add=(icon,name,desc,n,action=null,key=null)=>{if(n>0)rows.push({icon,name,desc,n,action,key:key||action?.id?.replace(/^(seed|potion|wear)-/,(_,s)=>(s==='wear'?'gear':s)+':')||name});};
     function apply(id,fn,msg){
       const before=modal.scrollTop;fn();updateHUD();
       message=msg;draw();
@@ -268,14 +269,14 @@
           id:'seed-'+id,label:selectedSeed===id?'Selecionada':'Selecionar',disabled:selectedSeed===id,active:selectedSeed===id,
           run:()=>apply('seed-'+id,()=>{selectedSeed=id;},c.name+' será usada no próximo plantio.')
         });
-        add(cropIcons[id],c.name,'Colheita. Venda na vendinha da Lina.',harvest[id]);
+        add(cropIcons[id],c.name,'Colheita. Venda na vendinha da Lina.',harvest[id],null,'crop:'+id);
       }
-      for(const [id,f] of Object.entries(ValeWaters.fish))add('◇',f.name,'Peixe do vale. A Lina paga '+f.price+' moedas por unidade.',ValeField.stock[id]||0);
+      for(const [id,f] of Object.entries(ValeWaters.fish))add('◇',f.name,'Peixe do vale. A Lina paga '+f.price+' moedas por unidade.',ValeField.stock[id]||0,null,'fish:'+id);
     }else if(tab==='materials'){
-      for(const [k,v] of Object.entries(MAT_INFO))add(v.icon,v.name,materialDesc[k]||'Material de fabricação.',mats[k]);
-      add('✦','Essência','Use para fabricar poções.',essence);
-      add('✧','Essência Aurora','Use no treinamento de Luminhos.',essenceAurora);
-      add('◆','Pedra de Habilidade','Melhora habilidades dos Luminhos no álbum.',skillStones);
+      for(const [k,v] of Object.entries(MAT_INFO))add(v.icon,v.name,materialDesc[k]||'Material de fabricação.',mats[k],null,'mat:'+k);
+      add('✦','Essência','Use para fabricar poções.',essence,null,'essence');
+      add('✧','Essência Aurora','Use no treinamento de Luminhos.',essenceAurora,null,'essenceAurora');
+      add('◆','Pedra de Habilidade','Melhora habilidades dos Luminhos no álbum.',skillStones,null,'skillStones');
     }else if(tab==='supplies'){
       for(const [k,v] of Object.entries(POTIONS)){
         const why=potionWhy(k);
@@ -322,6 +323,21 @@
       add('🏮','Lampião de Cristal','Afasta criaturas hostis.',lanternOwned);
     }
     if(!rows.length){body.append(el('p','desk-empty','Você ainda não tem itens nesta categoria.'));return;}
+    if(window.ValeSignature?.enabled&&window.ValeItemIcons){
+      const grid=el('div','rpg-bag-grid');grid.setAttribute('role','group');grid.setAttribute('aria-label','Slots desta categoria');
+      if(!rows.some(item=>item.key===selectedItem))selectedItem=rows[0].key;
+      const chosen=rows.find(item=>item.key===selectedItem);
+      for(const item of rows){
+        const cell=button('',()=>{},'rpg-bag-slot');cell.onclick=()=>{selectedItem=item.key;draw();modal.querySelector('[data-item-key="'+item.key+'"]')?.focus({preventScroll:true});};
+        cell.dataset.itemKey=item.key;cell.setAttribute('aria-label',item.name+', '+item.n+' unidades');cell.setAttribute('aria-pressed',String(item===chosen));
+        const art=el('canvas','rpg-item-art');if(window.ValeItemIcons.render(art,item.key))cell.append(art);else cell.append(el('span','rpg-item-fallback',item.icon));
+        cell.append(el('span','rpg-count','×'+item.n));if(item.action?.active)cell.append(el('span','rpg-active','✓'));
+        grid.append(cell);
+      }
+      const detail=el('section','rpg-bag-detail');detail.append(el('strong','',chosen.name),el('p','',chosen.desc));
+      if(chosen.action){const action=button(chosen.action.label,chosen.action.run,'primary');action.disabled=!!chosen.action.disabled;action.dataset.action=chosen.action.id;detail.append(action);}
+      body.append(grid,detail);return;
+    }
     const list=el('div','desk-items');list.setAttribute('role','list');
     rows.forEach(({icon,name,desc,n,action})=>{
       const c=el('article','desk-item'+(action?.active?' desk-item-active':''));c.setAttribute('role','listitem');

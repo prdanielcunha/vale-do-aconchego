@@ -135,6 +135,7 @@
       ctx.strokeStyle='#ffdd87';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(...outline[0]);outline.slice(1).forEach(q=>ctx.lineTo(...q));ctx.closePath();ctx.stroke();
     }
     if(pl.watered){ell(-18,1,2.6,1.5,'#aee2df');ell(16,-11,2,1.2,'#aee2df');}
+    window.ValeSignature?.tileEdge(ctx,0,0,pl.watered?'wetSoil':'soil',58,46);
     }
     if(layer==='ground'||!pl.crop){ctx.restore();return;}
     const S=pl.stage,n=S===0?2:3;

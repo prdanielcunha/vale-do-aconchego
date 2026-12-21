@@ -275,6 +275,7 @@
           stroke(g,[[u+2,v+2],[u+17,v+2]],'#f5ddaf',1.4);
         }
       }
+      window.ValeSignature?.tileEdge(g,x,y,t);
    }
    if(mode){
      const [i,j]=aim||front();
@@ -294,7 +295,7 @@
       if(!visible(x,y,ox,oy,h))continue;
       if(treeThere(k))list.push({y,f:()=>{
         const g=ctx;oval(g,x-ox+1,y-oy,31,9,'#22392855');
-        if(ValeBosque.bounds(x,y)){g.save();g.globalAlpha=window.ValeCoverView?.alpha(x,y,h,width)??1;ValeBosque.pine(g,x-ox,y-oy,h,x|0,matchMedia('(prefers-reduced-motion: reduce)').matches?0:ValeLife.wind(tGlobal,x));g.restore();}
+        if(ValeBosque.bounds(x,y)&&(!window.ValeSignature?.enabled||!im.tree.complete||!im.tree.naturalWidth)){g.save();g.globalAlpha=window.ValeCoverView?.alpha(x,y,h,width)??1;ValeBosque.pine(g,x-ox,y-oy,h,x|0,matchMedia('(prefers-reduced-motion: reduce)').matches?0:ValeLife.wind(tGlobal,x));g.restore();}
         else if(im.tree.complete&&im.tree.naturalWidth){g.save();g.globalAlpha=window.ValeCoverView?.alpha(x,y,h,width)??1;g.drawImage(im.tree,x-ox-width/2,y-oy-h,width,h);g.restore();}
       }});
       else if(stumpThere(k))list.push({y,f:()=>{

@@ -1,6 +1,6 @@
 /* Stone, terraces and water use separate render layers so their motion and collision stay independent. */
 (() => {
- const model=ValeTerrain,bridge=model.bridge;
+ const model=ValeTerrain,bridge=model.bridge,signature=window.ValeSignature;
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
  const atlas={};for(const k of ['farmhouse','cliff','stall','bank-rocks','cottage','tree','rui-cabin']){
   const i=new Image();i.src='./assets/'+k+(k==='rui-cabin'?'.svg?v=12':'.webp');atlas[k]=i;
@@ -27,7 +27,7 @@
   [274,1811],[307,1846],[351,1918],[598,1916],[616,2110],[643,2243],[315,2264],[87,1903],[307,1900],[86,2190],[298,2229],
   [655,1923],[901,1950],[908,2189],[663,2237],[800,1830],[715,1721],[1028,1380],[1180,1388],[1400,1290],[1510,1350]
  ];
- function texture(g){
+ function texture(g,collect=true){
   const gg=g.createLinearGradient(130,945,1480,2560);
   for(const [i,c] of [[0,'#6d9e54'],[.24,'#97bd51'],[.47,'#abcd5d'],[.76,'#86ac53'],[1,'#6e9b56']])gg.addColorStop(i,c);
   g.fillStyle=gg;g.fillRect(0,0,WORLD.w,WORLD.h);
@@ -36,6 +36,7 @@
     const glow=g.createRadialGradient(x,y,0,x,y,r);glow.addColorStop(0,color);glow.addColorStop(1,color.slice(0,-2)+'00');
     ellipse(g,x,y,r,r,glow);
   }
+  if(signature?.enabled)signature.ground(g,WORLD.w,WORLD.h);
   // One visible tile language for the entire grass plane. Authoring permissions
   // still come only from FieldModel; road, water, and structures render above it.
   const [i0,j0]=M.cell(0,0),[i1,j1]=M.cell(WORLD.w,WORLD.h);
@@ -43,6 +44,7 @@
   for(let j=j0-1;j<=j1+1;j++)for(let i=i0-1;i<=i1+1;i++){
     const [cx,cy]=M.at(i,j), a=cx-M.dx/2,b=cy-M.dy/2, w=M.dx,h=M.dy;
     const id=Math.abs((i*73856093 ^ j*19349663)>>>0);
+    // Preserve the exact approved FieldModel grid in both modes.
     g.fillStyle=tones[id%tones.length];g.fillRect(a,b,w,h);
     const tint=id%3===0?'#eaf4b82a':id%3===1?'#33684024':'#bbdb6d21';
     fill(g,[[a+1,b+1],[a+w-1,b+1],[a+(id%36)+14,b+h-2],[a+1,b+h-2]],tint);
@@ -57,7 +59,7 @@
   for(let j=0;j<228;j++){
     const x=15+rnd()*(WORLD.w-30),y=15+rnd()*(WORLD.h-30);
     if((M.zone(x,y)>=0&&j%3)||!plan.accepts(x,y,27)||Math.hypot(x-arena.x,y-arena.y)<arena.r+28)continue;
-    patches.push([x,y,j%5,j%3===0?0:1]);
+    if(collect)patches.push([x,y,j%5,j%3===0?0:1]);
   }
  }
  function bedInfo(t){
@@ -111,15 +113,20 @@
  wet.width=WORLD_CACHE;wet.height=H_CACHE;
  const lg=land.getContext('2d',{alpha:false}),wg=wet.getContext('2d');
  wg.translate(0,-yMin);
- texture(lg);
- window.ValeBosque?.floor(lg,(x,y)=>plan.accepts(x,y,9));
- Sunstone.network(lg,plan.sweeps,plan.pads);
- for(const [x,y] of decor)if(plan.accepts(x,y,22))patches.push([x,y,(x*2+y)%5,0]);
+ const initialRoll=roll;
  // A quiet home court, a distinct roadside market court, and planted verges between fields.
  const zones=[
   [365,1862,144,71,'#a89c69'],[164,1836,96,52,'#b5a074'],[798,1730,123,57,'#c1ad7b'],
   [507,2354,96,47,'#a8ad68'],[744,2509,126,62,'#83a866'],[478,3064,146,37,'#a3af70']
  ];
+ function paintLand(rebuild=false){
+ const savedRoll=roll;
+ if(rebuild)roll=initialRoll;
+ try{
+ texture(lg,!rebuild);
+ window.ValeBosque?.floor(lg,(x,y)=>plan.accepts(x,y,9));
+ Sunstone.network(lg,plan.sweeps,plan.pads);
+ if(!rebuild)for(const [x,y] of decor)if(plan.accepts(x,y,22))patches.push([x,y,(x*2+y)%5,0]);
  for(const [x,y,rx,ry,c] of zones){
   if(plan.onRoad(x,y,Math.min(rx,ry)/2))continue;
   ellipse(lg,x,y,rx,ry,c+'40',-.09);
@@ -128,6 +135,9 @@
    ellipse(lg,x+Math.cos(a)*rx*r,y+Math.sin(a)*ry*r,s,s*.35,['#e1cb95a0','#637b4a82','#edf1ad8c'][i%3],-.13);
   }
  }
+ }finally{if(rebuild)roll=savedRoll;}
+ }
+ paintLand();signature?.onGroundReady(()=>paintLand(true));
  for(const [x,y] of [[58,2578],[65,2609],[418,2612],[533,2549],[661,2551],[917,2700],[906,2790],[917,2900],[94,3072]])if(plan.accepts(x,y,16))patches.push([x,y,(x+y)%5,0]);
 
  function sampled(edge=0){
@@ -145,8 +155,8 @@
  const blues=['#29bdd4','#168ec8','#68dce1','#195dab','#194480','#1cafda','#1f77b4'];
  for(let y=825;y<3135;y+=38)for(let k=-1;k<=1;k++){
   const c=model.riverX(y)+k*36,s=Math.sin(y*.09)*17;
-  fill(wg,[[c-36,y+15],[c-8+s,y-12],[c+44,y+7],[c+17,y+39]],blues[Math.floor(rnd()*6)]);
-  fill(wg,[[c-36,y+15],[c+17,y+39],[c-29,y+46]],blues[Math.floor(rnd()*6)]+'c2');
+  fill(wg,[[c-36,y+15],[c-8+s,y-12],[c+44,y+7],[c+17,y+39]],blues[Math.floor(rnd()*6)]+(signature?.enabled?'9e':''));
+  fill(wg,[[c-36,y+15],[c+17,y+39],[c-29,y+46]],blues[Math.floor(rnd()*6)]+(signature?.enabled?'70':'c2'));
  }
  // Shallows at the banks fade into the dark cobalt channel.
  for(let side of [-1,1]){
@@ -286,6 +296,13 @@
   fill(g,[[-39,-37],[39,-37],[36,-12],[-33,-12]],'#8e613e');
   fill(g,[[-39,-37],[-28,-45],[46,-45],[39,-37]],'#d3a46c');
   line(g,[[-35,-27],[37,-27]],'#d19751',3);line(g,[[38,-28],[62,-24]],'#77553a',5);
+  if(signature?.enabled){
+   // Painted wooden details in the canonical warm material palette.
+   line(g,[[-39,-37],[39,-37],[36,-12],[-33,-12],[-39,-37]],'#53392e',2);
+   for(let i=0;i<3;i++){const yy=-32+i*7;line(g,[[-34,yy],[-10,yy+1],[10,yy-1],[35,yy]],'#684631',1.2);line(g,[[-30,yy+2],[-16,yy+2],[4,yy+1]],'#c99861',.9);}
+   for(const px of [-28,29]){line(g,[[px,-36],[px+2,-13]],'#4e3f35',3);ellipse(g,px+1,-28,1.8,1.8,'#e4c494');ellipse(g,px+2,-17,1.8,1.8,'#e4c494');}
+   for(const px of [-22,25]){ellipse(g,px,3,4,4,'#9b7149');ellipse(g,px-1,2,1.9,1.9,'#efcf99');}
+  }
   label(g,0,30,'Carroça para a vila');g.restore();
  }
  function citySign(g){
@@ -317,7 +334,7 @@
     add(y,()=>{
       VitralFinish.shadow(ctx,x-ox+9,y-oy+2,49,15);
       ctx.save();ctx.globalAlpha=window.ValeCoverView?.alpha(x,y,h,h*.83)??1;
-      if(window.ValeBosque?.bounds(x,y))window.ValeBosque.pine(ctx,x-ox,y-oy,h,x|0,reduce.matches?0:(window.ValeLife?.wind(tGlobal,x)||0));
+      if(window.ValeBosque?.bounds(x,y)&&(!signature?.enabled||!ready('tree')))window.ValeBosque.pine(ctx,x-ox,y-oy,h,x|0,reduce.matches?0:(window.ValeLife?.wind(tGlobal,x)||0));
       else if(flora&&ready('tree'))flora.tree(ctx,atlas.tree,x-ox,y-oy,h*.83,h,tGlobal,x,y,reduce.matches);
       else im(ctx,'tree',x-ox,y-oy,h*.83,h);
       ctx.restore();

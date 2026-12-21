@@ -3,8 +3,8 @@ const C=require('../signature-art.js');
 const good={id:'a',slot:'mainHand',rig:'kael-v1',status:'approved',visibility:'visible',hands:2,views:Object.fromEntries(C.views.map(v=>[v,{src:v+'.png',anchor:[.5,1],width:20,height:60}]))};
 const tests=[
  ['opt in',()=>C.enabledFromSearch('?vitral=signature')],
- ['off by default',()=>!C.enabledFromSearch('')],
- ['invalid flag',()=>!C.enabledFromSearch('?vitral=signaturex')],
+ ['on by default',()=>C.enabledFromSearch('')],
+ ['legacy opt out',()=>!C.enabledFromSearch('?vitral=legacy')],
  ['left not mirrored',()=>C.directionView('left')==='left'],
  ['back',()=>C.directionView('up')==='back'],
  ['complete rig',()=>C.validatePiece(good,'kael-v1').length===0],

@@ -189,7 +189,7 @@
     const pose=o.dir==='up'?'back':o.dir==='left'||o.dir==='right'?'side':'front';
     const key=hero+'-'+pose;
     if(!loaded(key))return false;
-    shadow(c,x,y,23*s,5.6*s);
+    if(o.avatarPreview||!window.ValeSignature?.heroShadow(c,x,y,s))shadow(c,x,y,23*s,5.6*s);
     const cls=o.previewClass===undefined?window.ValeClasses?.id:o.previewClass;
     const painted=cloth(images[key],o.outfit,key), nativeRole=cls&&window.ValeClassArt;
     const art=nativeRole?nativeRole.base(painted,key,cls,cls!=='ranger'||pose!=='back'||!!o.cast&&o.cast.visualKind!=='stride',o.outfit,!!o.cast&&o.cast.visualKind!=='stride'):painted;

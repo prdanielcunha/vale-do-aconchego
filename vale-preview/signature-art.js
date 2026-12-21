@@ -1,4 +1,4 @@
-/* Vitral Signature — opt-in art pilot, no changes to game state. */
+/* Vitral Signature — art release (legacy opt-out), no changes to game state. */
 (function(root){
 'use strict';
 const views=Object.freeze(['front','back','left','right']);
@@ -29,12 +29,12 @@ function resolvePieces(pieces,rig,dir){
 const treeVariant=()=>null;
 const GRID=Object.freeze({dx:64,dy:54,origin:Object.freeze([58,35])});
 const terrainEdgeColors=Object.freeze({dirt:['#e2c38b','#80613e'],stone:['#f7dfb4','#8d7259'],soil:['#c69767','#4d3029'],wetSoil:['#986d58','#392b33']});
-const enabledFromSearch=s=>/(?:^|[?&])vitral=signature(?:&|$)/.test(s);
+const enabledFromSearch=s=>!/(?:^|[?&])vitral=legacy(?:&|$)/.test(s);
 const core={views,slots,directionView,validatePiece,placement,resolvePieces,treeVariant,enabledFromSearch,GRID,terrainEdgeColors};
 if(typeof module==='object'&&module.exports)module.exports=core;
 if(!root||!root.document)return;
 root.ValeSignatureCore=core;
-const enabled=!/(?:^|[?&])vitral=legacy(?:&|$)/.test(root.location.search),images={},listeners=[];
+const enabled=enabledFromSearch(root.location.search),images={},listeners=[];
 function load(name,src,cb){const img=new root.Image();images[name]=img;img.onload=()=>{if(cb)cb();};img.src=src;}
 const ready=k=>images[k]?.complete&&images[k].naturalWidth>0;
 if(enabled)load('grass','./art-v2/pilot/grass-vitral-192.png',()=>{for(const cb of listeners.splice(0))cb();});

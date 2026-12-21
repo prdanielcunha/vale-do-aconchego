@@ -1,0 +1,21 @@
+# Vitral Vivo Signature — piloto de integração 01
+Data: 20/12/2026. Base: docs/vitral-signature-modular, preservando a versão oficial.
+## Como experimentar
+Sirva o diretório do jogo desta branch em um servidor estático de testes; abra index.html?vitral=signature. Sem o parâmetro, a apresentação anterior continua. Não foi feito deploy, merge ou alteração em saves.
+## Implementado
+- Piso de grama PNG 192 × 192 derivado da prancha modular original do Vale, com blend técnico dos 20 pixels de cada borda: diferença máxima entre bordas opostas = 0 em RGBA; opaco por definição. Overlay a 40%, coordenadas fixas no mundo. Sem linhas de grade no chão natural; FieldModel permanece responsável pelas células e pelo cultivo. Cache do piso repintado quando a textura carrega, sem duplicar vegetação nem alterar a sequência aleatória do rio.
+- Duas variantes de árvore com alfa, selecionadas deterministicamente em aproximadamente 30% das coordenadas fora do Bosque; fallback ao asset original; preserva ordenação Y, alpha de oclusão e colisões. Ainda é piloto; silhueta/raiz precisam ser validadas ao vivo.
+- Sombra de contato suave para o herói em jogo; mantém Kael/Luna, classe, pose, arma e corpo existentes. Não altera os sprites canônicos nem animações.
+- Contrato modular em signature-art.js: 18 slots, quatro direções distintas, validação de rig, dimensões/âncoras, aprovação obrigatória, rejeição de duplicatas e conflito de arma de duas mãos. A função resolvePieces é infraestrutura de integração, ainda não é chamada pelo renderizador principal. Não usar conceitos de uma vista como vestimentas em movimento.
+## Próximos marcos, em ordem
+1. Capturar Kael e Luna originais por direção e ações (idle, caminhada, ataque, esquiva, habilidades, pesca, ferramentas); medir pivôs, mãos, ombros, cintura e pés por quadro. Congelar referências e ter roupa básica neutra sem nudez. Definir máscaras de oclusão e ordem por pose.
+2. Produzir piloto de equipamento: peitoral, calça, luvas, botas, ombros, capa, arma e escudo; PNG transparente em quatro direções por rig, escala e âncoras comuns; validar todas as combinações de tiers e leves/médios/pesados, silhuetas e mãos com arma. Anéis e colares podem ter ícones detalhados e representação visível opcional. Separar arte de atributos, raridade e passivas.
+3. Integrar componentes ao renderer por quadro com fallback original, sem mudar equipamentos salvos; cada peça independente de classe e nível conforme regras de jogo. Passivas declarativas por tags e eventos, sem acoplar efeitos à textura, com testes de combo, limites e loop infinito.
+4. Construções modulares: paredes, telhados, portas, janelas, placas, interiores, bancadas, mercadorias e sombras independentes, com footprint e pontos de interação. Piloto fazenda/casa/mercado, depois praça, prefeitura, ferreiro, alfaiate, marceneiro, alquimista, santuário, igreja, estalagem e mercado central.
+5. Biomas por paleta e conjuntos de solo, transições, rochas, árvores, decoração e iluminação; grama, terra cultivável, caminho, areia, neve, pântano e floresta. Manter linguagem de facetas e materiais do Vitral Vivo. 
+6. Teste no navegador: primeira região, quatro direções, combate, coleta, oclusão, portas, colisão, saves, HUD horizontal e vertical, desempenho em celular e desktop. Horizontal como orientação preferencial; vertical adaptativo sem girar o mapa ou distorcer arte. Comparar capturas antes/depois e corrigir falhas antes de promover a branch.
+## Controle de qualidade
+Rodar node tests/signature-pilot.test.cjs a partir de vale-do-aconchego. 14 verificações puras executadas nesta preparação, além de sintaxe dos JS e mock do modo legado. Não houve execução de jogo ou teste visual do piloto. A textura de borda igual não garante ausência perceptual de repetição. Assets de lote-01/02 são candidatos arquivados; somente os três arquivos de pilot são utilizados pela flag. Não aprovar automaticamente os demais.
+
+
+> **Revisão canônica de 20/12/2026:** a grade original quadriculada é obrigatória. Variantes de árvore introduzidas no piloto 01 foram reprovadas para uso no mundo, e não devem ser usadas até aprovação. Consultar [DIRECAO_ARTISTICA_CANONICA_VITRAL.md](DIRECAO_ARTISTICA_CANONICA_VITRAL.md). Esta decisão substitui qualquer orientação anterior de remover a grade ou de liberar variantes incompatíveis.

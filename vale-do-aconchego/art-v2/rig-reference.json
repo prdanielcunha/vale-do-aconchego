@@ -1,0 +1,224 @@
+{
+  "version": 1,
+  "rigs": {
+    "hero-front": {
+      "width": 178,
+      "height": 340,
+      "source": "assets/hero-front.webp",
+      "armChains": [
+        {
+          "shoulder": [
+            136,
+            161
+          ],
+          "elbow": [
+            149,
+            207
+          ],
+          "hand": [
+            156,
+            244
+          ]
+        },
+        {
+          "shoulder": [
+            56,
+            159
+          ],
+          "elbow": [
+            38,
+            206
+          ],
+          "hand": [
+            33,
+            244
+          ]
+        }
+      ],
+      "status": "original-reference",
+      "ground": [
+        89,
+        340
+      ]
+    },
+    "hero-side": {
+      "width": 152,
+      "height": 340,
+      "source": "assets/hero-side.webp",
+      "armChains": [
+        {
+          "shoulder": [
+            80,
+            155
+          ],
+          "elbow": [
+            78,
+            201
+          ],
+          "hand": [
+            84,
+            243
+          ]
+        }
+      ],
+      "status": "original-reference",
+      "ground": [
+        76,
+        340
+      ]
+    },
+    "hero-back": {
+      "width": 173,
+      "height": 340,
+      "source": "assets/hero-back.webp",
+      "armChains": [
+        {
+          "shoulder": [
+            131,
+            157
+          ],
+          "elbow": [
+            147,
+            204
+          ],
+          "hand": [
+            156,
+            242
+          ]
+        },
+        {
+          "shoulder": [
+            41,
+            155
+          ],
+          "elbow": [
+            24,
+            205
+          ],
+          "hand": [
+            19,
+            242
+          ]
+        }
+      ],
+      "status": "original-reference",
+      "ground": [
+        86.5,
+        340
+      ]
+    },
+    "luna-front": {
+      "width": 159,
+      "height": 340,
+      "source": "assets/luna-front.webp",
+      "armChains": [
+        {
+          "shoulder": [
+            110,
+            154
+          ],
+          "elbow": [
+            126,
+            190
+          ],
+          "hand": [
+            137,
+            225
+          ]
+        },
+        {
+          "shoulder": [
+            52,
+            153
+          ],
+          "elbow": [
+            35,
+            191
+          ],
+          "hand": [
+            32,
+            225
+          ]
+        }
+      ],
+      "status": "original-reference",
+      "ground": [
+        79.5,
+        340
+      ]
+    },
+    "luna-side": {
+      "width": 157,
+      "height": 340,
+      "source": "assets/luna-side.webp",
+      "armChains": [
+        {
+          "shoulder": [
+            96,
+            151
+          ],
+          "elbow": [
+            96,
+            193
+          ],
+          "hand": [
+            98,
+            226
+          ]
+        }
+      ],
+      "status": "original-reference",
+      "ground": [
+        78.5,
+        340
+      ]
+    },
+    "luna-back": {
+      "width": 140,
+      "height": 340,
+      "source": "assets/luna-back.webp",
+      "armChains": [
+        {
+          "shoulder": [
+            108,
+            151
+          ],
+          "elbow": [
+            119,
+            190
+          ],
+          "hand": [
+            128,
+            221
+          ]
+        },
+        {
+          "shoulder": [
+            42,
+            150
+          ],
+          "elbow": [
+            26,
+            189
+          ],
+          "hand": [
+            17,
+            221
+          ]
+        }
+      ],
+      "status": "original-reference",
+      "ground": [
+        70,
+        340
+      ]
+    }
+  },
+  "views": {
+    "front": "front",
+    "back": "back",
+    "right": "side",
+    "left": "side"
+  },
+  "notes": "As vistas laterais existentes são espelhadas, apenas referência; equipamento assimétrico aprovado exigirá quatro vistas independentes."
+}

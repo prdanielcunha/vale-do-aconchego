@@ -1,0 +1,13 @@
+const A=require('node:assert/strict'),C=require('../target-core.js'),p={x:0,y:0},aim={x:1,y:0},mob=x=>({x,y:0,hp:20,r:16});
+const near=mob(50),far=mob(205),off=mob(400),behind=mob(-60),dead={...near,hp:0};
+A.equal(C.selectAttack('blade',p,[far,near],aim,{selected:far}),near);
+A.equal(C.selectAttack('blade',p,[near,behind],aim,{selected:behind,manual:true}),behind);
+A.equal(C.retain('arrow',p,[off],off,()=>false),false);
+A.equal(C.retain('blade',p,[dead],dead),false);
+A.equal(C.retain('blade',p,[near],{...near}),false);
+A.equal(C.selectAttack('blade',p,[near,behind],aim,{selected:behind,manual:true,blocked:e=>e===behind}),behind);
+A.equal(C.selectAttack('blade',p,[near,far],aim,{selected:far,manual:true,blocked:e=>e===far}),near);
+A.equal(C.selectAttack('blade',p,[far],aim),far);
+A.equal(C.retain('magic',p,[off],off,()=>false),false);
+A.equal(C.selectAttack('blade',p,[behind,near],aim),near);
+console.log('10 target selection cases passed');
