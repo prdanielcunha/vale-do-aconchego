@@ -18,3 +18,6 @@ A gravação de 33 s mostra a galeria, não o mapa jogável. Patrulheiro, Mago, 
 ## Bloqueio de integração oficial
 
 A arte original dos trajes precisa de partes animáveis, costuras, vistas laterais/traseiras e roupas com anatomia equivalente para todas as classes/ambos os personagens. A ficha frontal não resolve isso sozinha. A prévia ainda não atende integralmente ao padrão visual aprovado. Não promovê-la para o jogo oficial até aprovação de anatomia, vestes e cenário de combate real.
+
+## Resultado observado após publicação
+Branch de trabalho: 6476a5b740ca72ff29ca0fc67158adf0b1bc1d06. Main (somente 6 arquivos de vale-preview): 400ba7eb95665485082dabecdebc40aec6be02bd. GitHub Pages run 50897125291 concluído com sucesso. 36/36 testes Node; 2280 renderizações nativas de matriz, 40 variantes distintas e nenhuma falha de presença; 40 poses de soltura renderizadas e inspecionadas. No Chrome remoto, a nova galeria mostrou o controle de quadros, a ficha original, o Impacto de Escudo de Kael e Luna com espada baixa e escudo à frente e a pegada de Luna Patrulheira. Criada partida de teste na prévia (slots separados do oficial) e executado Impacto de Escudo no mapa: gasto de mana e cooldown de 5s confirmados no HUD, sem alvo inimigo nesse teste. Não é aprovação completa de todas as poses, da qualidade dos trajes ou de combate contra inimigos no navegador.
