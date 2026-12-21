@@ -1,0 +1,150 @@
+{
+  "version": 1,
+  "stage": "candidate",
+  "runtimeReady": false,
+  "created": "2026-12-20",
+  "baseCommit": "6f880d7c2ea22ec9de23dc221cf65790afff2710",
+  "originalReferences": [
+    "hero-front.webp",
+    "hero-side.webp",
+    "hero-back.webp",
+    "luna-front.webp",
+    "luna-side.webp",
+    "luna-back.webp",
+    "farmhouse.webp",
+    "tree.webp",
+    "moinho-calha.webp"
+  ],
+  "files": [
+    {
+      "file": "01-kael-luna-base.png",
+      "kind": "base",
+      "description": "6 vistas: Kael e Luna frente, perfil direito e costas; roupa interna neutra; sem arma",
+      "sha": "c645482b7eaf6a68c6659954fe7b4dd966d5b718",
+      "image": {
+        "w": 1536,
+        "h": 1024,
+        "type": 6,
+        "depth": 8,
+        "alphaCounts": [
+          1136197,
+          436667,
+          0
+        ],
+        "edgeAlphaCounts": [
+          4952,
+          164,
+          0
+        ],
+        "samples": {
+          "0,0": 0,
+          "768,0": 0,
+          "1535,0": 0,
+          "0,512": 0,
+          "768,512": 0,
+          "1535,512": 0,
+          "0,1023": 1,
+          "768,1023": 0,
+          "1535,1023": 0
+        }
+      },
+      "status": "draft",
+      "requires": [
+        "recorte e limpeza alfa (halos)",
+        "validar contra referências originais",
+        "medir pivôs/escala e guardar offsets",
+        "testar no motor em preview"
+      ]
+    },
+    {
+      "file": "02-cinco-classes-pecas.png",
+      "kind": "equipment",
+      "description": "Guardião, Assassino, Patrulheiro, Mago, Tecelão; peças frontais conceituais",
+      "sha": "535fad38d626932d5c8d662860d2916e5996b237",
+      "image": {
+        "w": 1536,
+        "h": 1024,
+        "type": 6,
+        "depth": 8,
+        "alphaCounts": [
+          799009,
+          773855,
+          0
+        ],
+        "edgeAlphaCounts": [
+          4816,
+          300,
+          0
+        ],
+        "samples": {
+          "0,0": 0,
+          "768,0": 0,
+          "1535,0": 0,
+          "0,512": 0,
+          "768,512": 253,
+          "1535,512": 0,
+          "0,1023": 0,
+          "768,1023": 0,
+          "1535,1023": 0
+        }
+      },
+      "status": "draft",
+      "requires": [
+        "recorte e limpeza alfa (halos)",
+        "validar contra referências originais",
+        "medir pivôs/escala e guardar offsets",
+        "testar no motor em preview"
+      ]
+    },
+    {
+      "file": "03-cenario-modular.png",
+      "kind": "world",
+      "description": "Árvores, arbustos, flores, rochas, terra, caminhos, margens, paredes, portas, telhado, janela, chaminé, roda e ponte",
+      "sha": "408ce915f6128ffd677ad01cdd0dd3dd344be26c",
+      "image": {
+        "w": 1774,
+        "h": 887,
+        "type": 6,
+        "depth": 8,
+        "alphaCounts": [
+          739766,
+          832913,
+          859
+        ],
+        "edgeAlphaCounts": [
+          5175,
+          143,
+          0
+        ],
+        "samples": {
+          "0,0": 0,
+          "887,0": 0,
+          "1773,0": 0,
+          "0,443": 1,
+          "887,443": 252,
+          "1773,443": 0,
+          "0,886": 0,
+          "887,886": 0,
+          "1773,886": 0
+        }
+      },
+      "status": "draft",
+      "requires": [
+        "recorte e limpeza alfa (halos)",
+        "validar contra referências originais",
+        "medir pivôs/escala e guardar offsets",
+        "testar no motor em preview"
+      ]
+    }
+  ],
+  "rules": {
+    "noRuntimeImports": true,
+    "approvalRequired": true,
+    "sourceArt": "native IA image generation",
+    "body": "modest light linen fitted undershirt and shorts; no naked base",
+    "orientation": "shared rig; viewpoint-specific anchors; mirror only symmetric items",
+    "assetProduction": "Individual PNG RGBA masters; optimized WebP alpha for runtime, atlas with rect and pivots; no generated sheet as whole map",
+    "palette": "derive from original files, not arbitrary recolor",
+    "savePolicy": "No changes to live game, main or saves"
+  }
+}
