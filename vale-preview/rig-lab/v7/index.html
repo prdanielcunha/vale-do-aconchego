@@ -10,7 +10,7 @@
 <p id="status" role="status">Carregando prancha…</p><p id="coverage"></p>
 <details><summary>Prancha original do candidato e observações</summary><img src="assets/kael-guard-candidate.png" alt="Oito desenhos de Kael inteiro"><p>A vista de três quartos ainda não é perfil puro. Os dois passos de marcha não alternam adequadamente os pés. A arma guardada é uma pose, não uma transição. A resolução de cada personagem na prancha é cerca de 400 pixels de altura, inferior ao mínimo de 512 para a aprovação final.</p></details>
 <p><a href="../v6/">Catálogo técnico de ações V6</a></p>
-</main><script src="../v4/motion.js"></script><script src="../v6/catalog.js"></script><script src="player.js"></script><script src="manifest.js"></script><script>
+</main><script src="../v4/motion.js"></script><script src="../v6/catalog.js"></script><script src="player.js?v=20261221b"></script><script src="manifest.js"></script><script>
 (async()=>{
  const m=window.VitralCandidate,api=window.VitralCharacterPlayer,p=new api.Player(m,{candidate:true});
  const c=document.querySelector('canvas'),ctx=c.getContext('2d'),s=document.querySelector('#status');let paused=false,pose='idle',last=0;
