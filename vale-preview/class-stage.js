@@ -42,20 +42,20 @@
    if(walking||direction!=='auto'){
      const y=h*.85,x=w*.5,s=h/132;
      ring(g,x,y,33,9,roles[id]?.[2]||'#eadaae',.68,1.4);
-     const active=!walking&&age>=0&&age*.6<move.duration;
-     const cast=active?{...move,name:move.kind,elapsed:age*.6,dir:{x:direction==='left'?-1:direction==='right'?1:0,y:direction==='up'?-1:1}}:null;
+     const active=!walking&&age>=0&&age*.42<move.duration;
+     const cast=active?{...move,name:move.kind,elapsed:age*.42,dir:{x:direction==='left'?-1:direction==='right'?1:0,y:direction==='up'?-1:1}}:null;
      actor(g,x,y,s,{...look,dir:direction==='auto'?'right':direction,face:1,moving:walking,walk,sword:true,avatarPreview:true,previewClass:id,cast,equip});
      return;
    }
-   const role=roles[id]||roles.classic,c=role[2],f=move?.fx||'',on=age>=0&&age<1.04;
-   const speed=reduced?1:.60,time=age*speed,real=on&&time<move.duration;
+   const role=roles[id]||roles.classic,c=role[2],f=move?.fx||'';
+   const speed=reduced?1:.42,time=age*speed,on=age>=0&&time<move.duration+.22,real=on&&time<move.duration;
    const tactical=['taunt','ward','veil','stride','barrier','pulse','circle','bond'].includes(f);
    const ranged=['arrow','precise','repel','spark','orb','thread'].includes(f);
    const ally=f==='bond'||f==='circle';
    const close=['blade','knife','shadow','rush','shield','taunt'].includes(f);
    const tx=close?w*.69:w*.80, y=h*.85, s=h/132;
    const boost=f==='rush'?47*ease((time-(move?.release||0))/.12):f==='stride'? -34*ease((time-(move?.release||0))/.13):0;
-   const settle=age>=0?1-ease((age-.94)/.25):0;
+   const settle=age>=0?1-ease((time-move.duration)/.22):0;
    const x=w*(.50+((close?.45:.37)-.50)*settle)+(on?boost:0);
    const after=on&&time>=move.release;
    const p=after?Math.max(0,(time-move.release)/(.34*speed)):0;
@@ -70,7 +70,7 @@
    }
    if(after&&f==='veil'){g.save();g.globalAlpha=.42+Math.min(1,p)*.35;}
    const cast=real?{...move,name:move.kind,elapsed:time,dir:{x:1,y:0}}:null;
-   actor(g,x,y,s,{...look,dir:on||id==='ranger'?'right':'down',face:1,moving:false,sword:true,avatarPreview:true,previewClass:id,cast,equip});
+   actor(g,x,y,s,{...look,dir:age>=0||id==='ranger'?'right':'down',face:1,moving:false,sword:true,avatarPreview:true,previewClass:id,cast,equip});
    if(after&&f==='veil')g.restore();
    if(!after||p>=1)return;
    if(ranged){
@@ -95,8 +95,13 @@
      }
      if(f==='taunt'){g.fillStyle='#ffe3a4';g.font='bold 22px system-ui';g.fillText('!',tx-4,y-91);}
      if(ally){g.fillStyle=c;g.font='bold 16px system-ui';g.fillText(f==='bond'?'+50%':'+24%',tx-17,y-89-p*12);}
+   }else if(f==='shield'){
+     g.save();g.globalAlpha=a;g.strokeStyle=c;g.lineWidth=4;g.lineJoin='round';
+     const xx=x+61+p*48;
+     for(let j=0;j<3;j++){g.beginPath();g.moveTo(xx-j*12-7,y-121);g.lineTo(xx-j*12,y-100);g.lineTo(xx-j*12-7,y-79);g.stroke();}
+     g.restore();if(contact)sigil(g,tx-3,y-54,10+p*15,c,a);
    }else{
-     g.save();g.globalAlpha=a;g.strokeStyle=c;g.lineWidth=f==='shield'?5:3.5;g.lineCap='round';
+     g.save();g.globalAlpha=a;g.strokeStyle=c;g.lineWidth=3.5;g.lineCap='round';
      g.beginPath();g.ellipse(x+18,y-91,f==='shield'?66:92,21+p*12,-.30,-1.35,.98+p*.38);g.stroke();
      if(f==='shadow'||f==='rush'){g.beginPath();g.ellipse(x+19,y-77,79,15,-.34,-1.35,.81);g.stroke();}
      g.restore();if(contact)sigil(g,tx-3,y-54,10+p*15,c,a);

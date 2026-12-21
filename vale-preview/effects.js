@@ -1,7 +1,7 @@
 /* World-anchored effects, with a quieter reduced-motion mode. */
 (() => {
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  const life={dash:.34,petals:.59,bubble:.30,splash:.49,heal:.73,origin:.22,blade:.25,impact:.21,work:.56};
+  const life={dash:.34,petals:.59,bubble:.30,splash:.49,heal:.73,origin:.22,blade:.25,shield:.34,impact:.21,work:.56};
   const effects=[];
   function begin(kind,x,y,vec,data){
     if(!life[kind])return;
@@ -76,6 +76,24 @@
           for(let j=0;j<(reduced.matches?3:8);j++){
             const ang=j*Math.PI/4,r=7+33*p;
             shard(x+r*Math.cos(ang),yy+r*.72*Math.sin(ang),4+a*2,c,ang);
+          }
+          break;
+        }
+        case 'shield':{
+          // Expanding planar shock front, not a slashing arc. Obstructions
+          // truncate each point using the same radial rays as the damage.
+          const angle=Math.atan2(e.dir.y,e.dir.x),range=e.data.range||112;
+          ctx.globalAlpha=a*.94;ctx.strokeStyle='#ffe4a1';ctx.lineWidth=4*(1-.55*p);
+          for(let j=0;j<3;j++){
+            ctx.beginPath();
+            for(let i=0;i<=16;i++){
+              const lateral=(i/16-.5)*1.3,ang=angle+lateral;
+              const r=Math.min(rayLimit(e,ang,range),(28+(range-28)*p-j*11)/Math.max(.7,Math.cos(lateral)));
+              if(r<0)continue;
+              const xx=x+Math.cos(ang)*r,yy=y+Math.sin(ang)*r-31;
+              i?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy);
+            }
+            ctx.stroke();
           }
           break;
         }
@@ -200,3 +218,4 @@
   }
   window.ValeFX={begin,tick,draw,projectile,socket,shot};
 })();
+

@@ -12,7 +12,14 @@
   weaver:{name:'Tecelão',icon:'✚',weapon:'cajado',kind:'magic',dmg:.78,def:0,speed:1,color:'#a9f7ce',
    skills:{petals:['Círculo de Cura',28,9],bubble:['Fio Luminoso',16,5],heal:['Laço Vital',24,7]}}
  };
- const visual=(k,n)=>k==='guard'&&n!==definitions.guard.kind?'shield':k==='ranger'&&n==='heal'?'stride':k==='rogue'&&n==='heal'?'cloak':n;
+ const gestures={
+   guard:{petals:'guard-taunt',bubble:'shield',heal:'guard-ward'},
+   rogue:{petals:'blade',bubble:'rogue-dash',heal:'cloak'},
+   ranger:{petals:'arrow',bubble:'arrow',heal:'stride'},
+   mage:{petals:'arcane-pulse',bubble:'magic',heal:'arcane-barrier'},
+   weaver:{petals:'weave-circle',bubble:'magic',heal:'weave-bond'}
+ };
+ const visual=(k,n)=>gestures[k]?.[n]||n;
  let id=null,ally=null,ward=0,haste=0,cloak=0,passive=0,lastUI='';
  const supportive=(k,n)=>['heal'].includes(n)||k==='weaver'&&n==='petals'||k==='guard'&&n==='petals'||k==='mage'&&n==='petals';
  const get=()=>definitions[id]||null;
@@ -55,10 +62,10 @@
    return p.kind==='arrow'&&w.startsWith('arco')||p.kind==='magic'&&w.startsWith('cajado')||p.kind==='blade'&&w.startsWith('espada')?w:p.weapon;
  }
  function enemyNear(r){return slimes.concat(boss.awake&&!boss.dead?[boss]:[]).filter(e=>!e.dead&&nearby(e,r));}
- function swipe(dir,mult,r,limit=7,token){
+ function swipe(dir,mult,r,limit=7,token,effect='blade'){
    const enemies=enemyNear(r).filter(e=>ValeAction.hit(e.x-player.x,e.y-player.y,e.r,dir,r)).sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y));
    const blocked=(...p)=>coverBetween(...p,true);
-   ValeFX.begin('blade',player.x,player.y,dir,{rays:ValeAction.radial(blocked,player.x,player.y,r)});
+   ValeFX.begin(effect,player.x,player.y,dir,{rays:ValeAction.radial(blocked,player.x,player.y,r),range:r});
    if(enemies.length&&token?.c==='guard'&&token.kind==='bubble'&&!inSafeZone(player.x,player.y))token.charges=window.ValeTalents?.guardSpend('impact')||0;
    for(const e of enemies.slice(0,limit))hit(e,rank(mult),dir,token);
  }
@@ -80,7 +87,7 @@
         if(pack.length&&!inSafeZone(player.x,player.y))T?.guardTaunt();
         for(const e of pack){if(e!==boss){disturbMonster(e);e.provokedUntil=tGlobal+3;}if(!inSafeZone(player.x,player.y))hit(e,rank(.62),dir);}
         ValeFX.begin('petals',player.x,player.y,dir,{rays:ValeAction.radial(blocked,player.x,player.y,158)});gameSound('heavy');
-     }else if(n==='bubble'){swipe(dir,1.22,112,7,token);gameSound('heavy');}
+     }else if(n==='bubble'){swipe(dir,1.22,112,7,token,'shield');gameSound('heavy');}
      else{const k=T?.guardSpend('bastion')||0;ward=5+.7*k;
        if(T?.has(1,2))for(const f of units().slice(1))if(life(f)>0&&nearby(f,160))heal(f,Math.ceil(max(f)*.07),dir);
        if(k===3&&T?.has(1,3))heal(player,Math.ceil(max(player)*.10),dir);
@@ -190,3 +197,4 @@
   mount,get def(){return get()?.def||0;},get speed(){return (get()?.speed||1)*(haste>0?1.28:1);},get guard(){return ward>0;},get dodging(){return id==='rogue'&&window.ValeTalents?window.ValeTalents.veil:cloak>0;}};
  mount();
 })();
+
