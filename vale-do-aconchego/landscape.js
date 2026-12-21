@@ -1,6 +1,6 @@
 /* Stone, terraces and water use separate render layers so their motion and collision stay independent. */
 (() => {
- const model=ValeTerrain,bridge=model.bridge;
+ const model=ValeTerrain,bridge=model.bridge,signature=window.ValeSignature;
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
  const atlas={};for(const k of ['farmhouse','cliff','stall','bank-rocks','cottage','tree','rui-cabin']){
   const i=new Image();i.src='./assets/'+k+(k==='rui-cabin'?'.svg?v=12':'.webp');atlas[k]=i;
@@ -27,7 +27,7 @@
   [274,1811],[307,1846],[351,1918],[598,1916],[616,2110],[643,2243],[315,2264],[87,1903],[307,1900],[86,2190],[298,2229],
   [655,1923],[901,1950],[908,2189],[663,2237],[800,1830],[715,1721],[1028,1380],[1180,1388],[1400,1290],[1510,1350]
  ];
- function texture(g){
+ function texture(g,collect=true){
   const gg=g.createLinearGradient(130,945,1480,2560);
   for(const [i,c] of [[0,'#6d9e54'],[.24,'#97bd51'],[.47,'#abcd5d'],[.76,'#86ac53'],[1,'#6e9b56']])gg.addColorStop(i,c);
   g.fillStyle=gg;g.fillRect(0,0,WORLD.w,WORLD.h);
@@ -36,6 +36,7 @@
     const glow=g.createRadialGradient(x,y,0,x,y,r);glow.addColorStop(0,color);glow.addColorStop(1,color.slice(0,-2)+'00');
     ellipse(g,x,y,r,r,glow);
   }
+  if(signature?.enabled)signature.ground(g,WORLD.w,WORLD.h);
   // One visible tile language for the entire grass plane. Authoring permissions
   // still come only from FieldModel; road, water, and structures render above it.
   const [i0,j0]=M.cell(0,0),[i1,j1]=M.cell(WORLD.w,WORLD.h);
@@ -43,13 +44,16 @@
   for(let j=j0-1;j<=j1+1;j++)for(let i=i0-1;i<=i1+1;i++){
     const [cx,cy]=M.at(i,j), a=cx-M.dx/2,b=cy-M.dy/2, w=M.dx,h=M.dy;
     const id=Math.abs((i*73856093 ^ j*19349663)>>>0);
+    if(!signature?.enabled){
     g.fillStyle=tones[id%tones.length];g.fillRect(a,b,w,h);
     const tint=id%3===0?'#eaf4b82a':id%3===1?'#33684024':'#bbdb6d21';
     fill(g,[[a+1,b+1],[a+w-1,b+1],[a+(id%36)+14,b+h-2],[a+1,b+h-2]],tint);
     g.fillStyle='#56734050';g.fillRect(a,b+h-1,w,1);g.fillRect(a+w-1,b,1,h);
     g.fillStyle='#d9f19956';g.fillRect(a+1,b+1,w-2,1);g.fillRect(a+1,b+2,1,h-3);
+    }
     for(let k=0;k<10;k++){
       const xx=a+5+rnd()*(w-11),yy=b+5+rnd()*(h-11),q=.7+rnd()*2;
+      if(signature?.enabled&&k%3!==0)continue;
       ellipse(g,xx,yy,q,q*.4,k%2?'#f8e99c61':'#486c3d61',-.22);
       if(k%4===0)line(g,[[xx-2,yy-2],[xx,yy],[xx+2,yy-4],[xx+3,yy-3]],k%2?'#c5d969':'#648a42',.95);
     }
@@ -57,7 +61,7 @@
   for(let j=0;j<228;j++){
     const x=15+rnd()*(WORLD.w-30),y=15+rnd()*(WORLD.h-30);
     if((M.zone(x,y)>=0&&j%3)||!plan.accepts(x,y,27)||Math.hypot(x-arena.x,y-arena.y)<arena.r+28)continue;
-    patches.push([x,y,j%5,j%3===0?0:1]);
+    if(collect)patches.push([x,y,j%5,j%3===0?0:1]);
   }
  }
  function bedInfo(t){
@@ -111,15 +115,20 @@
  wet.width=WORLD_CACHE;wet.height=H_CACHE;
  const lg=land.getContext('2d',{alpha:false}),wg=wet.getContext('2d');
  wg.translate(0,-yMin);
- texture(lg);
- window.ValeBosque?.floor(lg,(x,y)=>plan.accepts(x,y,9));
- Sunstone.network(lg,plan.sweeps,plan.pads);
- for(const [x,y] of decor)if(plan.accepts(x,y,22))patches.push([x,y,(x*2+y)%5,0]);
+ const initialRoll=roll;
  // A quiet home court, a distinct roadside market court, and planted verges between fields.
  const zones=[
   [365,1862,144,71,'#a89c69'],[164,1836,96,52,'#b5a074'],[798,1730,123,57,'#c1ad7b'],
   [507,2354,96,47,'#a8ad68'],[744,2509,126,62,'#83a866'],[478,3064,146,37,'#a3af70']
  ];
+ function paintLand(rebuild=false){
+ const savedRoll=roll;
+ if(rebuild)roll=initialRoll;
+ try{
+ texture(lg,!rebuild);
+ window.ValeBosque?.floor(lg,(x,y)=>plan.accepts(x,y,9));
+ Sunstone.network(lg,plan.sweeps,plan.pads);
+ if(!rebuild)for(const [x,y] of decor)if(plan.accepts(x,y,22))patches.push([x,y,(x*2+y)%5,0]);
  for(const [x,y,rx,ry,c] of zones){
   if(plan.onRoad(x,y,Math.min(rx,ry)/2))continue;
   ellipse(lg,x,y,rx,ry,c+'40',-.09);
@@ -128,6 +137,9 @@
    ellipse(lg,x+Math.cos(a)*rx*r,y+Math.sin(a)*ry*r,s,s*.35,['#e1cb95a0','#637b4a82','#edf1ad8c'][i%3],-.13);
   }
  }
+ }finally{if(rebuild)roll=savedRoll;}
+ }
+ paintLand();signature?.onGroundReady(()=>paintLand(true));
  for(const [x,y] of [[58,2578],[65,2609],[418,2612],[533,2549],[661,2551],[917,2700],[906,2790],[917,2900],[94,3072]])if(plan.accepts(x,y,16))patches.push([x,y,(x+y)%5,0]);
 
  function sampled(edge=0){
@@ -318,6 +330,7 @@
       VitralFinish.shadow(ctx,x-ox+9,y-oy+2,49,15);
       ctx.save();ctx.globalAlpha=window.ValeCoverView?.alpha(x,y,h,h*.83)??1;
       if(window.ValeBosque?.bounds(x,y))window.ValeBosque.pine(ctx,x-ox,y-oy,h,x|0,reduce.matches?0:(window.ValeLife?.wind(tGlobal,x)||0));
+      else if(signature?.tree(ctx,x-ox,y-oy,h*.83,h,x,y)){}
       else if(flora&&ready('tree'))flora.tree(ctx,atlas.tree,x-ox,y-oy,h*.83,h,tGlobal,x,y,reduce.matches);
       else im(ctx,'tree',x-ox,y-oy,h*.83,h);
       ctx.restore();
