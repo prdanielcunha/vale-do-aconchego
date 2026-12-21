@@ -13,3 +13,9 @@ Base: main 30a6fca0fc58e1d9714e10a81a08ff61be630dca. A auditoria confirmou ausê
 2. Calibrar pontos de quadril, joelhos e pés; a caminhada lateral atual recorta a mesma faixa inferior duas vezes, portanto não é um rig de botas modular. Validar pé plantado e contato com solo.
 3. Criar bases de roupa simples sem perder face/cabelo e separar elementos de armadura, máscaras e vistas independentes; conferir arte de cada camada a partir das referências canônicas. Só então ligar ao inventário, stats e aparência.
 4. Validar mobile, combos, passivas e saves. Só integrar candidato após revisão visual; manter fallback. A grade 64×54 e as árvores aprovadas permanecem intactas.
+
+## Resultado visual no navegador
+- [Laboratório publicado](https://games.millionsnest.com/vale-preview/rig-lab/) — deploy GitHub Pages [50763027047](https://github.com/prdanielcunha/vale-do-aconchego/actions/runs/50763027047), concluído com sucesso. A página exibiu 3.468 verificações e carregou os seis sprites.
+- Inspeção real em desktop: Kael Guardião em repouso e impacto (140 ms); Luna Patrulheira a 140 e 390 ms; Luna Mago a 140 ms. Comparação exibida nas quatro direções. O impacto do Guardião mantém a mão secundária antes ausente, mas o recorte dos membros e a sobreposição de antebraços ainda não atendem ao padrão final. Mago mantém visual legado de cajado sem grimório; Patrulheira ainda precisa de revisão de posição do punho e do arco. Não aprovado para produção.
+- Sem erros do jogo observados na amostra de logs; houve mensagens da extensão do navegador, não da página. Não foi medida performance, nem validados aparelho móvel físico, todos os frames ou partidas.
+- Próxima etapa: bases canônicas de roupa simples e camadas desenhadas separadamente, com revisões de continuidade de cotovelo, pulso e pé antes de integrar o sistema. Nenhuma outra classe ou bioma deve ser promovido a produção com arte provisória.
