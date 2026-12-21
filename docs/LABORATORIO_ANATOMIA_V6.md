@@ -25,3 +25,6 @@ A V5 não contém sprites de poses animadas, mãos em pegada, membros ocultos ou
 2. Espada/escudo, arco (tração e disparo), adagas, cajado/orbe/livro e cura: 20 skills.
 3. Guardar/sacar e todas as transições; ferramentas, profissões e exploração.
 4. Camadas de equipamento específicas por vista e pose; testes de troca, oclusão e reprodução em escala real.
+
+## Verificação no navegador publicado
+URL: https://games.millionsnest.com/vale-preview/rig-lab/v6/. Publicação GitHub Pages concluída. Verificados visualmente o carregamento da referência Kael frontal e Luna lateral, a troca das categorias Guardião, Assassino, Patrulheiro, Mago e Tecelão, evento de mineração e sacar espada, timeline, reprodução e estado do equipamento. Importação de três PNGs sintéticos (sem arte de personagens) passou na validação estrutural; a sequência foi removida sem marcar revisão. O teste prova o fluxo de importação, não a qualidade de uma animação. Não foi feita revisão visual de cada combinação nem teste de restauração de pacote no navegador nesta sessão. Nenhuma alteração ao jogo oficial.
