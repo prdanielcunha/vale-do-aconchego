@@ -202,7 +202,7 @@
     // joint animation. Shoes and trousers travel with the existing gait rig.
     const limbSource=gear&&parts?gear.tint(painted,key,parts):painted;
     const frontKey=hero+'-front';
-    const frontSource=nativeRole&&cls==='ranger'&&pose==='side'&&o.cast&&loaded(frontKey)?cloth(images[frontKey],o.outfit,frontKey):null;
+    const frontSource=nativeRole&&pose==='side'&&loaded(frontKey)?cloth(images[frontKey],o.outfit,frontKey):null;
     const opposite=frontSource&&gear&&parts?gear.tint(frontSource,frontKey,parts):frontSource;
     const h=(o.avatarPreview?102:109)*s,w=h*art.width/art.height;
     const motion=o.cast&&ValeAction.motion(o.cast.name,o.cast.elapsed);

@@ -10,7 +10,7 @@
   weaver:'<path d="M12 2c0 6-4 10-10 10 6 0 10 4 10 10 0-6 4-10 10-10-6 0-10-4-10-10zM12 8v8m-4-4h8"/>'
  };
  let inspect=C.id||'guard',from=null,demo=-Infinity,move=null;
- let loopVersion=0,model=null;
+ let loopVersion=0,model=null,direction='auto',walking=false,armor='',visualWeapon='',parts={};
  const bar=document.createElement('div');
  bar.id='galleryModels';bar.setAttribute('role','group');bar.setAttribute('aria-label','Personagem da demonstração');
  bar.style.cssText='display:flex;gap:.5rem;flex-wrap:wrap;padding:.15rem .85rem .65rem';
@@ -21,6 +21,47 @@
  const note=document.createElement('small');
  note.textContent='Só no palco · não muda seu personagem';note.style.alignSelf='center';bar.append(note);
  panel.after(bar);
+ const controls=document.createElement('div');controls.id='galleryInspection';
+ controls.setAttribute('aria-label','Inspeção de movimento e equipamento');
+ const P=window.ValeWardrobeParts;
+ function selector(label,values,onChange,parent=controls){
+   const l=document.createElement('label'),sel=document.createElement('select');l.textContent=label;
+   for(const [value,text] of values){const opt=document.createElement('option');opt.value=value;opt.textContent=text;sel.append(opt);}
+   sel.onchange=()=>{onChange(sel.value);pose(performance.now());};l.append(sel);parent.append(l);return sel;
+ }
+ const armorOptions=P?Object.entries(P.profiles).map(([id,p])=>[id,p.name]):[];
+ selector('Ângulo',[['auto','Automático'],['down','Frente'],['right','Direita'],['up','Costas'],['left','Esquerda']],v=>{direction=v;demo=-Infinity;});
+ const movementSelect=selector('Movimento',[['idle','Parado / ataque'],['walk','Andar']],v=>{walking=v==='walk';demo=-Infinity;});
+ selector('Traje',[['','Visual da classe'],...armorOptions],v=>{armor=v;parts={};for(const sel of pieceSelectors)sel.value='';});
+ const weaponSelect=selector('Arma',[['','Arma da classe']],v=>{visualWeapon=v;});
+ const pieceSelectors=[];
+ const detail=document.createElement('details');detail.id='galleryParts';const summary=document.createElement('summary');summary.textContent='Personalizar peças';detail.append(summary);
+ const pieces=document.createElement('div');pieces.className='gallery-part-grid';detail.append(pieces);controls.append(detail);
+ if(P)for(const slot of P.slots){
+   pieceSelectors.push(selector(P.labels[slot],[['','Mesmo traje'],...armorOptions],v=>{if(v)parts[slot]=v;else delete parts[slot];},pieces));
+ }
+ // The expanded slot controls remain optional on mobile; no saved gear is changed.
+ bar.after(controls);
+ const ref=document.createElement('details');ref.id='galleryReference';
+ const rs=document.createElement('summary');rs.textContent='Comparar com o desenho original da classe';ref.append(rs);
+ const original=document.createElement('div');original.setAttribute('role','img');original.className='gallery-reference-image';ref.append(original);
+ const rc=document.createElement('small');rc.textContent='Ficha de referência existente. O personagem animado ainda usa o rig atual.';ref.append(rc);controls.append(ref);
+ function refreshReference(){
+   const i=['guard','rogue','ranger','mage','weaver'].indexOf(inspect);
+   original.style.backgroundPosition=(Math.max(i,0)*25)+'% '+(model==='menina'?'100%':'0%');
+   original.setAttribute('aria-label',(model==='menina'?'Luna':'Kael')+' · '+(C.definitions[inspect]?.name||'Guardião'));
+   ref.hidden=i<0;
+ }
+ function refreshWeapons(){
+   weaponSelect.textContent='';const opts=[['','Arma da classe'],...(P?.classWeapons?.[inspect]||[]).map(v=>[v,typeof EQUIP!=='undefined'?EQUIP[v]?.name||v:v])];
+   for(const [value,text] of opts){const opt=document.createElement('option');opt.value=value;opt.textContent=text;weaponSelect.append(opt);}
+   visualWeapon='';weaponSelect.value='';
+ }
+ function stageEquipment(){
+   if(!P||(!armor&&!visualWeapon&&!Object.keys(parts).length))return undefined;
+   const base=armor||({guard:'armaduraCavaleiro',rogue:'couro',ranger:'tunicaFloresta',mage:'manto',weaver:'vesteAurora'}[inspect]||'fazendeiro');
+   return {armor:base,hat:'nenhum',weapon:visualWeapon||C.definitions[inspect]?.weapon||'espada',...(armor||Object.keys(parts).length?{parts:Object.fromEntries(P.slots.map(slot=>[slot,parts[slot]||base]))}:{})};
+ }
  function setModel(gender){
    model=gender==='menina'?'menina':'menino';
    for(const b of modelButtons){
@@ -29,7 +70,7 @@
      b.classList.toggle('class-model-active',active);
    }
    surface.setAttribute('aria-label','Demonstração visual · '+(model==='menina'?'Luna':'Kael'));
-   demo=-Infinity;
+   demo=-Infinity;refreshReference();
    pose(performance.now());
  }
  for(const b of modelButtons)b.onclick=()=>setModel(b.dataset.model);
@@ -41,7 +82,7 @@
    b.onclick=()=>show(id);panel.append(b);cards.set(id,b);
  }
  function select(entry,play,focus=false){
-   move=entry;demo=play?performance.now():-Infinity;
+   move=entry;demo=play?performance.now():-Infinity;if(play){walking=false;movementSelect.value='idle';}
    for(const [slot,b] of moveButtons)b.setAttribute('aria-pressed',String(slot===entry.slot));
    if(focus)moveButtons.get(entry.slot)?.focus?.();
    const cost=entry.mana?' '+entry.mana+' mana · '+entry.cooldown+' s.':'';
@@ -51,7 +92,7 @@
  }
  function show(id){
    const p=C.definitions[id],role=roles[id]||roles.classic;
-   inspect=p?id:'classic';
+   inspect=p?id:'classic';refreshWeapons();refreshReference();
    for(const [k,b] of cards)b.setAttribute('aria-pressed',String(inspect===k));
    $('classRole').textContent=role[0];$('className').textContent=p?.name||'Aventureiro';
    $('classSummary').textContent=role[1];
@@ -76,7 +117,7 @@
  }
  function pose(now){
    if(!D.open||!move)return;
-   Stage.render(g,surface.width,surface.height,{id:inspect,move,age:(now-demo)/1000,look:model?{...look,gender:model,hair:model===look.gender?look.hair:0}:look,actor:drawHero,reduced:reduce.matches});
+   Stage.render(g,surface.width,surface.height,{id:inspect,move,age:(now-demo)/1000,look:model?{...look,gender:model,hair:model===look.gender?look.hair:0}:look,actor:drawHero,reduced:reduce.matches,direction,walking,walk:now/155,equip:stageEquipment()});
  }
  function open(b){
    if(D.open)return;

@@ -65,3 +65,18 @@ test('Patrulheiro uses distinct source arms and separate grip anchors in both pr
    assert.ok(Math.hypot(calls[0].hand[0]-calls[1].hand[0],calls[0].hand[1]-calls[1].hand[1])>=15);
  }
 });
+
+test('dual classes never duplicate a profile hand, and shield stays on the same wrist',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),calls=[];
+ const window={ValeOriginalLimbs:{draw:(_g,source,key,side,_,_e,hand,part)=>{if(part==='hand')calls.push({source,key,side,hand});}}};
+ vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../class-art.js'),'utf8'),{window});
+ const g=new Proxy({},{get:()=>()=>{},set:()=>true}),near={},far={};
+ for(const who of ['hero','luna'])for(const dir of ['left','right'])for(const [id,visualKind] of [['guard','shield'],['rogue','blade'],['mage','magic'],['ranger','arrow'],['weaver','magic']]){
+   const o={dir,cast:{visualKind,elapsed:.13,release:.14,duration:.4}};
+   calls.length=0;
+   for(const layer of ['rear','front'])window.ValeClassArt.paint(g,160,340,o,who+'-side',id,layer,near,far);
+   assert.equal(calls.length,id==='weaver'?1:2);
+   assert.equal(calls.filter(p=>p.source===near&&p.side===0).length,1);
+   assert.equal(calls.filter(p=>p.source===far&&p.side===1).length,id==='weaver'?0:1);
+ }
+});

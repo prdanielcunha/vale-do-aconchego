@@ -166,6 +166,6 @@ function drawHeadwear(c,w,h,o,pose){
 
  c.restore();return true;
 }
-const api={slots,allSlots,labels,profiles,validArmor,sanitize,resolve,signature,style,compatibleWeapon,chooseWeapon,partAt,recolorPixels,tint,drawHeadwear};
+const api={slots,allSlots,labels,profiles,classWeapons,validArmor,sanitize,resolve,signature,style,compatibleWeapon,chooseWeapon,partAt,recolorPixels,tint,drawHeadwear};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.ValeWardrobeParts=api;
 })(typeof window==='object'?window:globalThis);

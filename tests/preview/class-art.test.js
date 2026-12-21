@@ -19,7 +19,7 @@ for(const id of ['guard','rogue','ranger','mage','weaver']){
  const cfg={outfit:'#306cca',dir:'right',cast:{name:kind,visualKind:kind,elapsed:.117,release:.14,duration:.39,dir:{x:1,y:0}}};
  const parts=[];const actual=AR.draw;AR.draw=(...p)=>{parts.push([p[1],p[3],p[7]]);return actual(...p);};
  V.paint(g,50,105,cfg,'hero-side',id,'rear',img,opposite);V.paint(g,50,105,cfg,'hero-side',id,'front',img,opposite);
- A(parts.length>=1);A(parts.every(p=>p[0]===img||id==='ranger'&&p[0]===opposite),'never switches to generic limb art');
+ A(parts.length>=1);A(parts.every(p=>p[0]===img||p[0]===opposite),'never switches to generic limb art');
  if(id==='ranger')A.deepEqual(parts.filter(p=>p[2]==='hand').map(p=>p[1]).sort(),[0,1]);
  AR.draw=actual;
 }

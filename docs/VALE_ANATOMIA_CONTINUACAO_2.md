@@ -1,0 +1,11 @@
+# Vitral Vivo — segunda revisão da anatomia e galeria
+
+Base: 06d323dc21a21520cf45cefe5e8aaa5b0397bec0, sem reconstrução do laboratório V7 nem alteração do jogo oficial.
+
+## Mudanças reais
+- A fonte de braço lateral agora é estrita: tentar extrair o braço ausente no perfil retorna falso. Guardião, Assassino, Patrulheiro e Mago utilizam o braço frontal oposto do mesmo herói para a segunda mão, em vez de duplicar a luva visível. Tecelão usa uma mão para o cetro.
+- No perfil do arqueiro a mão distante sustenta o arco e a próxima sustenta a corda; antecipação, soltura e recuperação usam os pontos da mesma transformação. A máscara da capa foi corrigida na frente e costas e retiradas sobras do contorno dos braços. Removido vermelho residual da capa original nas fatias do braço. O escudo permanece sempre na mão de apoio, inclusive no golpe de escudo.
+- Assassino mostra duas adagas; Mago, cajado e grimório; Tecelão, cetro-lanterna. Estes props são adaptações do renderizador atual, não os desenhos finais de equipamento. Os atributos, IDs de itens, drops e saves são preservados.
+- Galeria existente ganha ângulos, caminhada, nove trajes, variantes de arma da classe e os sete slots independentes, todos em inspeção local sem alteração de save. A ficha existente 04-kael-luna-cinco-classes.png pode ser consultada no seletor; trata-se de referência artística estática, não animação aprovada. Nenhum desenho original foi sobrescrito.
+- 36 testes locais passaram; a matriz do renderizador real apresentou 2280 combinações e 40 variantes de arma distintas, sem falhas. 32 poses de arco e 80 poses em repouso/ataque (5 classes × 2 heróis × 4 vistas × 2 estados) foram geradas e examinadas. Comandos: CLASS_ONLY=1 CLASS_PROOF=/tmp/vale-classes.png node vale-preview/tests/render-matrix.native.cjs; RANGER_ONLY=1 RANGER_PROOF=/tmp/vale-arco.png node vale-preview/tests/render-matrix.native.cjs.
+- A ficha original de classes possui silhuetas, acessórios, armas e roupas ilustradas diferentes da montagem atual. A correção técnica não encerra a arte; ainda é necessário portar as roupas canônicas em todas as direções e sequências de movimento, com continuidade de cada mão, cotovelo e roupa. Os testes não provam perfeição visual. O navegador Chromium local não tem o executável instalado; não houve validação integral do browser local ou deploy Firebase nesta revisão.

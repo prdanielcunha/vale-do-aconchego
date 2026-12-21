@@ -1,20 +1,20 @@
 const fs=require('node:fs'),vm=require('node:vm'),a=require('node:assert/strict');
-let inserted,clock=1,raf=0,selected=null,contexts=0,frames=[];
+let inserted,inspection,clock=1,raf=0,selected=null,contexts=0,frames=[];
 const hud=new Set(['btnAtk','skillPetals','skillBubble','skillHeal']);
 const g=new Proxy({}, {get:(o,k)=>o[k]||(()=>{})});
 function el(){return {children:[],dataset:{},open:false,style:{setProperty(){},removeProperty(){}},attrs:{},
  set textContent(v){this.value=v;this.children=[];},get textContent(){return this.value;},
- after(x){inserted=x;},classList:{toggle(){}},getContext(){contexts++;return g;},setAttribute(k,v){this.attrs[k]=v;},append(...x){this.children.push(...x);},
+ after(x){if(x.id==='galleryModels')inserted=x;else inspection=x;},classList:{toggle(){}},getContext(){contexts++;return g;},setAttribute(k,v){this.attrs[k]=v;},append(...x){this.children.push(...x);},
  querySelector(k){return k==='b'?this.icon??null:null;},addEventListener(){},focus(){},showModal(){this.open=true;},close(){this.open=false;},width:520,height:300};}
 const nodes={},$=id=>nodes[id]??=(hud.has(id)?Object.assign(el(),{icon:{innerHTML:'original '+id}}):el()),t={$,window:null,document:{createElement:el},performance:{now:()=>clock},
  requestAnimationFrame(){raf++;},matchMedia:()=>({matches:false}),look:{gender:'menina'},drawHero:(...p)=>frames.push(p),state:'create',scene:'world',skillCd:{},player:{hp:30,maxHp:30},toast(){}};
-t.window=t;t.URLSearchParams=URLSearchParams; t.location??={search:""};vm.createContext(t);
+t.ValeWardrobeParts=require("../../vale-preview/wardrobe-parts.js");t.window=t;t.URLSearchParams=URLSearchParams; t.location??={search:""};vm.createContext(t);
 for(const f of ['action-core.js','skill-icons.js','classes.js','class-stage.js','class-gallery.js'])vm.runInContext(fs.readFileSync('vale-preview/'+f,'utf8'),t);
 const C=t.ValeClasses,S=t.ValeClassStage,I=t.ValeSkillIcons,choose=C.pick;
 C.pick=id=>{selected=id;return choose(id);};
 const ids=new Set(),controls=[...hud];
 $('classEntry').onclick(); const cards=$('classCards').children;
-a.equal(cards.length,5);a.equal(inserted.children.length,3);inserted.children[0].onclick();a.equal(frames.at(-1)[4].gender,'menino');a.equal(t.look.gender,'menina');inserted.children[1].onclick();a.equal(frames.at(-1)[4].gender,'menina');a.equal(contexts,1);a.equal(raf,1);
+a.equal(cards.length,5);a.equal(inserted.children.length,3);a.equal(inspection.children.length,6);const sels=inspection.children.slice(0,4).map(x=>x.children[0]);sels[0].value='up';sels[0].onchange();a.equal(frames.at(-1)[4].dir,'up');sels[1].value='walk';sels[1].onchange();a.equal(frames.at(-1)[4].moving,true);sels[2].value='manto';sels[2].onchange();a.equal(frames.at(-1)[4].equip.parts.chest,'manto');sels[0].value='auto';sels[0].onchange();sels[1].value='idle';sels[1].onchange();inserted.children[0].onclick();a.equal(frames.at(-1)[4].gender,'menino');a.equal(t.look.gender,'menina');inserted.children[1].onclick();a.equal(frames.at(-1)[4].gender,'menina');a.equal(contexts,1);a.equal(raf,1);
 for(const card of cards){
  card.onclick();const id=card.dataset.class;a.equal(card.attrs['aria-pressed'],'true');
  a.equal(selected,null,'inspecting does not equip or alter save');

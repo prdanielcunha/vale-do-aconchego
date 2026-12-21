@@ -2,10 +2,10 @@
 (() => {
  const roles={
   guard:['Defesa · corpo a corpo','Espada longa de quartzo e escudo solar. Segura os inimigos para proteger o grupo.','#f4d089','Corte de Espada',['Golpe frontal de espada longa.','Atrai os inimigos próximos e fortalece a defesa.','Gasta as cargas de Guarda que você ganhou ao receber dano.','Reduz o dano recebido.'],['blade','taunt','shield','ward']],
-  rogue:['Explosão · corpo a corpo','A capa de ameixa e a adaga curva anunciam uma classe veloz, feita para isolar um alvo.','#f2abd8','Corte de Adaga',['Golpe curto que abre uma Fenda.','Consome as Fendas do alvo. Melhor contra um alvo isolado.','Avança e aplica duas Fendas no alvo atingido.','Abra o Véu e prepare a próxima emboscada.'],['knife','shadow','rush','veil']],
+  rogue:['Explosão · corpo a corpo','A capa de ameixa e as adagas curvas anunciam uma classe veloz, feita para isolar um alvo.','#f2abd8','Corte de Adaga',['Golpe curto que abre uma Fenda.','Consome as Fendas do alvo. Melhor contra um alvo isolado.','Avança e aplica duas Fendas no alvo atingido.','Abra o Véu e prepare a próxima emboscada.'],['knife','shadow','rush','veil']],
   ranger:['Precisão · longa distância','Manto de folhas, aljava e arco recurvo. Mantém o inimigo à distância.','#cee896','Flecha Simples',['Dispara uma flecha que marca a presa.','Consome a marca da presa para amplificar o disparo.','Disparo rápido de pressão à distância.','Aumenta a velocidade para reposicionar.'],['arrow','precise','repel','stride']],
-  mage:['Magia · dano em área','Cajado de ametista e vestes arcanas. Castiga inimigos agrupados.','#dfbbff','Centelha Arcana',['Projétil mágico que deixa uma Faceta.','O pulso detona as Facetas nos inimigos atingidos.','Lança um orbe de cristal mais forte.','Reduz o dano recebido por um curto tempo.'],['spark','pulse','orb','barrier']],
-  weaver:['Suporte · cura','Cajado de jade. Restaura um aliado ou sustenta o grupo.','#b8f5de','Faísca Vital',['Projétil leve de magia de apoio.','Cura em área; 24% de base, aumenta com Tramas.','Cada acerto gera Trama para fortalecer a próxima cura.','Cura individual; 50% de base, aumenta com Tramas.'],['spark','circle','thread','bond']],
+  mage:['Magia · dano em área','Cajado de ametista, grimório e vestes arcanas. Castiga inimigos agrupados.','#dfbbff','Centelha Arcana',['Projétil mágico que deixa uma Faceta.','O pulso detona as Facetas nos inimigos atingidos.','Lança um orbe de cristal mais forte.','Reduz o dano recebido por um curto tempo.'],['spark','pulse','orb','barrier']],
+  weaver:['Suporte · cura','Cetro-lanterna de jade. Restaura um aliado ou sustenta o grupo.','#b8f5de','Faísca Vital',['Projétil leve de magia de apoio.','Cura em área; 24% de base, aumenta com Tramas.','Cada acerto gera Trama para fortalecer a próxima cura.','Cura individual; 50% de base, aumenta com Tramas.'],['spark','circle','thread','bond']],
   classic:['Combate original','A arma equipada define o ataque.','#eadaae','Corte Básico',['Demonstração com espada.'],['blade']]
  };
  const slots=['basic','petals','bubble','heal'];
@@ -37,8 +37,16 @@
    g.fillStyle='#132937';g.fillRect(-20,-84,40,5);g.fillStyle=ally?'#99ebbe':'#e4a08d';
    g.fillRect(-20,-84,ally?(hit?34:15):(hit?25:40),5);g.restore();
  }
- function render(g,w,h,{id,move,age,look,actor,reduced=false}){
+ function render(g,w,h,{id,move,age,look,actor,reduced=false,direction='auto',walking=false,walk=0,equip}){
    g.clearRect(0,0,w,h);
+   if(walking||direction!=='auto'){
+     const y=h*.85,x=w*.5,s=h/132;
+     ring(g,x,y,33,9,roles[id]?.[2]||'#eadaae',.68,1.4);
+     const active=!walking&&age>=0&&age*.6<move.duration;
+     const cast=active?{...move,name:move.kind,elapsed:age*.6,dir:{x:direction==='left'?-1:direction==='right'?1:0,y:direction==='up'?-1:1}}:null;
+     actor(g,x,y,s,{...look,dir:direction==='auto'?'right':direction,face:1,moving:walking,walk,sword:true,avatarPreview:true,previewClass:id,cast,equip});
+     return;
+   }
    const role=roles[id]||roles.classic,c=role[2],f=move?.fx||'',on=age>=0&&age<1.04;
    const speed=reduced?1:.60,time=age*speed,real=on&&time<move.duration;
    const tactical=['taunt','ward','veil','stride','barrier','pulse','circle','bond'].includes(f);
@@ -62,7 +70,7 @@
    }
    if(after&&f==='veil'){g.save();g.globalAlpha=.42+Math.min(1,p)*.35;}
    const cast=real?{...move,name:move.kind,elapsed:time,dir:{x:1,y:0}}:null;
-   actor(g,x,y,s,{...look,dir:on||id==='ranger'?'right':'down',face:1,moving:false,sword:true,avatarPreview:true,previewClass:id,cast});
+   actor(g,x,y,s,{...look,dir:on||id==='ranger'?'right':'down',face:1,moving:false,sword:true,avatarPreview:true,previewClass:id,cast,equip});
    if(after&&f==='veil')g.restore();
    if(!after||p>=1)return;
    if(ranged){
@@ -96,3 +104,4 @@
  }
  window.ValeClassStage={roles,moves,render};
 })();
+

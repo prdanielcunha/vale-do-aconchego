@@ -41,12 +41,24 @@
  function texture(img,outline,lo,hi){
    const c=document.createElement('canvas');c.width=img.width;c.height=img.height;
    const g=c.getContext('2d');
-   path(g,outline);g.clip();areas(g,lo,hi,c.width);g.drawImage(img,0,0);return c;
+   path(g,outline);g.clip();areas(g,lo,hi,c.width);g.drawImage(img,0,0);
+   // The red original cape runs behind the arms. Do not drag its exposed
+   // pixels around with the sleeve when articulating the arm.
+   const px=g.getImageData(0,0,c.width,c.height),data=px.data;
+   if(data.length===c.width*c.height*4){
+     for(let i=0;i<data.length;i+=4){
+       const [r,gg,b]=data.subarray(i,i+3);
+       if(r>75&&r>gg*1.70&&r>b*1.42)data[i+3]=0;
+     }
+     g.putImageData(px,0,0);
+   }
+   return c;
  }
  function get(img,key,i){
    let repo=bank.get(img);if(!repo){repo=new Map();bank.set(img,repo);}
    const orient=P[key];if(!orient)return null;
-   const side=orient[i]?i:0,id=key+'/'+side;
+   if(!orient[i])return null; // Never synthesize the opposite hand from the near limb.
+   const side=i,id=key+'/'+side;
    if(repo.has(id))return repo.get(id);
    const [a,b,c,p]=orient[side],L=length(a,b),K=length(b,c);
    const pieces=bands(img.height,b[1],cuffs[key][side]).map(([lo,hi])=>texture(img,p,lo,hi));
