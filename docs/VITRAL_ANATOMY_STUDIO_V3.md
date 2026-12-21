@@ -24,3 +24,6 @@ Execução em runtime JS: 431.120 posições sintéticas verificadas em 8 combin
 
 ### Revisão visual após publicação inicial
 A prova de Kael em caminhada e corte revelou slivers de contorno do braço e uma junta visível na bota. Ajustamos contorno e propriedade de pixels abaixo do limite de capa, alinhamos a grade de triângulos entre camadas e ampliamos o enquadramento para armas. Ainda exige revisão em todos os ângulos e não constitui correção certificada de toda oclusão.
+
+### Evidência do navegador (V3.1)
+Deploy GitHub Pages concluído; testados Kael frontal em caminhada e corte, Luna lateral com arco, isolamento de mão, retorno à pose neutra, export PNG e botão ZIP. O navegador confirmou a geração de 96 arquivos (88 camadas PNG e oito manifestos); não é um pacote de assets finais. A revisão removeu a linha vertical observada na bota de Kael, mas no corte ainda há fragmento azul de bainha incorporada junto à mão; em Luna lateral com arco há uma lacuna da roupa que estava oculta sob o braço na imagem original. A amplitude automática reduziu 70% para 33% no corte e 55% no arco. Esses são bloqueios concretos: não integrar até haver pintura de oclusão, mão distante, bainha e peças base independentes. Não foi executado teste de dispositivo mobile físico ou inspeção visual de todas as 47 ações.
