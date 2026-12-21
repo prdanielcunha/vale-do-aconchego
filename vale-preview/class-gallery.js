@@ -49,7 +49,7 @@
  const scrubLabel=document.createElement('label');scrubLabel.textContent='Inspecionar quadro da habilidade';
  const scrub=document.createElement('input');scrub.type='range';scrub.min='0';scrub.max='100';scrub.step='1';scrub.value='0';
  scrub.setAttribute('aria-label','Quadro da habilidade de 0 a 100 por cento');
- scrub.oninput=()=>{if(!move)return;walking=false;movementSelect.value='idle';frozen=(move.duration*(Number(scrub.value)/100))/(reduce.matches?1:.42);pose(performance.now());};
+ scrub.oninput=()=>{if(!move)return;walking=false;movementSelect.value='idle';frozen=(move.duration*(Number(scrub.value)/100))/Stage.playbackSpeed(reduce.matches);pose(performance.now());};
  scrubLabel.append(scrub);controls.append(scrubLabel);
  function refreshReference(){
    const i=['guard','rogue','ranger','mage','weaver'].indexOf(inspect);
