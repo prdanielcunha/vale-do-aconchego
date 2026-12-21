@@ -1,0 +1,184 @@
+{
+  "version": 1,
+  "status": "planning_not_runtime",
+  "slots": [
+    {
+      "id": "head",
+      "render": "head.front/back+hair-coverage",
+      "drop": "hood/hat/helm/diadem"
+    },
+    {
+      "id": "neck",
+      "render": "neck pendant and back strap optional",
+      "drop": "necklace/amuleto"
+    },
+    {
+      "id": "shoulders",
+      "render": "paired shoulderL/R bones, one item by default",
+      "drop": "ombreiras"
+    },
+    {
+      "id": "chest",
+      "render": "torso front/back, sleeves separate",
+      "drop": "peitoral/colete/tunica"
+    },
+    {
+      "id": "back",
+      "render": "cape/backpack/quiver, rear and front split",
+      "drop": "capa/aljava"
+    },
+    {
+      "id": "wrists",
+      "render": "forearm L/R independent",
+      "drop": "braceletes"
+    },
+    {
+      "id": "hands",
+      "render": "hand L/R and fingers per grip pose",
+      "drop": "luvas"
+    },
+    {
+      "id": "waist",
+      "render": "belt + attached pouches",
+      "drop": "cinto"
+    },
+    {
+      "id": "legs",
+      "render": "thigh and calf L/R; fabric panels layered",
+      "drop": "calca/saia"
+    },
+    {
+      "id": "feet",
+      "render": "boot L/R at foot bones",
+      "drop": "botas"
+    },
+    {
+      "id": "ring1",
+      "render": "icon only by default, optional subtle glow",
+      "drop": "anel"
+    },
+    {
+      "id": "ring2",
+      "render": "icon only by default, optional subtle glow",
+      "drop": "anel"
+    },
+    {
+      "id": "trinket",
+      "render": "icon and optional socket VFX",
+      "drop": "talismã"
+    },
+    {
+      "id": "mainHand",
+      "render": "grip anchor and full weapon transforms",
+      "drop": "weapon"
+    },
+    {
+      "id": "offHand",
+      "render": "grip anchor and constraints",
+      "drop": "shield/dagger/book"
+    },
+    {
+      "id": "tool",
+      "render": "context equipment, not simultaneously duplicating weapon",
+      "drop": "tool"
+    }
+  ],
+  "views": [
+    "down.front",
+    "up.back",
+    "right.profile",
+    "left.profile"
+  ],
+  "conditionalFutureViews": [
+    "downRight.3q",
+    "downLeft.3q",
+    "upRight.3q",
+    "upLeft.3q"
+  ],
+  "camera": "V29 top-down world with illustrated elevated/front/back/profile sprites; action-core direction returns up down left right; vitral maps to front back side and mirrors left",
+  "constraints": [
+    "one logical item per slot except rings with distinct instance IDs",
+    "body base modest linen + preserved canonical head; no nude required",
+    "Kael and Luna have variant rigs; one logical item can map to 2 body fit variants, no gender lock",
+    "logical level and material do not change attachment geometry",
+    "individual left/right art where asymmetric; mirrored profile only explicitly permitted",
+    "armor pieces cannot permanently include visual parts from a different slot: shoulders/chest/wrists/gloves/legs/boots separate",
+    "draw order per view; occlusion masks for high collars, robes, capes, pauldrons, hair; footwear overlap cuffs; sleeves beneath bracers",
+    "heavy/light/medium tags express stats, not automatic visual incompatibility; explicit incompatible equipment constraints only",
+    "bow two-hand occupies offHand; grimoire and one-hand staff valid if equipment tags permit",
+    "item and appearance separate: cosmetic wardrobe override does not change stats",
+    "weapons require rest and action grip variants for slash, thrust, ranged draw, cast, block, recovery as relevant"
+  ],
+  "itemDef": {
+    "id": "gear.example.prototype",
+    "slot": "shoulders",
+    "level": 8,
+    "rarity": "rare",
+    "weightClass": "heavy",
+    "tags": [
+      "armor",
+      "crystal",
+      "defense"
+    ],
+    "stats": {
+      "defense": 7
+    },
+    "setId": "solar",
+    "appearanceId": "appearance.solar.shoulders",
+    "passives": [
+      {
+        "id": "example_guard",
+        "trigger": "block",
+        "condition": {
+          "equippedTag": "heavy",
+          "minPieces": 2
+        },
+        "effect": {
+          "kind": "resource",
+          "resource": "guard",
+          "amount": 1
+        },
+        "internalCooldownMs": 4000,
+        "maxStacks": 3
+      }
+    ],
+    "note": "example only, not balanced"
+  },
+  "dropDef": {
+    "itemDefId": "gear.example.prototype",
+    "instanceId": "unique-per-drop",
+    "level": 8,
+    "rolls": {},
+    "source": "loot-table-or-craft",
+    "rarity": "rare",
+    "bound": false
+  },
+  "setBonuses": [
+    {
+      "pieces": 2,
+      "description": "example: one defensive interaction"
+    },
+    {
+      "pieces": 3,
+      "description": "example: class resource interaction"
+    },
+    {
+      "pieces": 5,
+      "description": "example: signature build effect"
+    }
+  ],
+  "hybridExamples": [
+    {
+      "name": "Vanguarda leve",
+      "condition": "2 heavy + 2 light",
+      "effect": "block empowers next dodge or movement; example only"
+    },
+    {
+      "name": "Tecelão de campo",
+      "condition": "cloth chest + medium gloves + jade necklace",
+      "effect": "heal enables next gathering or pet support interaction; example only"
+    }
+  ],
+  "combatPolicy": "single deterministic events, caps, internal cooldown, origin chain, no repeated procs from equipping, no outfit enforcement unless explicit class or item requirement",
+  "validation": "visual matrix cross-tier, cross-weight, 2 rigs, 4 directions, all required animations; no anatomy/clip/weapon gaps; no arbitrary scaling per rarity; item swapping atomic; evaluate pairwise plus targeted critical triples; all combinations of current pilot slots before expansion"
+}

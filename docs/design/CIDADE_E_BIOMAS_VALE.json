@@ -1,0 +1,334 @@
+{
+  "version": 1,
+  "status": "planning_not_runtime",
+  "world": "Vale do Aconchego",
+  "identity": "Vitral Vivo",
+  "region": "cidade-central (nome provisório)",
+  "districts": [
+    {
+      "id": "central",
+      "name": "Praça Central",
+      "facilities": [
+        [
+          "prefeitura",
+          "Prefeitura",
+          "prefeito e conselheiros",
+          "missões públicas, licenças e melhorias"
+        ],
+        [
+          "praca",
+          "Praça Central",
+          "moradores",
+          "eventos, calendário, fonte, mural"
+        ],
+        [
+          "santuario",
+          "Igreja/Santuário",
+          "guardião do santuário",
+          "histórias, bênçãos de descanso, resgate e restauração"
+        ],
+        [
+          "guarda",
+          "Posto da Guarda",
+          "capitão",
+          "segurança, missões e fronteiras"
+        ],
+        [
+          "guilda",
+          "Guilda de Aventureiros",
+          "mestre de guilda",
+          "contratos, expedições e treino"
+        ],
+        [
+          "biblioteca",
+          "Biblioteca ou Arquivo",
+          "bibliotecária",
+          "bestário, receitas, história"
+        ]
+      ]
+    },
+    {
+      "id": "mercado",
+      "name": "Praça de Mercado",
+      "facilities": [
+        [
+          "mercadao",
+          "Mercadão coberto",
+          "administrador",
+          "demanda rotativa, vendas e encomendas"
+        ],
+        [
+          "feira",
+          "Tendas de feira",
+          "feirantes",
+          "cultivos, peixes, minérios e comida"
+        ],
+        [
+          "mercearia",
+          "Armazém / mercearia",
+          "comerciante",
+          "sementes e suprimentos"
+        ],
+        [
+          "peixaria",
+          "Peixaria",
+          "pescador",
+          "iscas e venda de pescado"
+        ],
+        [
+          "padaria",
+          "Padaria",
+          "padeira",
+          "alimentos e receitas"
+        ],
+        [
+          "pousada",
+          "Hospedaria e taverna",
+          "estalajadeiro",
+          "descanso e refeições"
+        ],
+        [
+          "decoracao",
+          "Loja de decoração",
+          "artesão",
+          "móveis, vasos e cosméticos"
+        ],
+        [
+          "transporte",
+          "Estábulo/Carroça",
+          "carreteiro",
+          "viagens e entregas"
+        ]
+      ]
+    },
+    {
+      "id": "artesaos",
+      "name": "Bairro dos Artesãos",
+      "facilities": [
+        [
+          "ferreiro",
+          "Ferreiro e forja",
+          "ferreiro",
+          "armas, blindagem, reparo, aprimoramento"
+        ],
+        [
+          "marceneiro",
+          "Marcenaria",
+          "marceneiro",
+          "arcos, móveis e construção"
+        ],
+        [
+          "alfaiate",
+          "Alfaiataria",
+          "alfaiate",
+          "tecidos, roupas leves, cosméticos"
+        ],
+        [
+          "coureiro",
+          "Curtume e armeiro de couro",
+          "coureiro",
+          "roupas médias e bolsas"
+        ],
+        [
+          "alquimia",
+          "Botica / Alquimia",
+          "alquimista",
+          "poções, elixires e reagentes"
+        ],
+        [
+          "joalheria",
+          "Joalheria e lapidação",
+          "lapidador",
+          "anéis, colares e gemas"
+        ],
+        [
+          "encantamento",
+          "Oficina de runas",
+          "encantador",
+          "runas, gravuras e ressonância"
+        ],
+        [
+          "construtora",
+          "Oficina de construção",
+          "mestre de obras",
+          "plantas e expansão de propriedades"
+        ]
+      ]
+    },
+    {
+      "id": "residencial",
+      "name": "Bairro Residencial",
+      "facilities": [
+        [
+          "casas",
+          "Casas de famílias",
+          "moradores",
+          "rotinas e relações"
+        ],
+        [
+          "jardim",
+          "Jardim e parque",
+          "jardineiro",
+          "flores e eventos"
+        ],
+        [
+          "luminhos",
+          "Casa de Luminhos",
+          "cuidador",
+          "vínculo, abrigo, adoção"
+        ],
+        [
+          "deposito",
+          "Armazém e depósito",
+          "depositário",
+          "inventário de materiais e entregas"
+        ]
+      ]
+    },
+    {
+      "id": "campo",
+      "name": "Fazendas e Arredores",
+      "facilities": [
+        [
+          "casa_jogador",
+          "Casa e propriedade",
+          "jogador",
+          "decoração, expansão, descanso"
+        ],
+        [
+          "fazenda",
+          "Canteiros e pomar",
+          "agricultor",
+          "plantio, colheita, cruzamento"
+        ],
+        [
+          "celeiro",
+          "Celeiro / estufa",
+          "agricultor",
+          "armazenamento e cultivo"
+        ],
+        [
+          "moinho",
+          "Moinho e canal",
+          "moleiro",
+          "processamento e restauração"
+        ],
+        [
+          "vendinha",
+          "Vendinha rural",
+          "Lina",
+          "venda e compra local"
+        ],
+        [
+          "pesca",
+          "Cais e pescaria",
+          "Rui",
+          "pesca e encomendas"
+        ],
+        [
+          "pedreira",
+          "Pedreira e bancada",
+          "mineiro",
+          "minérios, gemas, runas"
+        ],
+        [
+          "bosque",
+          "Bosque e ruínas",
+          "guia",
+          "exploração, Luminhos e combate"
+        ]
+      ]
+    }
+  ],
+  "biomes": [
+    {
+      "id": "vale",
+      "name": "Campos e riacho",
+      "materials": "grama, terra, flores, pedra, água",
+      "status": "future",
+      "sharedTileSchema": true
+    },
+    {
+      "id": "bosque",
+      "name": "Bosque encantado",
+      "materials": "musgo, árvores densas, raízes, névoa",
+      "status": "future",
+      "sharedTileSchema": true
+    },
+    {
+      "id": "outono",
+      "name": "Bosque de outono",
+      "materials": "folhas douradas, frutas, madeira",
+      "status": "future",
+      "sharedTileSchema": true
+    },
+    {
+      "id": "montanha",
+      "name": "Montanhas de Cristal",
+      "materials": "rochas, minérios, cristais, penhascos",
+      "status": "future",
+      "sharedTileSchema": true
+    },
+    {
+      "id": "neve",
+      "name": "Terras nevadas",
+      "materials": "neve, gelo, pinheiros, pedras geladas",
+      "status": "future",
+      "sharedTileSchema": true
+    },
+    {
+      "id": "ruinas",
+      "name": "Ruínas astrais",
+      "materials": "alvenaria antiga, cristais, luz arcana",
+      "status": "future",
+      "sharedTileSchema": true
+    },
+    {
+      "id": "pantano",
+      "name": "Brejo luminoso",
+      "materials": "lama, juncos, água rasa, flora rara",
+      "status": "future",
+      "sharedTileSchema": true
+    }
+  ],
+  "buildingModules": [
+    "foundation",
+    "floor",
+    "wall.front",
+    "wall.side.left",
+    "wall.side.right",
+    "wall.back",
+    "roof.main",
+    "roof.ridge",
+    "roof.corner",
+    "roof.dormer",
+    "beam",
+    "column",
+    "door.closed",
+    "door.open",
+    "window",
+    "window.emissive",
+    "chimney",
+    "stairs",
+    "porch",
+    "awnings",
+    "sign",
+    "counter",
+    "shelf",
+    "furniture",
+    "interior",
+    "collision",
+    "occlusion",
+    "light",
+    "decor",
+    "craftingStation"
+  ],
+  "rules": [
+    "every facility has stable templateId, variantId, footprint, entrance, collision, interact zones, NPC schedule, services",
+    "building families vary roof form, size, second floor, wall material, trim and function; not just recolor",
+    "façade concept images are not a whole building runtime sprite by default",
+    "city/economy incrementally enabled; no unsupported actual services advertised",
+    "persist player edits as deltas and safe protected city lots; accessible alternate routes to materials",
+    "same world orientation and shared save; no forced rotation"
+  ]
+}

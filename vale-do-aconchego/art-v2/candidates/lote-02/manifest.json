@@ -1,0 +1,683 @@
+{
+  "version": 1,
+  "status": "candidate-only",
+  "runtimeReady": false,
+  "source": "Generated native AI art and native technical crop, not final calibrated sprites",
+  "references": [
+    {
+      "file": "01-cidade-arquiteturas.png",
+      "sha": "d69119abc17fd68917ea336cbca5cadb98c01f5d",
+      "kind": "12 concept building silhouettes"
+    },
+    {
+      "file": "02-slots-armadura.png",
+      "sha": "bd8a4eb1eba8ece894936340621ef5d7c56fbc9b",
+      "kind": "concept source 20 cells"
+    },
+    {
+      "file": "03-quatro-direcoes-mistura.png",
+      "sha": "a53a3c93f30073ae554d342e1f32f9d77766e6dd",
+      "kind": "four-view concept, not ground truth for rig"
+    }
+  ],
+  "exports": [
+    {
+      "id": "arvore-vitral",
+      "file": "exports/world/arvore-vitral.png",
+      "sha": "4442c559b4121aaea68fc5851ae02fdcddb21314",
+      "w": 257,
+      "h": 257,
+      "sourceRect": [
+        15,
+        26,
+        249,
+        249
+      ],
+      "removed": 4911,
+      "kind": "world-object",
+      "status": "alpha-prepared-preview-only",
+      "pivot": null,
+      "collision": null
+    },
+    {
+      "id": "arvore-flor-branca",
+      "file": "exports/world/arvore-flor-branca.png",
+      "sha": "6d0d12ceb240d0251a3162e1d107d794dbfe9f47",
+      "w": 230,
+      "h": 261,
+      "sourceRect": [
+        274,
+        22,
+        222,
+        253
+      ],
+      "removed": 7517,
+      "kind": "world-object",
+      "status": "alpha-prepared-preview-only",
+      "pivot": null,
+      "collision": null
+    },
+    {
+      "id": "arvore-outono",
+      "file": "exports/world/arvore-outono.png",
+      "sha": "196e0b8f0a4ea7f210bcd3eeb410d90a99aa3c85",
+      "w": 219,
+      "h": 258,
+      "sourceRect": [
+        509,
+        25,
+        211,
+        250
+      ],
+      "removed": 7594,
+      "kind": "world-object",
+      "status": "alpha-prepared-preview-only",
+      "pivot": null,
+      "collision": null
+    },
+    {
+      "id": "arbusto-frutos",
+      "file": "exports/world/arbusto-frutos.png",
+      "sha": "138d9e83003495aecaadd8f40a841eac590b71a9",
+      "w": 150,
+      "h": 126,
+      "sourceRect": [
+        1106,
+        156,
+        142,
+        118
+      ],
+      "removed": 3796,
+      "kind": "world-object",
+      "status": "alpha-prepared-preview-only",
+      "pivot": null,
+      "collision": null
+    },
+    {
+      "id": "flores-violetas",
+      "file": "exports/world/flores-violetas.png",
+      "sha": "be416f0ca4f84606634e2ccb31221cc55ec366ad",
+      "w": 109,
+      "h": 128,
+      "sourceRect": [
+        1388,
+        152,
+        101,
+        120
+      ],
+      "removed": 5605,
+      "kind": "world-object",
+      "status": "alpha-prepared-preview-only",
+      "pivot": null,
+      "collision": null
+    },
+    {
+      "id": "rocha-grande",
+      "file": "exports/world/rocha-grande.png",
+      "sha": "5f4a3e1c8b7aa5d6f695eecfec9e4f1b779714eb",
+      "w": 141,
+      "h": 108,
+      "sourceRect": [
+        1502,
+        173,
+        133,
+        100
+      ],
+      "removed": 1932,
+      "kind": "world-object",
+      "status": "alpha-prepared-preview-only",
+      "pivot": null,
+      "collision": null
+    },
+    {
+      "id": "telhado-azul",
+      "file": "exports/world/telhado-azul.png",
+      "sha": "40c382debf8efd99add421afdd85f89b74d671f0",
+      "w": 295,
+      "h": 171,
+      "sourceRect": [
+        10,
+        678,
+        287,
+        163
+      ],
+      "removed": 5500,
+      "kind": "world-object",
+      "status": "alpha-prepared-preview-only",
+      "pivot": null,
+      "collision": null
+    },
+    {
+      "id": "parede-pedra-arco",
+      "file": "exports/world/parede-pedra-arco.png",
+      "sha": "ae36505191923f8f6d5268ab0d268c8d625736fc",
+      "w": 152,
+      "h": 169,
+      "sourceRect": [
+        305,
+        680,
+        144,
+        161
+      ],
+      "removed": 4656,
+      "kind": "world-object",
+      "status": "alpha-prepared-preview-only",
+      "pivot": null,
+      "collision": null
+    },
+    {
+      "id": "parede-madeira",
+      "file": "exports/world/parede-madeira.png",
+      "sha": "b07c1d1f77ed17018de09b4ece8fe025b08954d8",
+      "w": 156,
+      "h": 169,
+      "sourceRect": [
+        464,
+        680,
+        148,
+        161
+      ],
+      "removed": 4033,
+      "kind": "world-object",
+      "status": "alpha-prepared-preview-only",
+      "pivot": null,
+      "collision": null
+    },
+    {
+      "id": "porta-arco",
+      "file": "exports/world/porta-arco.png",
+      "sha": "34b3674b96fd8a4c8590c7cc771e4ec35a338c2b",
+      "w": 108,
+      "h": 169,
+      "sourceRect": [
+        625,
+        680,
+        100,
+        161
+      ],
+      "removed": 3502,
+      "kind": "world-object",
+      "status": "alpha-prepared-preview-only",
+      "pivot": null,
+      "collision": null
+    },
+    {
+      "id": "chamine",
+      "file": "exports/world/chamine.png",
+      "sha": "0c498efbf433c74271053527b686fd84c1cc5188",
+      "w": 96,
+      "h": 169,
+      "sourceRect": [
+        876,
+        680,
+        88,
+        161
+      ],
+      "removed": 3929,
+      "kind": "world-object",
+      "status": "alpha-prepared-preview-only",
+      "pivot": null,
+      "collision": null
+    },
+    {
+      "id": "cerca-madeira",
+      "file": "exports/world/cerca-madeira.png",
+      "sha": "6bb9882a9ebde8a27125906c754a8b66310cfdc0",
+      "w": 160,
+      "h": 124,
+      "sourceRect": [
+        1337,
+        720,
+        152,
+        116
+      ],
+      "removed": 2964,
+      "kind": "world-object",
+      "status": "alpha-prepared-preview-only",
+      "pivot": null,
+      "collision": null
+    },
+    {
+      "id": "ponte-pedra",
+      "file": "exports/world/ponte-pedra.png",
+      "sha": "44afa3e3e1609da01223aeb70c47ee8ea8ebaf1b",
+      "w": 273,
+      "h": 135,
+      "sourceRect": [
+        1498,
+        710,
+        265,
+        127
+      ],
+      "removed": 4257,
+      "kind": "world-object",
+      "status": "alpha-prepared-preview-only",
+      "pivot": null,
+      "collision": null
+    },
+    {
+      "id": "light-shoulder",
+      "file": "exports/equipment/light-shoulder.png",
+      "sha": "57c9627543ee22d059b325221e38d17452389d32",
+      "w": 206,
+      "h": 213,
+      "sourceRect": [
+        65,
+        34,
+        198,
+        205
+      ],
+      "removed": 3892,
+      "zeroAlphaRgbCleared": 14096,
+      "kind": "gear-concept-icon",
+      "status": "alpha-prepared-preview-only",
+      "views": "one concept presentation angle; all wearable views pending",
+      "anchors": null
+    },
+    {
+      "id": "light-chest",
+      "file": "exports/equipment/light-chest.png",
+      "sha": "b31d19e33e6fe467ec53bddef00711f34f703d58",
+      "w": 168,
+      "h": 234,
+      "sourceRect": [
+        403,
+        22,
+        160,
+        226
+      ],
+      "removed": 3222,
+      "zeroAlphaRgbCleared": 4719,
+      "kind": "gear-concept-icon",
+      "status": "alpha-prepared-preview-only",
+      "views": "one concept presentation angle; all wearable views pending",
+      "anchors": null
+    },
+    {
+      "id": "light-wrist",
+      "file": "exports/equipment/light-wrist.png",
+      "sha": "3623c6fa03ae96404dfa4208559eae59b2cd8ae5",
+      "w": 145,
+      "h": 207,
+      "sourceRect": [
+        712,
+        36,
+        137,
+        199
+      ],
+      "removed": 2713,
+      "zeroAlphaRgbCleared": 7698,
+      "kind": "gear-concept-icon",
+      "status": "alpha-prepared-preview-only",
+      "views": "one concept presentation angle; all wearable views pending",
+      "anchors": null
+    },
+    {
+      "id": "light-glove",
+      "file": "exports/equipment/light-glove.png",
+      "sha": "f832945accaf453c44f80af21f2c9ec5ee5834b6",
+      "w": 157,
+      "h": 211,
+      "sourceRect": [
+        990,
+        36,
+        149,
+        203
+      ],
+      "removed": 2621,
+      "zeroAlphaRgbCleared": 8732,
+      "kind": "gear-concept-icon",
+      "status": "alpha-prepared-preview-only",
+      "views": "one concept presentation angle; all wearable views pending",
+      "anchors": null
+    },
+    {
+      "id": "light-legs",
+      "file": "exports/equipment/light-legs.png",
+      "sha": "7b39a9c2b6c11952c2e5f49b508082dde9853e5b",
+      "w": 183,
+      "h": 229,
+      "sourceRect": [
+        1285,
+        24,
+        175,
+        221
+      ],
+      "removed": 3682,
+      "zeroAlphaRgbCleared": 5904,
+      "kind": "gear-concept-icon",
+      "status": "alpha-prepared-preview-only",
+      "views": "one concept presentation angle; all wearable views pending",
+      "anchors": null
+    },
+    {
+      "id": "heavy-shoulder",
+      "file": "exports/equipment/heavy-shoulder.png",
+      "sha": "b2d40b4b167c0a6300c38f22f6b2d4eb0d015e2e",
+      "w": 215,
+      "h": 213,
+      "sourceRect": [
+        61,
+        282,
+        207,
+        205
+      ],
+      "removed": 3384,
+      "zeroAlphaRgbCleared": 14641,
+      "kind": "gear-concept-icon",
+      "status": "alpha-prepared-preview-only",
+      "views": "one concept presentation angle; all wearable views pending",
+      "anchors": null
+    },
+    {
+      "id": "heavy-chest",
+      "file": "exports/equipment/heavy-chest.png",
+      "sha": "5c61d99390436605ac9358490ca2874e64d14381",
+      "w": 191,
+      "h": 218,
+      "sourceRect": [
+        391,
+        277,
+        183,
+        210
+      ],
+      "removed": 3134,
+      "zeroAlphaRgbCleared": 5934,
+      "kind": "gear-concept-icon",
+      "status": "alpha-prepared-preview-only",
+      "views": "one concept presentation angle; all wearable views pending",
+      "anchors": null
+    },
+    {
+      "id": "heavy-wrist",
+      "file": "exports/equipment/heavy-wrist.png",
+      "sha": "3a6b8234cdf19cb3a2285326b1111debf8a1b6db",
+      "w": 133,
+      "h": 189,
+      "sourceRect": [
+        715,
+        295,
+        125,
+        181
+      ],
+      "removed": 2775,
+      "zeroAlphaRgbCleared": 4255,
+      "kind": "gear-concept-icon",
+      "status": "alpha-prepared-preview-only",
+      "views": "one concept presentation angle; all wearable views pending",
+      "anchors": null
+    },
+    {
+      "id": "heavy-glove",
+      "file": "exports/equipment/heavy-glove.png",
+      "sha": "8b02675fe7967d3321cb301f58ec99f5600785f5",
+      "w": 160,
+      "h": 206,
+      "sourceRect": [
+        980,
+        286,
+        152,
+        198
+      ],
+      "removed": 2297,
+      "zeroAlphaRgbCleared": 8034,
+      "kind": "gear-concept-icon",
+      "status": "alpha-prepared-preview-only",
+      "views": "one concept presentation angle; all wearable views pending",
+      "anchors": null
+    },
+    {
+      "id": "heavy-greave-a",
+      "file": "exports/equipment/heavy-greave-a.png",
+      "sha": "c65337b2baa7eb8df768c6e1dc43a2b866190eb9",
+      "w": 101,
+      "h": 198,
+      "sourceRect": [
+        1278,
+        289,
+        93,
+        190
+      ],
+      "removed": 2264,
+      "zeroAlphaRgbCleared": 2491,
+      "kind": "gear-concept-icon",
+      "status": "alpha-prepared-preview-only",
+      "views": "one concept presentation angle; all wearable views pending",
+      "anchors": null
+    },
+    {
+      "id": "cloth-shoulder",
+      "file": "exports/equipment/cloth-shoulder.png",
+      "sha": "131d61480cda40876138825fa2d1b3857dfb2c51",
+      "w": 248,
+      "h": 210,
+      "sourceRect": [
+        36,
+        536,
+        240,
+        202
+      ],
+      "removed": 3331,
+      "zeroAlphaRgbCleared": 15461,
+      "kind": "gear-concept-icon",
+      "status": "alpha-prepared-preview-only",
+      "views": "one concept presentation angle; all wearable views pending",
+      "anchors": null
+    },
+    {
+      "id": "cloth-chest",
+      "file": "exports/equipment/cloth-chest.png",
+      "sha": "648fac567cfdbad3292b9562f44cebfae5ee364c",
+      "w": 177,
+      "h": 228,
+      "sourceRect": [
+        395,
+        524,
+        169,
+        220
+      ],
+      "removed": 3324,
+      "zeroAlphaRgbCleared": 5350,
+      "kind": "gear-concept-icon",
+      "status": "alpha-prepared-preview-only",
+      "views": "one concept presentation angle; all wearable views pending",
+      "anchors": null
+    },
+    {
+      "id": "cloth-wrist",
+      "file": "exports/equipment/cloth-wrist.png",
+      "sha": "15bba05eb551f80be211e859f93590d4dcb13e42",
+      "w": 140,
+      "h": 124,
+      "sourceRect": [
+        706,
+        573,
+        132,
+        116
+      ],
+      "removed": 1573,
+      "zeroAlphaRgbCleared": 1214,
+      "kind": "gear-concept-icon",
+      "status": "alpha-prepared-preview-only",
+      "views": "one concept presentation angle; all wearable views pending",
+      "anchors": null
+    },
+    {
+      "id": "cloth-glove",
+      "file": "exports/equipment/cloth-glove.png",
+      "sha": "433aee11070f3596205872f01ecdf0ee041a6902",
+      "w": 152,
+      "h": 194,
+      "sourceRect": [
+        978,
+        544,
+        144,
+        186
+      ],
+      "removed": 3376,
+      "zeroAlphaRgbCleared": 7497,
+      "kind": "gear-concept-icon",
+      "status": "alpha-prepared-preview-only",
+      "views": "one concept presentation angle; all wearable views pending",
+      "anchors": null
+    },
+    {
+      "id": "cloth-legs",
+      "file": "exports/equipment/cloth-legs.png",
+      "sha": "cd3786ca0b851f24d5d0cf50b8a1597058475ce9",
+      "w": 217,
+      "h": 230,
+      "sourceRect": [
+        1266,
+        524,
+        209,
+        222
+      ],
+      "removed": 3037,
+      "zeroAlphaRgbCleared": 10025,
+      "kind": "gear-concept-icon",
+      "status": "alpha-prepared-preview-only",
+      "views": "one concept presentation angle; all wearable views pending",
+      "anchors": null
+    },
+    {
+      "id": "light-boot",
+      "file": "exports/equipment/light-boot.png",
+      "sha": "cdf5fbbe2b1d22919598ad3260fec75ba1e727af",
+      "w": 167,
+      "h": 217,
+      "sourceRect": [
+        79,
+        785,
+        159,
+        209
+      ],
+      "removed": 2128,
+      "zeroAlphaRgbCleared": 9085,
+      "kind": "gear-concept-icon",
+      "status": "alpha-prepared-preview-only",
+      "views": "one concept presentation angle; all wearable views pending",
+      "anchors": null
+    },
+    {
+      "id": "heavy-boot",
+      "file": "exports/equipment/heavy-boot.png",
+      "sha": "7270a0aa6c3a7392d28cea17e1b6223ff44de2f5",
+      "w": 164,
+      "h": 213,
+      "sourceRect": [
+        390,
+        785,
+        156,
+        205
+      ],
+      "removed": 2545,
+      "zeroAlphaRgbCleared": 8399,
+      "kind": "gear-concept-icon",
+      "status": "alpha-prepared-preview-only",
+      "views": "one concept presentation angle; all wearable views pending",
+      "anchors": null
+    },
+    {
+      "id": "cloth-boot",
+      "file": "exports/equipment/cloth-boot.png",
+      "sha": "e506ce34ff27dbed7fb76a699c9c88c26922b370",
+      "w": 167,
+      "h": 212,
+      "sourceRect": [
+        680,
+        784,
+        159,
+        204
+      ],
+      "removed": 3068,
+      "zeroAlphaRgbCleared": 8392,
+      "kind": "gear-concept-icon",
+      "status": "alpha-prepared-preview-only",
+      "views": "one concept presentation angle; all wearable views pending",
+      "anchors": null
+    },
+    {
+      "id": "ring-crystal",
+      "file": "exports/equipment/ring-crystal.png",
+      "sha": "25cad6c16664f74c93175762ec55d0882b28cc7f",
+      "w": 182,
+      "h": 168,
+      "sourceRect": [
+        977,
+        806,
+        174,
+        160
+      ],
+      "removed": 3803,
+      "zeroAlphaRgbCleared": 7852,
+      "kind": "gear-concept-icon",
+      "status": "alpha-prepared-preview-only",
+      "views": "one concept presentation angle; all wearable views pending",
+      "anchors": null
+    },
+    {
+      "id": "necklace-ametista",
+      "file": "exports/equipment/necklace-ametista.png",
+      "sha": "5bd1d381fdc862db3493ef2ceb0a18a377fd2281",
+      "w": 173,
+      "h": 222,
+      "sourceRect": [
+        1287,
+        781,
+        165,
+        214
+      ],
+      "removed": 4625,
+      "zeroAlphaRgbCleared": 20324,
+      "kind": "gear-concept-icon",
+      "status": "alpha-prepared-preview-only",
+      "views": "one concept presentation angle; all wearable views pending",
+      "anchors": null
+    }
+  ],
+  "rejected": [
+    {
+      "id": "arvore-flor-violeta",
+      "reason": "recorte toca limite do retângulo original; revisar fonte sem cortar arte"
+    },
+    {
+      "id": "arbusto-verde",
+      "reason": "recorte toca limite do retângulo original; revisar fonte sem cortar arte"
+    },
+    {
+      "id": "flores-brancas",
+      "reason": "recorte toca limite do retângulo original; revisar fonte sem cortar arte"
+    },
+    {
+      "id": "rocha-pequena",
+      "reason": "recorte toca limite do retângulo original; revisar fonte sem cortar arte"
+    },
+    {
+      "id": "janela-florida",
+      "reason": "recorte toca limite do retângulo original; revisar fonte sem cortar arte"
+    },
+    {
+      "id": "roda-moinho",
+      "reason": "recorte toca limite do retângulo original; revisar fonte sem cortar arte"
+    },
+    {
+      "id": "canal-moinho",
+      "reason": "recorte toca limite do retângulo original; revisar fonte sem cortar arte"
+    },
+    {
+      "id": "heavy-greave-b",
+      "reason": "recorte toca limite; requer nova revisão"
+    }
+  ],
+  "qc": {
+    "alpha": "removed stray components and faint pixels, four pixel margins; gear exports zeroed RGB under alpha=0",
+    "geometry": "missing validated world scale and pivots; equipment single concept view only, not wearable runtime",
+    "runtime": "do not import prior to approval, pixel inspection, view calibration, animation tests"
+  },
+  "blueprints": [
+    "docs/PLANO_CIDADE_E_EQUIPAMENTOS_MODULARES.md",
+    "docs/design/CIDADE_E_BIOMAS_VALE.json",
+    "docs/design/EQUIPAMENTOS_E_VISTAS_VALE.json"
+  ]
+}
