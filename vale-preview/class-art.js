@@ -419,7 +419,7 @@
      // A distant upper arm lies behind the painted torso; only its exposed
      // cuff, grip and equipment are composited in front, beyond the silhouette.
      add(hand(right,p,'sword',swordAngle,true));
-     add(hand(left,q,'shield',0,true));
+     add(hand(left,q,'shield',0,!side));
      origin=q;
      return {hands,origin,raised,p,q,e:hands[right].elbow,ef:hands[left].elbow,swordAngle,right,left};
    }
@@ -530,7 +530,8 @@
      for(const H of drawOrder){
        const hiddenArm=side&&H.slot==='far';
        if(hiddenArm&&id==='guard'&&H.object==='shield'){
-         if(layer==='rear'){limb(H,'limb');continue;}
+         if(layer!=='rear')continue;
+         limb(H,'limb');
        }else if(hiddenArm){
          if(layer!=='rear')continue;
          limb(H,'limb');
