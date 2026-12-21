@@ -15,6 +15,9 @@ const tests=[
  ['duplicate slots',()=>C.resolvePieces([good,good],'kael-v1','right').rejected.length===1],
  ['anchor',()=>C.placement(good.views.front,[100,200],2).y===80],
  ['invalid anchor',()=>C.placement({...good.views.front,anchor:[2,1]},[100,200])===null],
- ['tree stable',()=>C.treeVariant(123,456)===C.treeVariant(123,456)]
+ ['tree candidates disabled',()=>C.treeVariant(123,456)===null],
+ ['grid 64 x 54',()=>C.GRID.dx===64&&C.GRID.dy===54],
+ ['grid origin',()=>C.GRID.origin.join(',')==='58,35'],
+ ['distinct soil palettes',()=>C.terrainEdgeColors.soil[0]!==C.terrainEdgeColors.wetSoil[0]]
 ];for(const [name,fn] of tests)assert.equal(fn(),true,name);
 console.log(tests.length+' signature tests passed');

@@ -44,16 +44,14 @@
   for(let j=j0-1;j<=j1+1;j++)for(let i=i0-1;i<=i1+1;i++){
     const [cx,cy]=M.at(i,j), a=cx-M.dx/2,b=cy-M.dy/2, w=M.dx,h=M.dy;
     const id=Math.abs((i*73856093 ^ j*19349663)>>>0);
-    if(!signature?.enabled){
+    // Preserve the exact approved FieldModel grid in both modes.
     g.fillStyle=tones[id%tones.length];g.fillRect(a,b,w,h);
     const tint=id%3===0?'#eaf4b82a':id%3===1?'#33684024':'#bbdb6d21';
     fill(g,[[a+1,b+1],[a+w-1,b+1],[a+(id%36)+14,b+h-2],[a+1,b+h-2]],tint);
     g.fillStyle='#56734050';g.fillRect(a,b+h-1,w,1);g.fillRect(a+w-1,b,1,h);
     g.fillStyle='#d9f19956';g.fillRect(a+1,b+1,w-2,1);g.fillRect(a+1,b+2,1,h-3);
-    }
     for(let k=0;k<10;k++){
       const xx=a+5+rnd()*(w-11),yy=b+5+rnd()*(h-11),q=.7+rnd()*2;
-      if(signature?.enabled&&k%3!==0)continue;
       ellipse(g,xx,yy,q,q*.4,k%2?'#f8e99c61':'#486c3d61',-.22);
       if(k%4===0)line(g,[[xx-2,yy-2],[xx,yy],[xx+2,yy-4],[xx+3,yy-3]],k%2?'#c5d969':'#648a42',.95);
     }
@@ -157,8 +155,8 @@
  const blues=['#29bdd4','#168ec8','#68dce1','#195dab','#194480','#1cafda','#1f77b4'];
  for(let y=825;y<3135;y+=38)for(let k=-1;k<=1;k++){
   const c=model.riverX(y)+k*36,s=Math.sin(y*.09)*17;
-  fill(wg,[[c-36,y+15],[c-8+s,y-12],[c+44,y+7],[c+17,y+39]],blues[Math.floor(rnd()*6)]);
-  fill(wg,[[c-36,y+15],[c+17,y+39],[c-29,y+46]],blues[Math.floor(rnd()*6)]+'c2');
+  fill(wg,[[c-36,y+15],[c-8+s,y-12],[c+44,y+7],[c+17,y+39]],blues[Math.floor(rnd()*6)]+(signature?.enabled?'9e':''));
+  fill(wg,[[c-36,y+15],[c+17,y+39],[c-29,y+46]],blues[Math.floor(rnd()*6)]+(signature?.enabled?'70':'c2'));
  }
  // Shallows at the banks fade into the dark cobalt channel.
  for(let side of [-1,1]){
@@ -298,6 +296,13 @@
   fill(g,[[-39,-37],[39,-37],[36,-12],[-33,-12]],'#8e613e');
   fill(g,[[-39,-37],[-28,-45],[46,-45],[39,-37]],'#d3a46c');
   line(g,[[-35,-27],[37,-27]],'#d19751',3);line(g,[[38,-28],[62,-24]],'#77553a',5);
+  if(signature?.enabled){
+   // Painted wooden details in the canonical warm material palette.
+   line(g,[[-39,-37],[39,-37],[36,-12],[-33,-12],[-39,-37]],'#53392e',2);
+   for(let i=0;i<3;i++){const yy=-32+i*7;line(g,[[-34,yy],[-10,yy+1],[10,yy-1],[35,yy]],'#684631',1.2);line(g,[[-30,yy+2],[-16,yy+2],[4,yy+1]],'#c99861',.9);}
+   for(const px of [-28,29]){line(g,[[px,-36],[px+2,-13]],'#4e3f35',3);ellipse(g,px+1,-28,1.8,1.8,'#e4c494');ellipse(g,px+2,-17,1.8,1.8,'#e4c494');}
+   for(const px of [-22,25]){ellipse(g,px,3,4,4,'#9b7149');ellipse(g,px-1,2,1.9,1.9,'#efcf99');}
+  }
   label(g,0,30,'Carroça para a vila');g.restore();
  }
  function citySign(g){
@@ -329,8 +334,7 @@
     add(y,()=>{
       VitralFinish.shadow(ctx,x-ox+9,y-oy+2,49,15);
       ctx.save();ctx.globalAlpha=window.ValeCoverView?.alpha(x,y,h,h*.83)??1;
-      if(window.ValeBosque?.bounds(x,y))window.ValeBosque.pine(ctx,x-ox,y-oy,h,x|0,reduce.matches?0:(window.ValeLife?.wind(tGlobal,x)||0));
-      else if(signature?.tree(ctx,x-ox,y-oy,h*.83,h,x,y)){}
+      if(window.ValeBosque?.bounds(x,y)&&(!signature?.enabled||!ready('tree')))window.ValeBosque.pine(ctx,x-ox,y-oy,h,x|0,reduce.matches?0:(window.ValeLife?.wind(tGlobal,x)||0));
       else if(flora&&ready('tree'))flora.tree(ctx,atlas.tree,x-ox,y-oy,h*.83,h,tGlobal,x,y,reduce.matches);
       else im(ctx,'tree',x-ox,y-oy,h*.83,h);
       ctx.restore();

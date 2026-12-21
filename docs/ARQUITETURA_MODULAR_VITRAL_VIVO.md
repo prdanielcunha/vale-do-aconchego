@@ -70,3 +70,6 @@ Cada lote: briefing e referência exata -> arte-mestre -> limpeza alfa/recortes 
 
 ## 10. Migração e autorização
 Primeiro docs/referências; depois feature flag artV2 limitada à área piloto e kits; manter legado funcional e rollback de flag sem migração destrutiva. Criar branch de implementação separada, sem tocar main; executar validações autorizadas; abrir PR quando solicitado, revisar evidências, só integrar/publicar com aprovação. Infra e deploy verificados no momento; não pressupor que branch é ambiente isolado de deploy sem conferir configuração. Não executar GitHub Actions manualmente, nem ativar serviço pago. Sem código, assets ou publicação nesta etapa.
+
+
+> **Revisão canônica de 20/12/2026:** a grade original quadriculada é obrigatória. Variantes de árvore introduzidas no piloto 01 foram reprovadas para uso no mundo, e não devem ser usadas até aprovação. Consultar [DIRECAO_ARTISTICA_CANONICA_VITRAL.md](DIRECAO_ARTISTICA_CANONICA_VITRAL.md). Esta decisão substitui qualquer orientação anterior de remover a grade ou de liberar variantes incompatíveis.

@@ -1,0 +1,19 @@
+# Vitral Vivo — direção artística canônica, revisão 02
+20/12/2026 · Decisão do proprietário após testar a prévia no iPhone: preservar o piso quadriculado aprovado anteriormente e a unidade de estilo. Esta decisão prevalece sobre propostas antigas de piso contínuo e sobre a aprovação experimental de árvores candidatas.
+
+## Regras obrigatórias
+- **Estilo:** cartoon 2D chibi ilustrado com contorno escuro controlado, luz superior quente, cores facetadas em forma orgânica, volume pintado e materiais legíveis. Referências canônicas: assets/tree.webp, farmhouse.webp, stall.webp, cliff.webp, sprites originais Kael/Luna/NPCs. Não misturar desenhos chapados, low-poly ou realismo com esses sprites.
+- **Grade:** FieldModel é autoridade: dx=64, dy=54, origem [58,35]. A borda clara superior/esquerda e sombra inferior/direita definem as células. A grade não é ruído a eliminar; é assinatura visual e feedback espacial. Grama, terra, pedra, lavoura, neve, areia e futuros biomas devem manter escala, alinhamento e leitura de células. Texturas próprias, variações de tom e detalhes dentro da célula, sem suprimir seus limites. Estradas, pontes, água e objetos sobrepostos continuam com materiais próprios, sem grade falsa sobre o rio; células permanecem no modelo lógico.
+- **Árvores:** a árvore original pintada é referência. Retirar variantes candidatas da renderização; conservar arquivos apenas na oficina. Pinheiro geométrico em mapa e recursos cortáveis usa temporariamente a árvore pintada original na prévia; sem alterar espécie lógica, posições, escala da pegada, colheita ou colisões. Produzir cedro/pinheiro, árvore florida, outono e outras espécies com o mesmo contorno, facetas pequenas arredondadas, textura, perspectiva, raiz e sombras. Não usar a substituição temporária como aprovação de uma nova espécie.
+- **Personagens:** Kael/Luna mantêm proporção, rostro, cabelo, line weight e paleta originais. Peças independentes, quatro vistas e alinhamento por articulação; somente arte aprovada recebe status approved.
+- **Construções:** casa e vendinha pintadas são referência; telhado, parede, janela, porta e letreiro independentes. Cabana, carroça, pontes, bancas e postes procedurais exigem o mesmo acabamento e densidade de detalhe. Evitar pintura única de cena.
+- **Água:** preservar Vitral Vivo e margens geométricas; suavizar o contraste excessivo das facetas, manter corrente e brilho. Não alterar colisão.
+- **Critérios de aprovação:** comparar lado a lado no mapa em zoom normal, horizontal e vertical, contorno, paleta, luz, escala, ponto de apoio, transparência, oclusão, animação, performance e leitura da grade. Reprovar por inconsistência, não só por beleza isolada.
+
+## Alterações no piloto 02
+Grade restaurada com a mesma geometria e cores originais, textura de grama a 20% sob as células. Bordas nas peças editadas de terra/pedra e canteiros secos/molhados. Árvores candidatas retiradas da seleção; ambos os caminhos de renderização do bosque passam à arte canônica quando carregada. Facetas do rio suavizadas, detalhes de madeira/metal na carroça. Oficina compara os candidatos (não aprovados) com a referência. A geometria, IDs, funções de interação, loot e progresso não mudaram.
+## Prioridade posterior
+1. Produzir pinheiro/cedro pintado original no padrão da árvore canônica; depois demais espécies e estágios de crescimento. Validar oclusão de personagens.
+2. Construir biblioteca modular de tiles para cada bioma com a grade comum, transições naturais e materiais separados. Verificar cultivo/pedra/terra com salvamentos de teste.
+3. Refazer progressivamente carroça, cabana, elementos de ponte, rochas, criaturas e demais elementos procedurais que destoam do acabamento das casas. Manter colisões e ancoragem.
+4. Produzir bases neutras e equipamentos calibrados, sem perder identidade.

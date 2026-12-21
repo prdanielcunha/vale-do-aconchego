@@ -16,3 +16,6 @@ Sirva o diretório do jogo desta branch em um servidor estático de testes; abra
 6. Teste no navegador: primeira região, quatro direções, combate, coleta, oclusão, portas, colisão, saves, HUD horizontal e vertical, desempenho em celular e desktop. Horizontal como orientação preferencial; vertical adaptativo sem girar o mapa ou distorcer arte. Comparar capturas antes/depois e corrigir falhas antes de promover a branch.
 ## Controle de qualidade
 Rodar node tests/signature-pilot.test.cjs a partir de vale-do-aconchego. 14 verificações puras executadas nesta preparação, além de sintaxe dos JS e mock do modo legado. Não houve execução de jogo ou teste visual do piloto. A textura de borda igual não garante ausência perceptual de repetição. Assets de lote-01/02 são candidatos arquivados; somente os três arquivos de pilot são utilizados pela flag. Não aprovar automaticamente os demais.
+
+
+> **Revisão canônica de 20/12/2026:** a grade original quadriculada é obrigatória. Variantes de árvore introduzidas no piloto 01 foram reprovadas para uso no mundo, e não devem ser usadas até aprovação. Consultar [DIRECAO_ARTISTICA_CANONICA_VITRAL.md](DIRECAO_ARTISTICA_CANONICA_VITRAL.md). Esta decisão substitui qualquer orientação anterior de remover a grade ou de liberar variantes incompatíveis.
