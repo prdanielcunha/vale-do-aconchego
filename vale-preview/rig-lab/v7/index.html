@@ -43,7 +43,7 @@
  const H=425,X=480,Y=550;
  function currentPoses(){return hero==='kael'?m.poses:m.lunaPoses;}
  function setHero(character,reset=true){
-  hero=character;$('hero-title').textContent=(hero==='kael'?'Kael':'Luna')+(reset?', Guardião':'');c.setAttribute('aria-label',$('hero-title').textContent+' · personagem inteiro');
+  hero=character;$('hero-title').textContent=(hero==='kael'?'Kael':'Luna')+(reset?(hero==='kael'?', Guardião':', Guardiã'):'');c.setAttribute('aria-label',$('hero-title').textContent+' · personagem inteiro');
   $('hero-kael').setAttribute('aria-pressed',String(hero==='kael'));$('hero-luna').setAttribute('aria-pressed',String(hero==='luna'));
   document.querySelector('[data-pose="stowed"]').disabled=!currentPoses()?.stowed;
   if(reset){pose='idle';paused=false;$('pause').textContent='Pausar';$('pause').setAttribute('aria-pressed','false');$('character').value=hero;$('direction').value='right';availability();s.textContent='Pronto para testar';}
@@ -64,7 +64,7 @@
  }
  document.querySelectorAll('[data-action],[data-pose]').forEach(b=>b.onclick=()=>{
   if(b.dataset.action){if(!p.play(hero,'right',b.dataset.action))return;pose=null;}else pose=b.dataset.pose;
-  $('hero-title').textContent=(hero==='kael'?'Kael':'Luna')+', Guardião';c.setAttribute('aria-label',$('hero-title').textContent+' com espada e escudo');paused=false;document.querySelector('#pause').textContent='Pausar';document.querySelector('#pause').setAttribute('aria-pressed','false');s.textContent=b.textContent;
+  $('hero-title').textContent=(hero==='kael'?'Kael, Guardião':'Luna, Guardiã');c.setAttribute('aria-label',$('hero-title').textContent+' com espada e escudo');paused=false;document.querySelector('#pause').textContent='Pausar';document.querySelector('#pause').setAttribute('aria-pressed','false');s.textContent=b.textContent;
  });
  document.querySelector('#pause').onclick=e=>{paused=!paused;e.currentTarget.setAttribute('aria-pressed',String(paused));e.currentTarget.textContent=paused?'Retomar':'Pausar'};
  requestAnimationFrame(loop);
