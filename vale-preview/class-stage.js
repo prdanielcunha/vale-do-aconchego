@@ -121,9 +121,14 @@
      target(g,tx,y,ally,contact);
      if(f==='circle'||f==='pulse')target(g,w*.585,y+11,ally,contact);
    }
-   if(!drawClassSprite(g,id,look.gender,x,y,height,m)){
-     actor(g,x,y,h/132,{...look,dir:'down',face:1,moving:false,sword:true,avatarPreview:true,previewClass:id,cast:null});
-   }
+   // Same dressed character as creation/world, with articulated arms and
+   // weapon from the cast, plus whole-body anticipation/lunge/recoil.
+   const cast=real?{...move,name:move.kind,elapsed:time,dir:{x:1,y:0}}:null;
+   g.save();g.globalAlpha=m.alpha;
+   g.translate(x+m.dx,y+m.dy);g.rotate(m.rot);g.scale(m.sx,m.sy);g.translate(-x,-y);
+   if(m.ghost>0){g.save();g.globalAlpha=.25*m.ghost;actor(g,x-44*m.ghost,y,h/132,{...look,dir:id==='ranger'?'right':'down',face:1,moving:false,sword:true,avatarPreview:true,previewClass:id,cast});g.restore();}
+   actor(g,x,y,h/132,{...look,dir:id==='ranger'?'right':'down',face:1,moving:false,walk:performance.now()/155,sword:true,avatarPreview:true,previewClass:id,cast,equip});
+   g.restore();
    if(!after||p>=1)return;
    const FX=window.ValeFX;
    const weaponSide={guard:-.34,rogue:.34,ranger:.30,mage:-.40,weaver:-.38}[id]||.3;

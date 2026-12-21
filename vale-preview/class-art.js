@@ -134,11 +134,37 @@
    poly(g,p,L.shadow,L.dark,3);
    g.restore();
  }
+
+ // Authored outfit pieces over the base body: same class clothes on the
+ // creation screen, in the world and on the gallery stage.
+ const outfitRows={guard:0,rogue:1,ranger:2,mage:3,weaver:4};
+ function drawOutfit(g,key,id){
+   const im=window.ValeOutfitImage,row=outfitRows[id];
+   if(!im?.complete||!im.naturalWidth||row===undefined)return false;
+   const female=key.startsWith('luna'),side=key.endsWith('side'),back=key.endsWith('back');
+   const view=side?1:back?2:0,cw=144,ch=176;
+   const piece=(col,cx,top,width)=>{
+     const h=width*ch/cw;
+     g.drawImage(im,(col*3+view)*cw,row*ch,cw,ch,cx-width/2,top,width,h);
+   };
+   const cx=side?(female?80:78):(female?72:89),k=female?.9:1;
+   if(side){
+     piece(1,cx,206,82*k);            // pants
+     piece(0,cx,124,94*k);            // chest
+     piece(2,cx+10,280,66*k);         // boot
+   }else{
+     piece(1,cx,206,104*k);
+     piece(0,cx,124,126*k);
+     piece(2,cx-26*k,284,48*k);
+     piece(2,cx+26*k,284,48*k);
+   }
+   return true;
+ }
  function base(art,key,id,active,outfit,dual=false,attire=id){
    const k=refs[key];if(!gems[id]||!k)return art;
    const L=palette(attire,outfit);
    let versions=bases.get(art);if(!versions){versions=new Map();bases.set(art,versions);}
-   const variant=id+'/'+attire+(active?(dual?"/dual/":"/action/"):"/rest/")+String(outfit||outfitDefault);if(versions.has(variant))return versions.get(variant);
+   const variant='outfit2/'+id+'/'+attire+(active?(dual?"/dual/":"/action/"):"/rest/")+String(outfit||outfitDefault);if(versions.has(variant))return versions.get(variant);
    const c=document.createElement('canvas');c.width=art.width;c.height=art.height;
    const g=c.getContext('2d');g.drawImage(art,0,0);dyeCostume(g,c.width,c.height,attire);
    const [x,y,rx,ry]=k.crest;
@@ -196,7 +222,9 @@
      }
    }
    if(active)removeDust(g,c.width,c.height);
-   versions.set(variant,c);return c;
+   const dressed=drawOutfit(g,key,attire);
+   if(dressed)versions.set(variant,c);
+   return c;
  }
  // Same original grip, blade outline and animation; owned upgrade changes material.
  function weaponPalette(id,key,outfit){
