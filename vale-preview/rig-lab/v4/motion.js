@@ -65,7 +65,7 @@ function sample(r,itemId,clipId,tick,terrainId='flat',edit={}){
  const angles={spine:lean*sign,chest:lean*.5*sign,...fingerAngles(grip,'R'),...fingerAngles(i.hands===2?'two':i.offItem?'support':c.mode==='dual'?'fist':'relaxed','L')};
  for(const [id,v] of Object.entries(edit.angles||{}))if(r.joints.some(j=>j.id===id)&&Number.isFinite(v))angles[id]=v;
  // Root offsets + terrain pelvis adjustment precede independent leg and arm solves.
- const ground=terrain(rest.root[0]+travel)-340,bodyOff=[travel,jump+hipShift+ground+3+ (stride?4*Math.sin(t*2*Math.PI)**2:0)];
+ const ground=terrain(rest.root[0]+travel)-340,bodyOff=[travel,jump+hipShift+ground+(clipId==='idle'&&terrainId==='flat'?0:3)+ (stride?4*Math.sin(t*2*Math.PI)**2:0)];
  let out=fk(r,angles,bodyOff);const contacts=[],errors=[];
  function footTarget(side){
   const hip='thigh'+side,knee='shin'+side,ankle='ankle'+side,foot='foot'+side,shift=side==='R'?0:.5,cycle=(t+shift)%1,duty=.55,plant=!!stride?cycle<duty:c.mode!=='jump'||t===0||t===1;
@@ -81,7 +81,7 @@ function sample(r,itemId,clipId,tick,terrainId='flat',edit={}){
  const footTargets=['R','L'].map(footTarget);let adjustment=0;for(const f of footTargets){if(!f.locked)continue;const dx=f.desired[0]-out[f.hip][0],dy=f.desired[1]-out[f.hip][1],reach=Math.sqrt(f.L*f.L+f.K*f.K+2*f.L*f.K*Math.cos(.08)),allowed=Math.sqrt(Math.max(0,reach*reach-dx*dx));adjustment=Math.max(adjustment,dy-allowed);}
  if(adjustment>0){bodyOff[1]+=Math.min(adjustment+.05,18);out=fk(r,angles,bodyOff);}
  for(const [idx,f] of footTargets.entries()){const side=idx===0?'R':'L';const {hip,knee,ankle,foot,fx,fy,locked,delta,desired,L,K,direction}=f;
- const sol=ik(out[hip],desired,add(rest[knee],[direction*25,0]),L,K);
+ const sol=ik(out[hip],desired,clipId==='idle'&&terrainId==='flat'?rest[knee]:add(rest[knee],[direction*25,0]),L,K);
   out[knee]=sol.joint;out[ankle]=sol.end;out[foot]=add(sol.end,delta);out['toe'+side]=add(out[foot],sub(rest['toe'+side],rest[foot]));contacts.push({id:side,locked,target:[fx,fy],actual:out[foot],error:dist(out[foot],[fx,fy])});errors.push(sol.error);
  }
  let primary=add(out.handR,[0,0]),off=add(out.handL,[0,0]),angle=-1.1;

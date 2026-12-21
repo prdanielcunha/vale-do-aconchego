@@ -31,3 +31,6 @@ Resultado local: 104.832 amostras (2 personagens × 4 direções × pares objeto
 - As 47 ações compartilham um solucionador e curvas paramétricas; são diferenciadas por alvos, mas não são 47 animações artesanais únicas. Falta revisão quadro a quadro, rig de montaria e interação com entidades reais, física de capa/cabelo, anti-interseção de todos os itens e oclusão refinada.
 - O export inclui quadro selecionado e atlas da ação selecionada nas quatro vistas a 15 fps; não atlas completo de todas as animações, nem pacote de assets finais prontos para produção.
 - A interface de laboratório não altera HUD, inventário, habilidades, biomas ou target do jogo. Essas mudanças pertencem à integração posterior.
+
+## Inspeção inicial em navegador
+O preview V4 foi aberto no domínio oficial. Kael frontal, armadura Guardião e espada longa, Luna lateral com arco foram inspecionados. Na primeira publicação, a cabeça frontal apresentava uma lacuna no pescoço; revisamos gola, volume do pescoço, junção dos ombros, postura neutra e solas das botas. A matriz de 104.832 amostras foi repetida após a revisão: 0 desvios acima da tolerância. A revisão artística de todos os frames permanece obrigatória.
