@@ -39,8 +39,8 @@ A.equal(C.visual('guard','bubble'),'shield');A.equal(C.visual('guard','petals'),
 A.equal(C.visual('mage','petals'),'arcane-pulse');A.equal(C.visual('weaver','heal'),'weave-bond');
 C.pick('rogue');C.release('heal',dir);A(C.dodging);A(C.speed>1.28);
 C.pick('ranger');t.projectiles=[];C.release('petals',dir);A.equal(t.projectiles[0].kind,'arrow');
-C.pick('mage');t.projectiles=[];C.release('bubble',dir);const high=t.projectiles[0].dmg;
-C.pick('weaver');t.projectiles=[];C.release('bubble',dir);A(t.projectiles[0].dmg<high);
+C.pick('mage');t.projectiles=[];C.release('bubble',dir);const high=t.projectiles[0].dmg;A.equal(t.projectiles[0].theme,'arcane');A.equal(t.projectiles[0].kind,'magic');
+C.pick('weaver');t.projectiles=[];C.release('bubble',dir);A(t.projectiles[0].dmg<high);A.equal(t.projectiles[0].theme,'nature');A.equal(t.projectiles[0].kind,'magic');
 const pet=t.makeFriend({type:'agua',level:2},'comigo'),other=t.makeFriend({type:'folha',level:2},'comigo');
 for(const f of [pet,other])Object.assign(f,{x:490,y:2000,battleHp:30});
 A(C.lock(pet));C.release('heal',dir);const single=pet.battleHp-30;A(single>=40);A.equal(other.battleHp,30);

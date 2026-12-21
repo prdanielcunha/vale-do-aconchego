@@ -47,3 +47,12 @@ a.match(css,/#classGallery #galleryHero\{[^}]+pointer-events:none/);
 a.match(css,/#classGallery \.gallery-stage\{[^}]+overflow:hidden/);
 console.log('20 ataques: botões e replay; ordem mobile, clique isolado, animação, confirmação e glifos idênticos no combate.');
 
+// Exercise the impact frame instead of just clicking the button at t=0.
+const rendered=[];
+t.ValeFX={spellOrb:(_g,x,y,theme,variant)=>rendered.push(['spell',theme,variant]),spellField:(_g,x,y,theme,variant)=>rendered.push(['field',theme,variant]),arrowArt:()=>rendered.push(['arrow'])};
+for(const [id,slot,expected] of [['mage','basic',['spell','arcane','spark']],['mage','bubble',['spell','arcane','orb']],['weaver','basic',['spell','nature','seed']],['weaver','bubble',['spell','nature','thread']],['ranger','basic',['arrow']],['mage','petals',['field','arcane','pulse']],['weaver','petals',['field','nature','circle']]]){
+ rendered.length=0;
+ const move=S.moves(id).find(m=>m.slot===slot);
+ S.render(g,520,300,{id,move,age:(move.release+.045)/S.playbackSpeed(false),look:{gender:'menino'},actor:()=>{}});
+ a.deepEqual(rendered[0],expected,'gallery uses distinct shared effects for '+id+'/'+slot);
+}

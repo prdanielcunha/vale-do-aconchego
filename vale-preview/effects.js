@@ -1,7 +1,7 @@
 /* World-anchored effects, with a quieter reduced-motion mode. */
 (() => {
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  const life={dash:.34,petals:.59,bubble:.30,splash:.49,heal:.73,origin:.22,blade:.25,shield:.34,impact:.21,work:.56};
+  const life={dash:.34,petals:.59,bubble:.30,splash:.49,heal:.73,origin:.22,blade:.25,shield:.34,dagger:.28,'guard-taunt':.62,'guard-ward':.72,'arcane-pulse':.75,'arcane-barrier':.84,'nature-circle':.86,'nature-heal':.83,smoke:.55,stride:.55,impact:.21,work:.56};
   const effects=[];
   function begin(kind,x,y,vec,data){
     if(!life[kind])return;
@@ -12,7 +12,7 @@
     const off=kind==='arrow'?23:kind==='magic'?25:17;
     return {x:x+dir.x*off,y:y+dir.y*off, z:kind==='magic'?52:kind==='arrow'?43:49};
   }
-  const tones={arrow:'#f8d79e',magic:'#e4b8ff',bubble:'#a5edff',heal:'#ffdc81',petals:'#ffc0dc',blade:'#ffe1a7',plant:'#c8e896',water:'#a6eaff',harvest:'#ffd58d'};
+  const tones={nature:'#a8f6b5',arcane:'#e0b2ff',arrow:'#f8d79e',magic:'#e4b8ff',bubble:'#a5edff',heal:'#ffdc81',petals:'#ffc0dc',blade:'#ffe1a7',plant:'#c8e896',water:'#a6eaff',harvest:'#ffd58d'};
   function shot(kind,src,dir,speed,life,dmg){
     return {x:src.x,y:src.y,z:src.z,vx:dir.x*speed,vy:dir.y*speed,life,kind,dmg,origin:src};
   }
@@ -50,6 +50,55 @@
     }
     ctx.stroke();ctx.restore();
   }
+  // Shared class-specific projectile artwork. The gallery uses the same
+  // function as the map: round arcane crystal or living seed/leaf energy.
+  function spellOrb(g,x,y,theme,variant,time=0,size=20,alpha=1){
+    const nature=theme==='nature',c=nature?'#92f4a5':'#d9a0ff',rim=nature?'#2eac79':'#ab66e6';
+    const r=size*(variant==='orb'?1.33:variant==='thread'?1.04:1);
+    g.save();g.translate(x,y);g.globalAlpha=alpha;
+    const halo=g.createRadialGradient(0,0,1,0,0,r*1.65);
+    halo.addColorStop(0,nature?'#f4ffe3':'#fff0ff');halo.addColorStop(.35,c);halo.addColorStop(1,rim+'00');
+    g.fillStyle=halo;g.beginPath();g.arc(0,0,r*1.65,0,Math.PI*2);g.fill();
+    g.strokeStyle=rim;g.lineWidth=2;
+    g.beginPath();g.ellipse(0,0,r*.82,r*.78,0,0,Math.PI*2);g.stroke();
+    if(nature){
+      for(let i=0;i<5;i++){
+        g.save();g.rotate(i*Math.PI*2/5+time*3);g.fillStyle=i%2?'#bffad1':'#6edb9d';
+        g.beginPath();g.moveTo(0,-3);g.quadraticCurveTo(-r*.65,-r*.5,0,-r*1.02);g.quadraticCurveTo(r*.65,-r*.5,0,-3);g.fill();
+        g.strokeStyle='#e6ffcb';g.lineWidth=1.2;g.beginPath();g.moveTo(0,-5);g.lineTo(0,-r*.82);g.stroke();g.restore();
+      }
+      g.fillStyle='#fff3ad';g.beginPath();g.arc(0,0,r*.25,0,Math.PI*2);g.fill();
+    }else{
+      g.rotate(time*2.8);g.fillStyle='#f2d5ff';g.strokeStyle='#fff7ff';g.lineWidth=1.8;
+      g.beginPath();g.moveTo(0,-r*.73);g.lineTo(r*.52,-r*.08);g.lineTo(0,r*.73);g.lineTo(-r*.52,-r*.08);g.closePath();g.fill();g.stroke();
+      g.strokeStyle='#c076e8';g.beginPath();g.moveTo(0,-r*.73);g.lineTo(0,r*.73);g.moveTo(-r*.52,-r*.08);g.lineTo(r*.52,-r*.08);g.stroke();
+      for(let i=0;i<4;i++){g.save();g.rotate(i*Math.PI/2-time*5);g.fillStyle='#fff1ff';g.fillRect(-2,-r*1.12,4,4);g.restore();}
+    }
+    g.restore();
+  }
+  function spellField(g,x,y,theme,variant,p,radius,alpha=1){
+    const nature=theme==='nature',c=nature?'#aaf6be':'#e0b1ff';
+    const r=Math.max(7,radius*(.32+.68*p));
+    g.save();g.translate(x,y);g.globalAlpha=alpha;g.strokeStyle=c;g.lineWidth=variant==='barrier'?3.5:2.4;
+    for(let j=0;j<2;j++){g.beginPath();g.ellipse(0,0,r-j*5,Math.max(2,(r-j*5)*.37),0,0,Math.PI*2);g.stroke();}
+    for(let i=0;i<8;i++){
+      const angle=i*Math.PI/4+p*.8,xx=Math.cos(angle)*r*.76,yy=Math.sin(angle)*r*.31-13*p;
+      g.save();g.translate(xx,yy);g.rotate(angle);
+      if(nature){g.fillStyle=i%2?'#b5e981':'#b3fae1';g.beginPath();g.moveTo(-7,0);g.quadraticCurveTo(0,-10,10,0);g.quadraticCurveTo(0,10,-7,0);g.fill();g.strokeStyle='#e3ffcb';g.lineWidth=1;g.beginPath();g.moveTo(-7,0);g.lineTo(7,0);g.stroke();}
+      else{g.strokeStyle='#fff3ff';g.lineWidth=1.6;g.beginPath();g.moveTo(0,-8);g.lineTo(7,0);g.lineTo(0,8);g.lineTo(-7,0);g.closePath();g.stroke();}
+      g.restore();
+    }
+    if(variant==='barrier'){
+      g.strokeStyle=c;g.globalAlpha=alpha*.75;g.beginPath();g.ellipse(0,-radius*.58,r*.70,radius*.83,0,Math.PI,Math.PI*2);g.stroke();
+    }
+    g.restore();
+  }
+  function arrowArt(g,x,y,angle,precise=false){
+    g.save();g.translate(x,y);g.rotate(angle);
+    g.strokeStyle='#b58258';g.lineWidth=3;g.beginPath();g.moveTo(precise?-26:-19,0);g.lineTo(12,0);g.stroke();
+    g.fillStyle='#f9e4af';g.beginPath();g.moveTo(21,0);g.lineTo(9,-5);g.lineTo(9,5);g.closePath();g.fill();
+    g.fillStyle='#93c58e';g.beginPath();g.moveTo(-24,-5);g.lineTo(-13,-2);g.lineTo(-13,2);g.lineTo(-24,5);g.closePath();g.fill();g.restore();
+  }
   function draw(ox,oy){
     for(const e of effects){
       const p=e.age/life[e.kind],a=1-p;
@@ -63,7 +112,7 @@
           const g=ctx.createRadialGradient(x,yy,2,x,yy,16+14*p);g.addColorStop(0,c);g.addColorStop(1,c+'00');
           ctx.fillStyle=g;oval(x,yy,16+14*p,16+14*p);ctx.fill();
           shard(x,yy,7+a*8,'#fff8df',.1+p);
-          if(!reduced.matches){
+          if(!reduced.matches&&e.data.tint!=='arcane'&&e.data.tint!=='nature'){
             ctx.strokeStyle=c;ctx.lineCap='round';ctx.lineWidth=2;
             ctx.beginPath();ctx.moveTo(x-d.x*5,yy-d.y*5);ctx.lineTo(x+d.x*(20+30*p),yy+d.y*(20+30*p));ctx.stroke();
           }
@@ -79,6 +128,33 @@
           }
           break;
         }
+        case 'arcane-pulse':case 'nature-circle':{
+          const nature=e.kind==='nature-circle',r=25+147*p;
+          wave(e,x,y,r,175,nature?'#82e9af':'#d8a7ff',a*.88,4);
+          spellField(ctx,x,y,nature?'nature':'arcane',nature?'circle':'pulse',p,Math.min(73,r),a);
+          break;
+        }
+        case 'arcane-barrier':case 'nature-heal':{
+          spellField(ctx,x,y,e.kind==='nature-heal'?'nature':'arcane',e.kind==='nature-heal'?'heal':'barrier',p,55,a);break;
+        }
+        case 'guard-taunt':case 'guard-ward':{
+          const range=e.kind==='guard-taunt'?158:73,r=20+(range-20)*p;
+          wave(e,x,y,r,range,'#f5d48a',a,4);wave(e,x,y,Math.max(4,r-13),range,'#fff1c2',a*.72,2);
+          if(e.kind==='guard-ward'){ctx.globalAlpha=a;ctx.strokeStyle='#fff2bf';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(x,y-37,31+12*p,47+10*p,0,Math.PI,Math.PI*2);ctx.stroke();}
+          break;
+        }
+        case 'smoke':case 'stride':{
+          const c=e.kind==='smoke'?'#ac8abd':'#b3e792';ctx.globalAlpha=a*.45;
+          for(let i=0;i<5;i++){ctx.fillStyle=c;oval(x+Math.cos(i*1.256)*p*32,y-15-Math.sin(i*1.256)*p*20,8+18*p,5+12*p);ctx.fill();}
+          break;
+        }
+        case 'dagger':{
+          const angle=Math.atan2(e.dir.y,e.dir.x);
+          ctx.save();ctx.translate(x,y-35);ctx.rotate(angle);
+          ctx.strokeStyle='#eac4ef';ctx.globalAlpha=a;ctx.lineCap='round';ctx.lineWidth=4;
+          for(let j=0;j<2;j++){ctx.beginPath();ctx.moveTo(15,-12+j*22);ctx.quadraticCurveTo(43+p*24,-24+j*30,75+p*15,-5+j*12);ctx.stroke();}
+          ctx.restore();break;
+        }
         case 'shield':{
           // Expanding planar shock front, not a slashing arc. Obstructions
           // truncate each point using the same radial rays as the damage.
@@ -90,7 +166,8 @@
               const lateral=(i/16-.5)*1.3,ang=angle+lateral;
               const r=Math.min(rayLimit(e,ang,range),(28+(range-28)*p-j*11)/Math.max(.7,Math.cos(lateral)));
               if(r<0)continue;
-              const xx=x+Math.cos(ang)*r,yy=y+Math.sin(ang)*r-31;
+              const anchor=e.data.anchor,advance=r-28;
+              const xx=anchor?x+anchor.x+Math.cos(ang)*advance:x+Math.cos(ang)*r,yy=anchor?y+anchor.y+Math.sin(ang)*advance:y+Math.sin(ang)*r-31;
               i?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy);
             }
             ctx.stroke();
@@ -188,7 +265,7 @@
     const d=Math.hypot(prj.vx,prj.vy)||1,dx=prj.vx/d,dy=prj.vy/d;
     ctx.save();
     const tint=tones[prj.kind]||tones.bubble;
-    if(!reduced.matches)for(let i=7;i>0;i--){
+    if(!reduced.matches&&prj.kind!=='magic')for(let i=7;i>0;i--){
       const distance=Math.max(0,(prj.x-prj.origin.x)*dx+(prj.y-prj.origin.y)*dy);
       if(i*9>distance)continue;
       const ox=x-dx*i*9,oy=y-dy*i*9,side=prj.kind==='arrow'?0:Math.sin(tGlobal*16+i)*i*.75;
@@ -203,10 +280,7 @@
       ctx.restore();return true;
     }
     if(prj.kind==='magic'){
-      ctx.globalAlpha=1;
-      const k=ctx.createRadialGradient(x,y,2,x,y,20);k.addColorStop(0,'#ffedf9');k.addColorStop(.45,'#dfb5fc');k.addColorStop(1,'#9259c800');
-      ctx.fillStyle=k;oval(x,y,21,21);ctx.fill();
-      shard(x,y,10,'#fff2fe',tGlobal*4);shard(x,y,5,'#fff9e9',-tGlobal*3);
+      spellOrb(ctx,x,y,prj.theme||'arcane',prj.variant||'spark',tGlobal,17,1);
       ctx.restore();return true;
     }
     ctx.globalAlpha=1;
@@ -216,6 +290,6 @@
     shard(x-7,y-8,4,'#ffffff',.35);ctx.restore();
     return true;
   }
-  window.ValeFX={begin,tick,draw,projectile,socket,shot};
+  window.ValeFX={begin,tick,draw,projectile,socket,shot,spellOrb,spellField,arrowArt};
 })();
 

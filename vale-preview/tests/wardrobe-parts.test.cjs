@@ -56,12 +56,11 @@ test('Patrulheiro uses distinct source arms and separate grip anchors in both pr
    window.ValeClassArt.paint(g,160,340,o,key+'-side','ranger','rear',near,far);
    window.ValeClassArt.paint(g,160,340,o,key+'-side','ranger','front',near,far);
    assert.equal(calls.length,2);
-   assert.equal(calls[0].source,far);
-   assert.equal(calls[0].key,key+'-front');
-   assert.equal(calls[0].side,1);
-   assert.equal(calls[1].source,near);
-   assert.equal(calls[1].key,key+'-side');
-   assert.equal(calls[1].side,0);
+   const support=dir==='left'?near:far,draw=dir==='left'?far:near;
+   assert.equal(calls[0].source,support);
+   assert.equal(calls[1].source,draw);
+   assert.equal(calls[0].side,dir==='left'?0:1);
+   assert.equal(calls[1].side,dir==='left'?1:0);
    assert.ok(Math.hypot(calls[0].hand[0]-calls[1].hand[0],calls[0].hand[1]-calls[1].hand[1])>=15);
  }
 });
@@ -75,8 +74,38 @@ test('dual classes never duplicate a profile hand, and shield stays on the same 
    const o={dir,cast:{visualKind,elapsed:.13,release:.14,duration:.4}};
    calls.length=0;
    for(const layer of ['rear','front'])window.ValeClassArt.paint(g,160,340,o,who+'-side',id,layer,near,far);
-   assert.equal(calls.length,id==='weaver'?1:2);
+   assert.equal(calls.length,2);
    assert.equal(calls.filter(p=>p.source===near&&p.side===0).length,1);
-   assert.equal(calls.filter(p=>p.source===far&&p.side===1).length,id==='weaver'?0:1);
+   assert.equal(calls.filter(p=>p.source===far&&p.side===1).length,1);
+ }
+});
+
+test('stable physical hands, resting sword, nock spacing and spell identity through complete timelines',()=>{
+ const fs=require('node:fs'),vm=require('node:vm');
+ const t={window:{}};vm.runInNewContext(fs.readFileSync('vale-preview/class-art.js','utf8'),t);const V=t.window.ValeClassArt;
+ for(const who of ['hero','luna'])for(const [dir,pose] of [['right','side'],['left','side'],['down','front'],['up','back']]){
+  const key=who+'-'+pose;
+  const right=dir==='right'||dir==='up'?'near':'far',left=right==='near'?'far':'near';
+  const initial=V.plan(key,'guard',null,dir);
+  for(let i=0;i<=100;i++){
+   const elapsed=i/100*.6,cast={duration:.6,release:.27,elapsed};
+   const shield=V.plan(key,'guard',{...cast,visualKind:'shield'},dir);
+   assert.equal(shield.hands[right].object,'sword');assert.equal(shield.hands[left].object,'shield');
+   assert.deepEqual(shield.hands[right].p,initial.hands[right].p,'sword hand cannot join the shield strike');
+   const sword=V.plan(key,'guard',{...cast,visualKind:'blade'},dir);
+   assert.deepEqual(sword.hands[left].p,initial.hands[left].p,'shield hand remains at rest in sword attacks');
+   const bow=V.plan(key,'ranger',{...cast,visualKind:'arrow'},dir);
+   assert.equal(bow.hands[left].object,'bow');assert.equal(bow.hands[right].object,null);
+   const a=bow.hands[left].p,b=bow.hands[right].p;
+   assert(Math.hypot(a[0]-b[0],a[1]-b[1])>=14,'hands cannot collapse into one grip');
+   assert.equal(V.plan(key,'ranger',null,dir).hands[left].object,'bow');
+   const mage=V.plan(key,'mage',{...cast,visualKind:'magic'},dir),weaver=V.plan(key,'weaver',{...cast,visualKind:'magic'},dir);
+   assert.equal(mage.hands[right].object,'magic');assert.equal(mage.hands[left].object,'book');
+   assert.equal(weaver.hands[right].object,'lantern');assert.equal(weaver.hands[left].object,null);
+   for(const P of [shield,sword,bow,mage,weaver])for(const H of Object.values(P.hands)){
+    assert(H.p.every(Number.isFinite)&&H.socket.every(Number.isFinite));
+    assert(Math.hypot(H.p[0]-H.socket[0],H.p[1]-H.socket[1])<=79.01);
+   }
+  }
  }
 });

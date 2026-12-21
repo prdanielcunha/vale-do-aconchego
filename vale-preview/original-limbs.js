@@ -62,7 +62,8 @@
    if(repo.has(id))return repo.get(id);
    const [a,b,c,p]=orient[side],L=length(a,b),K=length(b,c);
    const pieces=bands(img.height,b[1],cuffs[key][side]).map(([lo,hi])=>texture(img,p,lo,hi));
-   const arm={a,b,c,L,K,upper:pieces[0],brace:pieces[1],hand:pieces[2]};
+   const cuff=cuffs[key][side],wr=(cuff-b[1])/(c[1]-b[1]),wrist=[b[0]+(c[0]-b[0])*wr,cuff];
+   const arm={a,b,c,wrist,L,K,upper:pieces[0],brace:pieces[1],hand:pieces[2]};
    repo.set(id,arm);return arm;
  }
  function affine(g,tex,a,b,x,y,width=1){
@@ -83,10 +84,16 @@
    const foreshorten=(profileFar||key.endsWith('side')&&side===1)?.77:!key.endsWith('side')?.87:.98;
    const e=elbow(socket,grip,preferred,A.L*foreshorten,A.K*foreshorten);
    const width=(profileFar||side===1&&key.endsWith('side'))?.92:1;
-   if(part==='limb'){affine(g,A.upper,A.a,A.b,socket,e,width);affine(g,A.brace,A.b,A.c,e,grip,width);}
+   if(part==='limb'){
+     const dx=grip[0]-e[0],dy=grip[1]-e[1],len=Math.hypot(dx,dy)||1;
+     const gap=length(A.wrist,A.c),wrist=[grip[0]-dx/len*gap,grip[1]-dy/len*gap];
+     affine(g,A.upper,A.a,A.b,socket,e,width);affine(g,A.brace,A.b,A.wrist,e,wrist,width);
+   }
    if(part==='hand'){
-     // Same matrix as the forearm. The one glove goes above the prop, at the same wrist.
-     affine(g,A.hand,A.b,A.c,e,grip,width);
+     // The glove is rigid, never stretched with the forearm. Its center
+     // is pinned to the item socket even when the elbow folds.
+     const angle=Math.atan2(grip[1]-e[1],grip[0]-e[0])-Math.atan2(A.c[1]-A.b[1],A.c[0]-A.b[0]);
+     g.save();g.translate(...grip);g.rotate(angle);g.translate(-A.c[0],-A.c[1]);g.drawImage(A.hand,0,0);g.restore();
    }
    return true;
  }

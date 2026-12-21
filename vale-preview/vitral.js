@@ -196,7 +196,7 @@
     const cls=o.previewClass===undefined?window.ValeClasses?.id:o.previewClass;
     const painted=cloth(images[key],o.outfit,key), nativeRole=cls&&window.ValeClassArt;
     const gear=window.ValeWardrobeParts,parts=o.equip?.parts,attire=gear?.style(parts,cls)||cls;
-    const body=nativeRole?nativeRole.base(painted,key,cls,pose!=='back'||!!o.cast&&o.cast.visualKind!=='stride',o.outfit,!!o.cast&&o.cast.visualKind!=='stride',attire):painted;
+    const body=nativeRole?nativeRole.base(painted,key,cls,true,o.outfit,true,attire):painted;
     const art=gear&&parts?gear.tint(body,key,parts):body;
     // The original arm slices receive the same appearance before their existing
     // joint animation. Shoes and trousers travel with the existing gait rig.

@@ -1158,8 +1158,8 @@ function currentAim(){
   return ValeAction.aim(ValeAction.input(keys,joyVec),player.heading,player.dir);
 }
 function readyAction(name,dir){
-  const [duration,release]=ValeAction.timing[name];
   const role=window.ValeClasses?.id;
+  const [duration,release]=window.ValeClasses?.timing(role,name)||ValeAction.timing[name];
   const visualKind=window.ValeClasses?.visual(role,name)||name;
   player.cast={name,visualKind,dir,elapsed:0,duration,release,fired:false,weapon:window.ValeClasses?.weapon()||equip.weapon,scene};
   player.atkDir=ValeAction.direction(dir,player.dir);player.dir=player.atkDir;
@@ -1182,14 +1182,19 @@ function attack(buffered,manual){
     return;
   }
   readyAction(kind,dir);
-  player.attackVector=dir;player.atkCd=ValeAction.timing[kind][0];
+  player.attackVector=dir;player.atkCd=player.cast.duration;
 }
 function shoot(kind,dir,speed,life,dmg,token){
+  const role=window.ValeClasses?.id,theme=window.ValeClasses?.spellTheme(role),variant=window.ValeClasses?.spellVariant(role,player.cast?.name);
   let src=ValeFX.socket(player.x,player.y,dir,kind);
+  if((kind==='arrow'||kind==='magic')&&role&&player.cast){
+    const anchor=window.ValeClassArt?.socket(role,look.gender,player.dir,{...player.cast,elapsed:player.cast.release},109*.98);
+    if(anchor){const dy=dir.y*10;src={x:player.x+anchor.x,y:player.y+dy,z:dy-anchor.y};}
+  }
   const blocked=coverBetween(player.x,player.y,src.x,src.y,true);
-  if(blocked){ValeFX.begin('impact',blocked.x,blocked.y,dir,{tint:kind,z:src.z});return;}
-  ValeFX.begin('origin',src.x,src.y,dir,{z:src.z,tint:kind});
-  const shot=ValeFX.shot(kind,src,dir,speed,life,dmg);shot.talent=token;projectiles.push(shot);
+  if(blocked){ValeFX.begin('impact',blocked.x,blocked.y,dir,{tint:theme||kind,z:src.z});return;}
+  ValeFX.begin('origin',src.x,src.y,dir,{z:src.z,tint:theme||kind});
+  const shot=ValeFX.shot(kind,src,dir,speed,life,dmg);shot.talent=token;shot.theme=theme;shot.variant=variant;projectiles.push(shot);
 }
 function releaseAttack(kind,dir){
   gameSound(kind);combatCue();
@@ -1200,7 +1205,7 @@ function releaseAttack(kind,dir){
     return;
   }
   const hitRays=ValeAction.radial((...p)=>coverBetween(...p,true),player.x,player.y,84);
-  ValeFX.begin('blade',player.x,player.y,dir,{heavy:kind==='heavy',rays:hitRays});
+  ValeFX.begin(window.ValeClasses?.id==='rogue'?'dagger':'blade',player.x,player.y,dir,{heavy:kind==='heavy',rays:hitRays});
   let hitAny=false;
   function tryHit(e,isBoss){
     if(e.dead)return;
@@ -3966,7 +3971,7 @@ function updateProjectiles(dt){
       if(cross&&(!contact||cross.t<contact.t)){struck=e;contact=cross;}
     }
     if(wall&&(!contact||wall.t<=contact.t)){
-      ValeFX.begin('impact',wall.x,wall.y,null,{tint:prj.kind,z:prj.z||30});
+      ValeFX.begin('impact',wall.x,wall.y,null,{tint:prj.theme||prj.kind,z:prj.z||30});
       gameSound(prj.kind==='bubble'?'splash':'stone');burst(wall.x,wall.y-23,'#e4d4c6',8);return false;
     }
     prj.x=contact?.x??x;prj.y=contact?.y??y;prj.life-=dt;
@@ -3978,7 +3983,7 @@ function updateProjectiles(dt){
         struck.x+=(a-player.x)/d*54*(effect?.push||1);struck.y+=(b-player.y)/d*54*(effect?.push||1);collide(struck,a,b);
       }
       floater(struck.x,struck.y-(large?190:56),pdmg+(prj.kind==='arrow'?' 🏹':prj.kind==='magic'?' ✦':' 💧'),'#d9f7ff',17);
-      ValeFX.begin('impact',prj.x,prj.y,null,{tint:prj.kind,z:prj.z||30});
+      ValeFX.begin('impact',prj.x,prj.y,null,{tint:prj.theme||prj.kind,z:prj.z||30});
       if(prj.kind!=='bubble')gameSound('impact');if(struck.hp<=0){large?killBoss():killSlime(struck);}
     }
     if(!struck&&prj.life>0)return true;
@@ -7608,9 +7613,9 @@ function createProjNode(prj){
     mesh(box(0.2,0.02,0.22),umat('#ff6fa5',0.8),0,0,-0.42,arrow);
   }else if(prj.kind==='magic'){
     var core=mesh(sph(0.21,16,12),
-      umat('#e9d5ff',0.3,{emissive:new THREE.Color('#a855f7'),emissiveIntensity:1.1}),0,0,0,group);
+      umat(prj.theme==='nature'?'#c6ffe0':'#e9d5ff',0.3,{emissive:new THREE.Color(prj.theme==='nature'?'#45bd79':'#a855f7'),emissiveIntensity:1.1}),0,0,0,group);
     core.castShadow=false;
-    var glow=glowSprite('#c084fc',1.5,0.65);group.add(glow);
+    var glow=glowSprite(prj.theme==='nature'?'#75e7a2':'#c084fc',1.5,0.65);group.add(glow);
     var star=textSprite('✦',{pill:false,color:'#ffffff',height:0.5,fontSize:64});group.add(star);
   }else{
     var bubble=mesh(sph(0.42,20,15),
@@ -8794,9 +8799,9 @@ function frame(now){
 }
 requestAnimationFrame(frame);
 </script>
-<script src="./arms.js?v=26.0.0"></script><script src="./mill-pond.js?v=27.0.1"></script><script src="./signature-art.js?v=3"></script><script src="./vitral.js?v=vitral-2930152"></script><script src="./ground-light.js?v=25.0.0"></script>
-<script src="./field.js?v=26.0.1"></script><script src="./cabin.js?v=23.0.0"></script><script src="./farm.js?v=23.0.1"></script><script src="./hud-focus.js?v=23.0.0"></script><script src="./controls.js?v=23.0.0"></script><script src="./vault.js?v=25.0.0"></script><script src="./item-icons.js?v=1"></script><script src="./desk.js?v=25.0.1-preview-1"></script><script src="./quick-items.js?v=1"></script><script src="./effects.js?v=vitral-shield-fix-1"></script><script src="./vitral-finish.js?v=23.0.0"></script><script src="./sunstone.js?v=23.0.0"></script><script src="./glasswork.js?v=23.0.0"></script><script src="./mill-bridge.js?v=23.0.0"></script><script src="./flora-motion.js?v=26.0.0"></script><script src="./landscape.js?v=27.0.3"></script><script src="./water-art.js?v=23.0.0"></script>
-<script src="./original-limbs.js?v=vitral-2930152"></script><script src="./wardrobe-parts.js?v=vitral-2930152"></script><script src="./class-art.js?v=vitral-shield-fix-1"></script><script src="./skill-icons.js?v=28.0.1"></script><script src="./talents.js?v=29.0.0"></script><script src="./classes.js?v=vitral-shield-fix-1"></script><script src="./class-stage.js?v=vitral-shield-fix-1"></script><script src="./class-gallery.js?v=vitral-shield-fix-1"></script><script src="./talent-ui.js?v=29.0.0"></script><script src="./quarry.js?v=25.0.1"></script><script src="./combat-input.js?v=25.0.1"></script>
+<script src="./arms.js?v=26.0.0"></script><script src="./mill-pond.js?v=27.0.1"></script><script src="./signature-art.js?v=3"></script><script src="./vitral.js?v=vitral-hands-magic-2"></script><script src="./ground-light.js?v=25.0.0"></script>
+<script src="./field.js?v=26.0.1"></script><script src="./cabin.js?v=23.0.0"></script><script src="./farm.js?v=23.0.1"></script><script src="./hud-focus.js?v=23.0.0"></script><script src="./controls.js?v=23.0.0"></script><script src="./vault.js?v=25.0.0"></script><script src="./item-icons.js?v=1"></script><script src="./desk.js?v=25.0.1-preview-1"></script><script src="./quick-items.js?v=1"></script><script src="./effects.js?v=vitral-hands-magic-2"></script><script src="./vitral-finish.js?v=23.0.0"></script><script src="./sunstone.js?v=23.0.0"></script><script src="./glasswork.js?v=23.0.0"></script><script src="./mill-bridge.js?v=23.0.0"></script><script src="./flora-motion.js?v=26.0.0"></script><script src="./landscape.js?v=27.0.3"></script><script src="./water-art.js?v=23.0.0"></script>
+<script src="./original-limbs.js?v=vitral-hands-magic-2"></script><script src="./wardrobe-parts.js?v=vitral-2930152"></script><script src="./class-art.js?v=vitral-hands-magic-2"></script><script src="./skill-icons.js?v=28.0.1"></script><script src="./talents.js?v=29.0.0"></script><script src="./classes.js?v=vitral-hands-magic-2"></script><script src="./class-stage.js?v=vitral-hands-magic-2"></script><script src="./class-gallery.js?v=vitral-hands-magic-2"></script><script src="./talent-ui.js?v=29.0.0"></script><script src="./quarry.js?v=25.0.1"></script><script src="./combat-input.js?v=25.0.1"></script>
 </body>
 </html>
 
