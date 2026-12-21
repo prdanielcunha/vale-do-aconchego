@@ -201,6 +201,9 @@
     // The original arm slices receive the same appearance before their existing
     // joint animation. Shoes and trousers travel with the existing gait rig.
     const limbSource=gear&&parts?gear.tint(painted,key,parts):painted;
+    const frontKey=hero+'-front';
+    const frontSource=nativeRole&&cls==='ranger'&&pose==='side'&&o.cast&&loaded(frontKey)?cloth(images[frontKey],o.outfit,frontKey):null;
+    const opposite=frontSource&&gear&&parts?gear.tint(frontSource,frontKey,parts):frontSource;
     const h=(o.avatarPreview?102:109)*s,w=h*art.width/art.height;
     const motion=o.cast&&ValeAction.motion(o.cast.name,o.cast.elapsed);
     const movingArt=motion&&!nativeRole&&ValeArms.layer(art,key);
@@ -211,7 +214,7 @@
     if(movingArt&&pose==='back'){
       c.save();ValeArms.draw(c,movingArt,w,h,o.cast,pose,false);c.restore();
     }
-    if(nativeRole)nativeRole.paint(c,w,h,o,key,cls,'rear',limbSource);
+    if(nativeRole)nativeRole.paint(c,w,h,o,key,cls,'rear',limbSource,opposite);
     c.save();
     rig(c,movingArt?.base||art,w,h,o,pose,{cut:hero==='luna'?(pose==='side'?.836:.824):pose==='side'?.839:.819});
     c.restore();
@@ -219,7 +222,7 @@
       c.save();if(o.dir==='left')c.scale(-1,1);
       ValeArms.draw(c,movingArt,w,h,o.cast,pose,true);c.restore();
     }
-    if(nativeRole)nativeRole.paint(c,w,h,o,key,cls,'front',limbSource);
+    if(nativeRole)nativeRole.paint(c,w,h,o,key,cls,'front',limbSource,opposite);
     gear?.drawHeadwear(c,w,h,o,pose);
     c.restore();return true;
   }

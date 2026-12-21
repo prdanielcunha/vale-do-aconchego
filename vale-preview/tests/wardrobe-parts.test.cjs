@@ -27,7 +27,7 @@ test('cloth recoloring preserves transparent pixels, outlines, skin, hair and cy
 test('actual preview hooks use same animation source and persist validated appearance independently of combat stats',()=>{
  const v=fs.readFileSync(require('node:path').join(__dirname,'../vitral.js'),'utf8'),a=fs.readFileSync(require('node:path').join(__dirname,'../class-art.js'),'utf8');
  assert.match(v,/gear\.tint\(painted,key,parts\)/);assert.match(v,/rig\(c,movingArt\?\.base\|\|art/);
- assert.match(v,/nativeRole\.paint\(c,w,h,o,key,cls,'front',limbSource\)/);
+ assert.match(v,/nativeRole\.paint\(c,w,h,o,key,cls,'front',limbSource,opposite\)/);
  assert.match(a,/function base\(art,key,id,active,outfit,dual=false,attire=id\)/);
  assert.match(html,/wardrobeParts:wardrobeParts/);assert.match(html,/sanitize\(d\.wardrobeParts,ownedEquip,EQUIP\)/);assert.match(html,/data-wardrobe-part/);
  assert.match(html,/function totalDef\(\)\{\s*return Math\.round\(\(EQUIP\[equip\.armor\]/);
@@ -42,4 +42,26 @@ test('class-compatible visual weapon honors only owned skins; gameplay weapon re
  assert.equal(P.chooseWeapon('mage','__proto__','cajado',owned,catalog),'cajado');
  assert.match(html,/chooseWeapon\(window\.ValeClasses\.id,transmog\.weapon,window\.ValeClasses\.weapon\(\)/);
  assert.match(html,/function weaponDmgBonus\(\)\{const w=window\.ValeClasses\?\.weapon\(\)\|\|equip\.weapon/);
+});
+
+test('Patrulheiro uses distinct source arms and separate grip anchors in both profiles',()=>{
+ const vm=require('node:vm'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+ const near={},far={},calls=[];
+ const window={ValeOriginalLimbs:{draw:(_g,source,key,side,socket,_e,hand,part)=>{if(part==='hand')calls.push({source,key,side,hand});}}};
+ vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../class-art.js'),'utf8'),{window,ValeAction:{timing:{arrow:[.6,.3]}}});
+ const g=new Proxy({},{get:()=>()=>{},set:()=>true});
+ for(const key of ['hero','luna'])for(const dir of ['left','right'])for(const elapsed of [0,.12,.27,.31,.59]){
+   calls.length=0;
+   const o={dir,cast:{name:'arrow',duration:.6,release:.3,elapsed,visualKind:'arrow'}};
+   window.ValeClassArt.paint(g,160,340,o,key+'-side','ranger','rear',near,far);
+   window.ValeClassArt.paint(g,160,340,o,key+'-side','ranger','front',near,far);
+   assert.equal(calls.length,2);
+   assert.equal(calls[0].source,far);
+   assert.equal(calls[0].key,key+'-front');
+   assert.equal(calls[0].side,1);
+   assert.equal(calls[1].source,near);
+   assert.equal(calls[1].key,key+'-side');
+   assert.equal(calls[1].side,0);
+   assert.ok(Math.hypot(calls[0].hand[0]-calls[1].hand[0],calls[0].hand[1]-calls[1].hand[1])>=15);
+ }
 });

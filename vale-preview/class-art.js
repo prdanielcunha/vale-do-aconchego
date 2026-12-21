@@ -249,7 +249,7 @@
    const clamp=x=>Math.max(0,Math.min(1,x)),ease=x=>x*x*(3-2*x);
    return {draw:e<release?ease(e/release):Math.max(0,1-(e-release)/.035),follow:e>release?ease(clamp((e-release)/(d-release))):0,active:true,shot:e>=release};
  }
- function paint(g,w,h,o,key,id,layer='front',source){
+ function paint(g,w,h,o,key,id,layer='front',source,opposite){
    const k=refs[key];if(!k||!gems[id])return;const L=weaponPalette(id,o.equip?.weapon,o.outfit);
    
    const pose=key.split('-').at(-1),mirror=o.dir==='left',u=h/340,m=phase(o.cast),t=m.draw;
@@ -257,7 +257,15 @@
    g.save();if(mirror)g.scale(-1,1);g.translate(-w/2,-h);g.scale(u,u);
    const n=k.near,f=k.far,cx=k.w*.5,side=pose==='side',back=pose==='back';
    const bob=moving?Math.sin(o.walk||0)*3.7:0;
-   const limb=(a,b,c,far=false,part='limb')=>window.ValeOriginalLimbs?.draw(g,source,key,far?1:0,a,b,c,part);
+   const limb=(a,b,c,far=false,part='limb')=>{
+     // The profile sprite only has one painted arm. Its opposite is taken
+     // from the same hero's frontal art, never from the bow hand's crop.
+     if(far&&side&&id==='ranger'){
+       if(opposite) return window.ValeOriginalLimbs?.draw(g,opposite,key.replace(/-side$/,'-front'),1,a,b,c,part,true);
+       return false;
+     }
+     return window.ValeOriginalLimbs?.draw(g,source,key,far?1:0,a,b,c,part);
+   };
    const hand=(p,a,b,far=false)=>limb(a,b,p,far,'hand');
    // Rear resting pose already contains both painted arms. Do not cut and
    // reassemble them merely to show a held item: use the original wrist anchors.
@@ -299,20 +307,24 @@
          limb(n,e,p);bowShape(g,p,0,false,true,.27,.91,L);hand(p,n,e);
        }
      }else{
-       const angle=side?.13:back?-.85:.83,squeeze=side?1:.74;
-       const target=side?[k.w+11,163]:back?[cx+40,145]:[cx+52,182];
-       const p=vMix([n[0]+13,210],target,Math.max(t,.79*(1-m.follow)));
-       const q=(-12-t*29)*squeeze,string=[p[0]+q*Math.cos(angle),p[1]+q*Math.sin(angle)-1];
-       const pulled=m.shot?[p[0]-43-7*(1-m.follow),p[1]-3+7*m.follow]:string;
-       const rearElbow=[mix(f[0],pulled[0],.30)-7,pulled[1]+24];
+       const angle=side?.03:back?-.85:.63,squeeze=side?1:.74;
+       const target=side?[k.w+22,153]:back?[cx+40,145]:[cx+52,182];
+       const p=vMix([n[0]+13,210],target,Math.max(t,.64*(1-m.follow)));
+       const stringLocal=(-12-t*29)*squeeze;
+       const bowPoint=(x,y)=>[p[0]+x*Math.cos(angle)-y*Math.sin(angle),p[1]+x*Math.sin(angle)+y*Math.cos(angle)];
+       const string=bowPoint(stringLocal,-1);
+       // Nock with the free hand; after release it follows through toward the
+       // shoulder, not through the bow grip. Both anchors share bow rotation.
+       const pulled=m.shot?bowPoint((-44-6*m.follow)*squeeze,-1+7*m.follow):string;
+       const rearElbow=[mix(f[0],pulled[0],.30)-18,pulled[1]+19];
        if(layer==='rear'){
          if(side||back)limb(f,rearElbow,pulled,true);
        }else{
          if(!side&&!back)limb(f,rearElbow,pulled,true);
          const elbow=[mix(n[0],p[0],.49),p[1]+(1-t)*11+12];
-         limb(n,elbow,p);
+         limb(n,elbow,bowPoint(4*squeeze,0));
          bowShape(g,p,t,!m.shot,true,angle,squeeze,L);
-         hand(p,n,elbow);hand(pulled,f,rearElbow,true);
+         hand(pulled,f,rearElbow,true);hand(bowPoint(4*squeeze,0),n,elbow);
        }
 
      }
