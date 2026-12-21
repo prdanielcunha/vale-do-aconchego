@@ -192,7 +192,12 @@
     if(o.avatarPreview||!window.ValeSignature?.heroShadow(c,x,y,s))shadow(c,x,y,23*s,5.6*s);
     const cls=o.previewClass===undefined?window.ValeClasses?.id:o.previewClass;
     const painted=cloth(images[key],o.outfit,key), nativeRole=cls&&window.ValeClassArt;
-    const art=nativeRole?nativeRole.base(painted,key,cls,cls!=='ranger'||pose!=='back'||!!o.cast&&o.cast.visualKind!=='stride',o.outfit,!!o.cast&&o.cast.visualKind!=='stride'):painted;
+    const gear=window.ValeWardrobeParts,parts=o.equip?.parts,attire=gear?.style(parts,cls)||cls;
+    const body=nativeRole?nativeRole.base(painted,key,cls,cls!=='ranger'||pose!=='back'||!!o.cast&&o.cast.visualKind!=='stride',o.outfit,!!o.cast&&o.cast.visualKind!=='stride',attire):painted;
+    const art=gear&&parts?gear.tint(body,key,parts):body;
+    // The original arm slices receive the same appearance before their existing
+    // joint animation. Shoes and trousers travel with the existing gait rig.
+    const limbSource=gear&&parts?gear.tint(painted,key,parts):painted;
     const h=(o.avatarPreview?102:109)*s,w=h*art.width/art.height;
     const motion=o.cast&&ValeAction.motion(o.cast.name,o.cast.elapsed);
     const movingArt=motion&&!nativeRole&&ValeArms.layer(art,key);
@@ -203,7 +208,7 @@
     if(movingArt&&pose==='back'){
       c.save();ValeArms.draw(c,movingArt,w,h,o.cast,pose,false);c.restore();
     }
-    if(nativeRole)nativeRole.paint(c,w,h,o,key,cls,'rear',painted);
+    if(nativeRole)nativeRole.paint(c,w,h,o,key,cls,'rear',limbSource);
     c.save();
     rig(c,movingArt?.base||art,w,h,o,pose,{cut:hero==='luna'?(pose==='side'?.836:.824):pose==='side'?.839:.819});
     c.restore();
@@ -211,7 +216,8 @@
       c.save();if(o.dir==='left')c.scale(-1,1);
       ValeArms.draw(c,movingArt,w,h,o.cast,pose,true);c.restore();
     }
-    if(nativeRole)nativeRole.paint(c,w,h,o,key,cls,'front',painted);
+    if(nativeRole)nativeRole.paint(c,w,h,o,key,cls,'front',limbSource);
+    gear?.drawHeadwear(c,w,h,o,pose);
     c.restore();return true;
   }
   function slime(s,ox,oy){
@@ -267,3 +273,4 @@
   function syncObjective(){const k=[flags.talked,flags.planted,flags.watered,flags.harvested,flags.sold,farmTier,boss.dead,window.VitralBuild?.hasIrrigator()].join();if(k!==lastObjective){lastObjective=k;updateObjective();}}
   window.VitralArt={luminHouse,npc,syncObjective,facets,landmarks,riverCollision,house,tree,hero,slime,friend,boss};
 })();
+

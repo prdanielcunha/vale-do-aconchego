@@ -1,0 +1,14 @@
+# Vale — guarda-roupa modular sobre o jogo existente (preview)
+Continuação de 11811aa67e3ba1c082631f15dc5137fc5332db3c. Este commit altera somente `vale-preview/` e documentação. O domínio e os arquivos `vale-do-aconchego/` permanecem intocados.
+ 
+## O que foi ligado ao jogo
+O inventário já tinha nove armaduras, oito opções de cabeça (incluindo nenhum chapéu), armas, drops, fabricação e transmog. O renderizador ilustrado anteriormente priorizava a classe, não o visual equipado. Agora as nove armaduras existentes liberam sete componentes visuais: peitoral/túnica, ombreiras, luvas/braçadeiras, calças/saia, botas, cinto e capa/lenço. Os slots usam por padrão a armadura visual já selecionada; podem ser misturados no Guarda-roupa após o item ser adquirido pelo sistema existente. As escolhas são salvas e validadas contra o inventário, e não alteram defesa, dano, classe ou arma real. A roupa visível não precisa definir a classe de combate. Reutiliza as silhuetas de traje existentes do renderizador e as cores de cada conjunto, preservando o traço e transparência dos pixels; os braços originais recebem as mesmas cores antes do recorte, e a perna e bota recebem antes da passada existente. Headwear: reutiliza o desenho e código já existentes do chapéu no encaixe de cabeça do sprite ilustrado.
+ 
+Este é o renderizador existente do jogo, não o player V7 de quadros inteiros. Os sprites V7 ilustrados e o ateliê V5 continuam intactos. A roupa modular atual combina materiais e quatro famílias de silhueta já implementadas; não significa que cada item tenha uma imagem inédita e própria de cada ângulo. Não foram aplicados recortes frontais V5 em um perfil incompatível. Não se afirma corrigir aqui a anatomia da marcha ou do ataque anterior. Para futuras peças realmente novas (geometria/arte distinta), exigir ilustrações compatíveis; colares, anéis, escudos independentes, mochila, roupa direita/esquerda diferente e peças dropadas individualmente ainda necessitam contrato artístico/inventário próprios. Drops existentes de armadura liberam todos os componentes daquele conjunto agora; não foram adicionados novos drops.
+ 
+## Compatibilidade
+A propriedade opcional `wardrobeParts` no save VALE4 é validada contra o catálogo e a propriedade do item. Saves antigos continuam válidos; conjunto inteiro ou reset limpa as substituições. Somente a aparência muda, mantendo stats e economia. O preview tem namespace de storage separado.
+ 
+## Testes
+- `node --test vale-preview/tests/wardrobe-parts.test.cjs`: 4/4 testes, todos os IDs de armadura, validação de propriedade/slots, preservação de alpha/rosto/pele/cristais, hooks de movimento e save.
+- 22/22 testes de regressão do jogo executados contra o código do preview recuperado; os dois testes de vault foram adaptados ao namespace já existente do preview (sem mudança do teste oficial). Não se trata de uma validação artística completa.
