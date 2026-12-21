@@ -36,6 +36,31 @@
    const s=status(kind,p,e,blocked);
    return s==='clear'?{dir:dir(e.x-p.x,e.y-p.y,aim),target:e}:{reason:s,target:e};
  }
+ // A target can never survive leaving the camera or the current enemy collection.
+ function retain(kind,p,list,e,visible=()=>true){
+   if(!alive(e)||!list.includes(e)||!visible(e))return false;
+   const reach=ranges[kind]||0,extra=kind==='blade'||kind==='heavy'?130:72;
+   return near(p,e)<=reach+radius(e)+extra;
+ }
+ function selectAttack(kind,p,list,aim,{selected=null,manual=false,visible=()=>true,blocked=()=>false}={}){
+   const candidates=list.filter(e=>retain(kind,p,list,e,visible)&&!blocked(e));
+   const old=retain(kind,p,list,selected,visible)?selected:null;
+   const clear=candidates.filter(e=>status(kind,p,e,blocked)==='clear');
+   const ranked=clear.sort((a,b)=>near(p,a)-near(p,b));
+   const close=ranked.find(e=>near(p,e)<=Math.min(112,ranges[kind]+10));
+   const best=close||smart(kind,p,ranked,aim,blocked)||ranked[0]||null;
+   if(old){
+     const state=status(kind,p,old,blocked);
+     if(state==='clear'&&(manual||!best||near(p,old)<=near(p,best)+55))return old;
+     if(best&&best!==old&&(state==='range'||!manual))return best;
+     // Preserve a deliberate visible, nearby cover lock; it can be cleared explicitly.
+     if(manual&&state==='cover'&&near(p,old)<=ranges[kind]+radius(old))return old;
+     if(best)return best;
+     if(!blocked(old))return old;
+   }
+   if(best)return best;
+   return candidates.sort((a,b)=>near(p,a)-near(p,b))[0]||null;
+ }
  function press(start,point,wasDragged=false){
    const dx=point.x-start.x,dy=point.y-start.y,d=Math.hypot(dx,dy);
    const dragged=wasDragged||d>=14;
@@ -53,6 +78,6 @@
    }
    return playerDistance<235&&sight?{mode:'alert',notice:.54}:{mode:'idle',notice:0};
  }
- const api={alive,near,dir,status,resolve,smart,press,aggro,ranges,directional,hostile};
+ const api={alive,near,dir,status,resolve,smart,retain,selectAttack,press,aggro,ranges,directional,hostile};
  if(typeof module==='object'&&module.exports)module.exports=api;else window.ValeAim=api;
 })();
