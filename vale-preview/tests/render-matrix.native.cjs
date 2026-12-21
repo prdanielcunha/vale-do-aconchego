@@ -12,6 +12,13 @@ const {createCanvas,loadImage}=require('@napi-rs/canvas');
  const c={console,Image:function(){const im=images[ordered[next++]];if(!im)return {};Object.defineProperty(im,'src',{set(){},configurable:true});Object.defineProperty(im,'complete',{value:true,configurable:true});Object.defineProperty(im,'naturalWidth',{value:im.width,configurable:true});return im},matchMedia:()=>({matches:false}),document:{createElement:()=>createCanvas(1,1),querySelector:()=>matrix}};
  c.window=c;if(process.env.PROOF)c.onRenderFail=canvas=>fs.writeFileSync(process.env.PROOF+'.failed.png',canvas.toBuffer('image/png'));
  for(const f of ['action-core.js','original-limbs.js','arms.js','wardrobe-parts.js','class-art.js','vitral.js'])vm.runInNewContext(fs.readFileSync(path.join(root,f),'utf8'),c);
+ if(process.env.GUARD_PROOF){
+  const poses=vm.runInNewContext('('+require('./render-guard.cjs').toString()+')()',c);
+  assert.equal(poses,56);fs.writeFileSync(process.env.GUARD_PROOF,matrix.toBuffer('image/png'));
+  matrix.width=1120;matrix.height=2050;
+  console.log('56 guard poses rendered');
+  if(process.env.GUARD_ONLY)return;
+ }
  if(process.env.GESTURE_PROOF){
   const poses=vm.runInNewContext('('+require('./render-gestures.cjs').toString()+')()',c);
   assert.equal(poses,60);fs.writeFileSync(process.env.GESTURE_PROOF,matrix.toBuffer('image/png'));

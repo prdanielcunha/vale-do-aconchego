@@ -36,7 +36,7 @@ for(const key of ['hero-front','hero-side','hero-back','luna-front','luna-side',
  for(const visualKind of ['shield','guard-taunt','guard-ward']){
    const cast={visualKind,elapsed:.13,release:.13,duration:.4};
    const pose=V.guardPose(key,cast);
-   A(pose.raised);A(pose.swordAngle>2.6,'rest the sword downward during shield gesture');
+   A(pose.raised);A(Math.abs(pose.swordAngle)>2.6,'rest the sword downward during shield gesture');
    A(Math.hypot(pose.p[0]-pose.q[0],pose.p[1]-pose.q[1])>30,'distinct grip anchors');
    const parts=[],actual=AR.draw;AR.draw=(...args)=>{if(args[7]==='hand')parts.push(args[3]);return actual(...args)};
    for(const layer of ['rear','front'])V.paint(g,50,105,{dir:'right',cast},key,'guard',layer,img,opposite);

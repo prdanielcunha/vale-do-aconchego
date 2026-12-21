@@ -211,19 +211,22 @@
  let equipmentSheet;
  const equipmentArt={
    sword:[850,0,86,159,27,137,114,.25],
-   shield:[950,0,125,153,62,78,90,0],
+   shield:[950,0,125,153,62,78,118,0],
    dagger:[872,165,89,132,67,31,100,-2.70],
    magic:[962,443,124,143,40,105,210,.59],
    book:[807,486,148,78,74,60,53,0],
    lantern:[857,585,238,148,104,75,170,1.0]
  };
- function authored(g,name,p,angle,L){
-   if(L.customWeapon&&name!=='shield'&&name!=='book')return false;
+ function loadEquipment(){
    if(!equipmentSheet&&typeof Image!=='undefined'){
      equipmentSheet=new Image();
      equipmentSheet.src='./art-v2/candidates/lote-01/02-cinco-classes-pecas.png';
    }
-   const im=equipmentSheet;if(!im?.complete||!im.naturalWidth)return false;
+   return equipmentSheet;
+ }
+ function authored(g,name,p,angle,L){
+   if(L.customWeapon&&name!=='shield'&&name!=='book')return false;
+   const im=loadEquipment();if(!im?.complete||!im.naturalWidth)return false;
    const [x,y,w,h,ax,ay,extent,rotation]=equipmentArt[name],k=im.naturalWidth/1100,scale=extent/h;
    g.save();g.translate(...p);g.rotate(angle-rotation);
    // Isolate a single object even where adjacent art nearly touches the crop.
@@ -257,19 +260,31 @@
    line(g,[[-18,-19],[-20,-2],[-16,8]],'#ffefbd',2);
    g.restore();
  }
- function bowShape(g,p,pull,arrow,pointRight=true,angle=0,squeeze=1,L={}){
+ function bowShape(g,p,pull,arrow,pointRight=true,angle=0,squeeze=1,L={},gripNock=null){
    g.save();g.translate(...p);g.rotate(angle);g.scale(squeeze,1.42);if(!pointRight)g.scale(-1,1);
-   const t=-43,b=43,nock=[-12-pull*29,-1];
-   g.beginPath();g.moveTo(-11,t);g.bezierCurveTo(0,-36,13,-13,6,0);g.bezierCurveTo(13,14,0,36,-11,b);
-   g.strokeStyle='#302b31';g.lineWidth=9;g.stroke();g.strokeStyle=L.wood||'#a16a42';g.lineWidth=5.9;g.stroke();
-   g.strokeStyle=L.trim||'#ffd290';g.lineWidth=2.5;g.stroke();
-   line(g,[[-11,t],nock,[-11,b]],'#fff1ce',1.65);
-   poly(g,[[0,-9],[9,-8],[11,8],[3,10]],L.grip||'#805242','#301f2b',2);
+   const t=-43,b=43,nock=gripNock||[-12-pull*29,-1];
+   // Baked bowstring is excluded from the original item crop. The only
+   // visible cord is the live one connecting the painted tips and draw hand.
+   const im=loadEquipment();
+   if(im?.complete&&im.naturalWidth&&!L.customWeapon){
+     const k=im.naturalWidth/1100;
+     g.save();g.translate(6,0);g.scale(.86,.86/1.42);g.rotate(.283);g.scale(-1,1);g.translate(-905,-384);
+     const body=[[914,300],[950,300],[958,325],[940,344],[921,362],[911,380],[907,397],[909,412],[914,438],[917,452],[908,468],[883,472],[879,454],[889,445],[871,444],[866,425],[873,412],[865,404],[875,385],[884,382],[876,367],[880,352],[878,340],[901,329],[920,316]];
+     g.beginPath();body.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.clip();
+     g.drawImage(im,865*k,292*k,101*k,182*k,865,292,101,182);g.restore();
+     line(g,[[-13,-45],nock,[-10,40]],'#fff1ce',1.65);
+   }else{
+     g.beginPath();g.moveTo(-11,t);g.bezierCurveTo(0,-36,13,-13,6,0);g.bezierCurveTo(13,14,0,36,-11,b);
+     g.strokeStyle='#302b31';g.lineWidth=11;g.stroke();g.strokeStyle=L.wood||'#a16a42';g.lineWidth=7.9;g.stroke();
+     g.strokeStyle=L.trim||'#ffd290';g.lineWidth=3;g.stroke();
+     line(g,[[-11,t],nock,[-11,b]],'#fff1ce',1.65);
+     poly(g,[[0,-9],[9,-8],[11,8],[3,10]],L.grip||'#805242','#301f2b',2);
+   }
    if(arrow){
-     line(g,[[nock[0]-6,-1],[33,-1]],'#3b2829',3.3);
-     line(g,[[nock[0]-5,-2],[32,-2]],'#d7ab68',1.7);
+     line(g,[[nock[0]-6,nock[1]],[33,-1]],'#3b2829',3.3);
+     line(g,[[nock[0]-5,nock[1]-1],[32,-2]],'#d7ab68',1.7);
      poly(g,[[29,-6],[41,-1],[29,5]],'#d2ece6','#55596c',2);
-     poly(g,[[nock[0]-9,-7],[nock[0]-2,-2],[nock[0]-10,3],[nock[0]-15,-2]],'#b5dfac','#4e7554',1.9);
+     poly(g,[[nock[0]-9,nock[1]-6],[nock[0]-2,nock[1]-1],[nock[0]-10,nock[1]+4],[nock[0]-15,nock[1]-1]],'#b5dfac','#4e7554',1.9);
    }
    g.restore();
  }
@@ -357,12 +372,24 @@
    if(id==='guard'){
      const shieldAction=['shield','guard-taunt','guard-ward'].includes(gesture);
      raised=shieldAction;
-     const p0=rest(right,side?0:6,56),q0=reach(left,side?27:9,40);
-     const p=shieldAction?p0:move(right,reach(right,side?5:11,19),reach(right,side?70:34,17),p0);
-     const shieldHit=gesture==='shield'?reach(left,side?65:37,12):gesture==='guard-taunt'?reach(left,side?38:19,-20):reach(left,side?29:10,3);
-     const q=shieldAction?move(left,reach(left,side?12:8,35),shieldHit,q0):q0;
-     let swordAngle=2.82;
-     if(cast&&!shieldAction)swordAngle=a.release?mix(side?1.48:outward(right)*1.62,2.82,a.recover):a.u<.35?mix(2.82,-.5,ease(a.u/.35)):mix(-.5,side?1.48:outward(right)*1.62,ease((a.u-.35)/.65));
+     // In profile the sword rests behind the shield's projected silhouette.
+     // Use distinct depth planes as well as distinct grip coordinates.
+     const p0=side?rel(right,-25,61+walk):rest(right,24,57);
+     const q0=side?reach(left,49,47):reach(left,25,41);
+     const swordReady=reach(right,side?-25:22,side?-29:15);
+     const swordHit=reach(right,side?70:44,side?-29:13);
+     // Retract the sword above the shield before dropping it to the hip;
+     // a straight diagonal recovery would drag the sword grip behind the shield.
+     const p=shieldAction?p0:side&&cast&&a.release
+       ?a.recover<.5?vMix(swordHit,swordReady,ease(a.recover*2)):vMix(swordReady,p0,ease(a.recover*2-1))
+       :move(right,swordReady,swordHit,p0);
+     const shieldHit=gesture==='shield'?reach(left,side?63:45,side?27:21):gesture==='guard-taunt'?reach(left,side?54:27,side?24:6):reach(left,side?54:26,side?32:18);
+     const q=shieldAction?move(left,reach(left,side?39:23,side?34:31),shieldHit,q0):q0;
+     const idle=side?-2.82:outward(right)*2.82, strike=side?1.48:outward(right)*1.62;
+     let swordAngle=idle;
+     if(cast&&!shieldAction)swordAngle=a.release?mix(strike,idle,a.recover):a.u<.35?mix(idle,side?-1.0:outward(right)*.5,ease(a.u/.35)):mix(side?-1.0:outward(right)*.5,strike,ease((a.u-.35)/.65));
+     // A distant upper arm lies behind the painted torso; only its exposed
+     // cuff, grip and equipment are composited in front, beyond the silhouette.
      add(hand(right,p,'sword',swordAngle,true));
      add(hand(left,q,'shield',0,true));
      origin=q;
@@ -387,7 +414,10 @@
      // draw elbow, which points backward; let the hand remain at the nock.
      add(hand(support,held,'bow',tilt,!side||support==='near', [k[support][0]+(side?24:outward(support)*10),held[1]+21]));
      add(hand(draw,drawGrip,null,0,true,[k[draw][0]-(side?36:outward(draw)*18),k[draw][1]+26]));
-     bow={p:center,angle:tilt,squeeze,pull:tension,arrow:!!shot&&!a.release&&a.u>=.42};
+     const engaged=!!shot&&!a.release&&a.u>=.42;
+     const delta=[drawGrip[0]-center[0],drawGrip[1]-center[1]],co=Math.cos(tilt),si=Math.sin(tilt);
+     const gripNock=engaged?[(delta[0]*co+delta[1]*si)/squeeze,(-delta[0]*si+delta[1]*co)/1.42]:null;
+     bow={p:center,angle:tilt,squeeze,pull:tension,arrow:engaged,gripNock};
      origin=[center[0]+41*squeeze*Math.cos(tilt),center[1]+41*squeeze*Math.sin(tilt)];
      return {hands,bow,origin,right,left};
    }
@@ -398,26 +428,26 @@
      const attacking=gesture==='rogue-shadow'?left:right;
      for(const slot of [right,left]){
        const active=striking&&(slot===attacking||gesture==='rogue-dash');
-       const p0=rest(slot,slot===right?6:-8,57);
-       const ready=reach(slot,side?(slot===right?4:15):12,26);
-       const hit=reach(slot,side?(slot===attacking?65:43):33,slot===attacking?19:35);
+       const p0=rest(slot,side?(slot==='near'?-21:29):23,slot==='near'?62:55);
+       const ready=reach(slot,side?(slot==='near'?-14:33):24,slot==='near'?25:2);
+       const hit=reach(slot,side?(slot==='near'?55:63):43,side?(slot==='near'?31:-12):slot===attacking?13:33);
        const p=active?move(slot,ready,hit,p0):p0;
-       const idle=side?2.67:outward(slot)*2.75;
+       const idle=side?(slot==='near'?-2.72:2.72):outward(slot)*2.75;
        const angle=active?(a.release?mix(side?1.54:outward(slot)*1.58,idle,a.recover):mix(idle,side?1.54:outward(slot)*1.58,ease(a.u))):idle;
-       add(hand(slot,p,'dagger',angle,!side||slot==='near'||active));
+       add(hand(slot,p,'dagger',angle,true));
      }
      origin=hands[attacking].p;return {hands,origin,right,left};
    }
    const ritual=['arcane-pulse','arcane-barrier','weave-circle','weave-bond'].includes(gesture);
-   const p0=reach(right,side?56:33,50);
+   const p0=reach(right,side?58:35,50);
    const p=move(right,reach(right,side?49:29,49),reach(right,side?67:39,ritual?34:39),p0);
    const tilt=cast?(ritual?mix(.24,.31,t):mix(.24,.43,t)):.24;
    const angle=side?tilt:outward(right)*(tilt+(id==='weaver'?.25:.10));
    add(hand(right,p,id==='mage'?'magic':'lantern',angle,true));
-   const q0=id==='mage'?reach(left,side?22:8,53):rest(left,side?-17:8,53);
-   const q=id==='mage'?move(left,reach(left,side?-5:14,40),reach(left,side?28:17,ritual?36:42),q0):
-      move(left,reach(left,side?0:12,35),reach(left,side?0:26,ritual?4:27),q0);
-   add(hand(left,q,id==='mage'?'book':null,0,id==='mage'||!side||left==='near'||!!cast));
+   const q0=id==='mage'?reach(left,side?-28:25,52):rest(left,side?-25:25,58);
+   const q=id==='mage'?move(left,reach(left,side?-30:27,43),reach(left,side?-28:33,ritual?26:42),q0):
+      move(left,reach(left,side?-30:24,35),reach(left,side?-31:35,ritual?8:27),q0);
+   add(hand(left,q,id==='mage'?'book':null,0,true));
    origin=tip(id,p,angle);
    return {hands,origin,right,left};
  }
@@ -461,7 +491,7 @@
      if(show(support))limb(support,'limb');
      if(show(draw))limb(draw,'limb');
      if(layer==='front'){
-       const b=P.bow;bowShape(g,b.p,b.pull,b.arrow,true,b.angle,b.squeeze,L);
+       const b=P.bow;bowShape(g,b.p,b.pull,b.arrow,true,b.angle,b.squeeze,L,b.gripNock);
        limb(support,'hand');limb(draw,'hand');
      }
    }else{
@@ -470,8 +500,16 @@
      // Draw the weapon hand first, the shield/its owner last.
      drawOrder.sort((a,b)=>Number(a.object==='shield')-Number(b.object==='shield'));
      for(const H of drawOrder){
-       if(!show(H))continue;
-       limb(H,'limb');
+       const hiddenArm=side&&H.slot==='far';
+       if(hiddenArm&&id==='guard'&&H.object==='shield'){
+         if(layer==='rear'){limb(H,'limb');continue;}
+       }else if(hiddenArm){
+         if(layer!=='rear')continue;
+         limb(H,'limb');
+       }else{
+         if(!show(H))continue;
+         limb(H,'limb');
+       }
        if(H.object==='shield'){limb(H,'hand');shield(g,H.p,L);continue;}
        if(H.object==='sword')steel(g,H.p,H.angle,L);
        else if(H.object==='dagger')dagger(g,H.p,H.angle,L);

@@ -109,3 +109,24 @@ test('stable physical hands, resting sword, nock spacing and spell identity thro
   }
  }
 });
+
+test('guard shield silhouette never covers the sword grip, including recovery; bow cord meets actual draw hand',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),t={window:{}};
+ vm.runInNewContext(fs.readFileSync('vale-preview/class-art.js','utf8'),t);
+ const V=t.window.ValeClassArt;
+ for(const who of ['hero','luna'])for(const [dir,pose] of [['right','side'],['left','side'],['down','front'],['up','back']]){
+  for(const kind of ['blade','shield','guard-taunt','guard-ward'])for(let i=0;i<=100;i++){
+   const cast={visualKind:kind,elapsed:i*.006,duration:.6,release:.3};
+   const P=V.plan(who+'-'+pose,'guard',cast,dir);
+   const dx=Math.abs(P.p[0]-P.q[0]),dy=Math.abs(P.p[1]-P.q[1]);
+   assert(dx>=48||dy>=60,who+'/'+dir+'/'+kind+'/'+i+' sword grip must stay outside shield footprint');
+  }
+  for(let i=0;i<=100;i++){
+   const P=V.plan(who+'-'+pose,'ranger',{visualKind:'arrow',elapsed:i*.006,duration:.6,release:.3},dir),b=P.bow;
+   if(!b.gripNock)continue;
+   const [x,y]=b.gripNock,co=Math.cos(b.angle),si=Math.sin(b.angle);
+   const actual=[b.p[0]+x*b.squeeze*co-y*1.42*si,b.p[1]+x*b.squeeze*si+y*1.42*co];
+   assert(Math.hypot(actual[0]-P.hands[P.right].p[0],actual[1]-P.hands[P.right].p[1])<1e-6);
+  }
+ }
+});
