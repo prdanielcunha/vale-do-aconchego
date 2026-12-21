@@ -40,3 +40,6 @@ Progressão desejada: 5 min personagem/plantio/primeiro Luminho; 30 min combo/eq
 Este plano registra propostas e decisões de direção, não autorização automática para implementar, publicar, gastar recursos ou mudar visibilidade. Números, nomes e paletas são hipóteses a validar. Não houve auditoria visual completa, execução de testes ou medição de desempenho. Atualizar este documento a cada decisão relevante, registrar status, commits, evidências, pendências e mudanças de escopo.
 
 > **Revisão canônica de 20/12/2026:** a grade original quadriculada é obrigatória. Variantes de árvore introduzidas no piloto 01 foram reprovadas para uso no mundo, e não devem ser usadas até aprovação. Consultar [DIRECAO_ARTISTICA_CANONICA_VITRAL.md](DIRECAO_ARTISTICA_CANONICA_VITRAL.md). Esta decisão substitui qualquer orientação anterior de remover a grade ou de liberar variantes incompatíveis.
+
+
+> **Oficina V4 (21/12/2026):** arquitetura experimental independente, com 37 objetos, 47 ações e validação geométrica reproduzível. Consulte [LABORATORIO_ANATOMIA_V4.md](LABORATORIO_ANATOMIA_V4.md). Preview isolado: https://games.millionsnest.com/vale-preview/rig-lab/v4/ . Não autoriza integração no jogo nem substitui a aprovação artística.
