@@ -2,7 +2,10 @@
 (() => {
   const images={};
   for(const key of ['cottage','mill','tree','portal','lamp','crystals','hero-front','hero-side','hero-back','luna-front','luna-side','luna-back','gota','folha','guardiao','bram','lina','teo','flora','rui','asinha']){
-    const img=new Image();img.src='./assets/'+key+'.webp';images[key]=img;
+    const img=new Image();
+    // Hero sprites are read by Canvas pixel filters; request CORS before src.
+    if(/^(hero|luna)-/.test(key))img.crossOrigin='anonymous';
+    img.src='./assets/'+key+'.webp';images[key]=img;
   }
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
   const loaded=k=>images[k]?.complete&&images[k].naturalWidth>0;
