@@ -1,0 +1,34 @@
+const assert=require('node:assert/strict'),test=require('node:test'),fs=require('node:fs'),vm=require('node:vm'),P=require('../wardrobe-parts.js');
+const html=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
+const raw=html.match(/var EQUIP=\{[\s\S]*?\n\};/)[0];const ctx={};vm.runInNewContext(raw,ctx);const catalog=ctx.EQUIP;
+test('all existing armor drops unlock the same seven visual slots for every class and sex',()=>{
+ const armor=Object.keys(catalog).filter(k=>catalog[k].slot==='armor');
+ assert.deepEqual(armor.sort(),Object.keys(P.profiles).sort());
+ for(const key of armor){const out=P.resolve({armor:key},{},{[key]:{}},catalog);assert(P.slots.every(s=>out[s]===key));}
+ assert.equal(P.allSlots.length,15);assert.equal(P.slots.length,7);
+});
+test('mix owned pieces; reject unknown, locked, weapon and prototype slots; retain inherited defaults',()=>{
+ const owned={couro:{},manto:{},fazendeiro:{}},raw={chest:'manto',boots:'couro',cape:'armaduraAurora',pants:'espada',belt:'__proto__',necklace:'manto'};
+ assert.deepEqual(P.sanitize(raw,owned,catalog),{chest:'manto',boots:'couro'});
+ const resolved=P.resolve({armor:'fazendeiro'},raw,owned,catalog);assert.equal(resolved.chest,'manto');assert.equal(resolved.boots,'couro');assert.equal(resolved.cape,'fazendeiro');assert.equal(P.style(resolved,'guard'),'mage');
+ assert.deepEqual(P.sanitize(JSON.parse(JSON.stringify(raw)),owned,catalog),{chest:'manto',boots:'couro'});
+});
+test('cloth recoloring preserves transparent pixels, outlines, skin, hair and cyan crystal; slots have independent palettes',()=>{
+ const w=178,h=340,data=new Uint8ClampedArray(w*h*4),set=(x,y,p)=>data.set(p,(y*w+x)*4),get=(x,y)=>Array.from(data.slice((y*w+x)*4,(y*w+x)*4+4));
+ const navy=[38,67,132,255],skin=[226,174,127,255],gem=[24,174,210,255],red=[153,35,39,255],transparent=[38,67,132,0];
+ set(89,80,navy);set(89,150,skin);set(89,180,gem);set(89,183,navy);set(45,160,navy);set(35,226,navy);set(89,269,navy);set(55,315,navy);set(25,275,red);set(30,295,transparent);
+ const before=data.slice();const parts=P.resolve({armor:'fazendeiro'},{chest:'manto',boots:'armaduraAurora'},{manto:{},armaduraAurora:{}},catalog);
+ P.recolorPixels(data,w,h,'hero-front',parts);
+ for(const [x,y] of [[89,80],[89,150],[89,180],[30,295]])assert.deepEqual(get(x,y),Array.from(before.slice((y*w+x)*4,(y*w+x)*4+4)));
+ for(const [x,y] of [[89,183],[45,160],[35,226],[89,269],[55,315],[25,275]])assert.notDeepEqual(get(x,y),Array.from(before.slice((y*w+x)*4,(y*w+x)*4+4)));
+ for(let i=3;i<data.length;i+=4)assert.equal(data[i],before[i]);
+ assert.notDeepEqual(get(89,183),get(55,315));
+});
+test('actual preview hooks use same animation source and persist validated appearance independently of combat stats',()=>{
+ const v=fs.readFileSync(require('node:path').join(__dirname,'../vitral.js'),'utf8'),a=fs.readFileSync(require('node:path').join(__dirname,'../class-art.js'),'utf8');
+ assert.match(v,/gear\.tint\(painted,key,parts\)/);assert.match(v,/rig\(c,movingArt\?\.base\|\|art/);
+ assert.match(v,/nativeRole\.paint\(c,w,h,o,key,cls,'front',limbSource\)/);
+ assert.match(a,/function base\(art,key,id,active,outfit,dual=false,attire=id\)/);
+ assert.match(html,/wardrobeParts:wardrobeParts/);assert.match(html,/sanitize\(d\.wardrobeParts,ownedEquip,EQUIP\)/);assert.match(html,/data-wardrobe-part/);
+ assert.match(html,/function totalDef\(\)\{\s*return Math\.round\(\(EQUIP\[equip\.armor\]/);
+});

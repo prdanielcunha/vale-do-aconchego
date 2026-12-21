@@ -123,13 +123,13 @@
    }
    g.putImageData(pixels,0,0);
  }
- function base(art,key,id,active,outfit,dual=false){
+ function base(art,key,id,active,outfit,dual=false,attire=id){
    const k=refs[key];if(!gems[id]||!k)return art;
-   const L=palette(id,outfit);
+   const L=palette(attire,outfit);
    let versions=bases.get(art);if(!versions){versions=new Map();bases.set(art,versions);}
-   const variant=id+(active?(dual?"/dual/":"/action/"):"/rest/")+String(outfit||outfitDefault);if(versions.has(variant))return versions.get(variant);
+   const variant=id+'/'+attire+(active?(dual?"/dual/":"/action/"):"/rest/")+String(outfit||outfitDefault);if(versions.has(variant))return versions.get(variant);
    const c=document.createElement('canvas');c.width=art.width;c.height=art.height;
-   const g=c.getContext('2d');g.drawImage(art,0,0);dyeCostume(g,c.width,c.height,id);
+   const g=c.getContext('2d');g.drawImage(art,0,0);dyeCostume(g,c.width,c.height,attire);
    const [x,y,rx,ry]=k.crest;
    // Paint the class garment over the baked shield, preserving the face, legs and costume trim.
    if(key.endsWith('back')){
@@ -146,7 +146,7 @@
      line(g,[[x+5,y-19],[x-2,y-6],[x-7,y+14]],L.dark,12);
      line(g,[[x+4,y-20],[x-2,y-6],[x-7,y+13]],L.mid,6);
    }
-   wardrobe(g,key,k,id,L);
+   wardrobe(g,key,k,attire,L);
    if(k.sword){
      if(key.endsWith('side')){
        // The hilt extends outside this pose; remove it rather than hiding it with another prop.
@@ -314,3 +314,4 @@
  }
  window.ValeClassArt={base,paint,phase};
 })();
+

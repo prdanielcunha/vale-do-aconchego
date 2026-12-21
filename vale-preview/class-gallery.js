@@ -10,7 +10,29 @@
   weaver:'<path d="M12 2c0 6-4 10-10 10 6 0 10 4 10 10 0-6 4-10 10-10-6 0-10-4-10-10zM12 8v8m-4-4h8"/>'
  };
  let inspect=C.id||'guard',from=null,demo=-Infinity,move=null;
- let loopVersion=0;
+ let loopVersion=0,model=null;
+ const bar=document.createElement('div');
+ bar.id='galleryModels';bar.setAttribute('role','group');bar.setAttribute('aria-label','Personagem da demonstração');
+ bar.style.cssText='display:flex;gap:.5rem;flex-wrap:wrap;padding:.15rem .85rem .65rem';
+ const modelButtons=[['menino','Kael'],['menina','Luna']].map(([key,label])=>{
+   const b=document.createElement('button');b.type='button';b.dataset.model=key;b.textContent=label;
+   bar.append(b);return b;
+ });
+ const note=document.createElement('small');
+ note.textContent='Só no palco · não muda seu personagem';note.style.alignSelf='center';bar.append(note);
+ panel.after(bar);
+ function setModel(gender){
+   model=gender==='menina'?'menina':'menino';
+   for(const b of modelButtons){
+     const active=b.dataset.model===model;
+     b.setAttribute('aria-pressed',String(active));
+     b.classList.toggle('class-model-active',active);
+   }
+   surface.setAttribute('aria-label','Demonstração visual · '+(model==='menina'?'Luna':'Kael'));
+   demo=-Infinity;
+   pose(performance.now());
+ }
+ for(const b of modelButtons)b.onclick=()=>setModel(b.dataset.model);
  const cards=new Map(),moveButtons=new Map(),movesPanel=$('classSkills');
  for(const [id,p] of Object.entries(C.definitions)){
    const b=document.createElement('button');b.type='button';b.dataset.class=id;
@@ -54,12 +76,12 @@
  }
  function pose(now){
    if(!D.open||!move)return;
-   Stage.render(g,surface.width,surface.height,{id:inspect,move,age:(now-demo)/1000,look,actor:drawHero,reduced:reduce.matches});
+   Stage.render(g,surface.width,surface.height,{id:inspect,move,age:(now-demo)/1000,look:model?{...look,gender:model,hair:model===look.gender?look.hair:0}:look,actor:drawHero,reduced:reduce.matches});
  }
  function open(b){
    if(D.open)return;
    from=b;const version=++loopVersion;
-   D.showModal();D.scrollTop=0;show(C.id||(state==='create'?'guard':'classic'));
+   D.showModal();D.scrollTop=0;setModel(look.gender);show(C.id||(state==='create'?'guard':'classic'));
    const active=cards.get(inspect)||cards.values().next().value;active?.focus?.({preventScroll:true});
    let last=-Infinity;
    function tick(t){if(!D.open||version!==loopVersion)return;if(t-last>=33){pose(t);last=t;}requestAnimationFrame(tick);}
@@ -76,4 +98,11 @@
    if(!C.pick(inspect==='classic'?null:inspect)){toast('Troque de classe em área segura, fora de combate.',2100);return;}
    close();if(state==='play'){toast((C.get()?.name||'Modo clássico')+' equipado.',1550);}
  };
+ const lab=new URLSearchParams(location.search);
+ if(lab.get('laboratorio')==='classes'){
+   open($('classEntry'));
+   if(lab.get('personagem')==='luna')setModel('menina');
+   const requested=lab.get('classe');
+   if(Object.hasOwn(C.definitions,requested))show(requested);
+ }
 })();

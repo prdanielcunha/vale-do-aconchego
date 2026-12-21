@@ -76,3 +76,5 @@
  background:radial-gradient(circle at 35% 26%,#586a7c,#263b4f 58%,#172635)!important;
 }
 @media(max-width:370px){#classSkills button{gap:5px;padding:4px;}#classSkills .gallery-skill-gem{width:31px;height:31px;}#classSkills .gallery-skill-gem svg{width:26px;height:26px;}}
+
+#galleryModels button{border:1px solid #7d9077;border-radius:8px;padding:6px 13px;background:#1d3436;color:#f5e8c9;font:700 .83rem system-ui}#galleryModels button[aria-pressed="true"]{background:#ebc477;color:#172b29}#galleryModels small{color:#c3d0bf;font-size:.76rem}

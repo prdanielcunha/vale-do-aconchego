@@ -5173,6 +5173,7 @@ var EQUIP={
 };
 var equip={weapon:'espada',armor:'fazendeiro',hat:'nenhum'};
 var transmog={weapon:null,armor:null,hat:null}; /* aparência separada do atributo */
+var wardrobeParts={}; /* visual individual; armadura dropada desbloqueia seus componentes */
 var ownedEquip={espada:{rarity:0,aurora:false},fazendeiro:{rarity:0,aurora:false},
   chapeuPalha:{rarity:0,aurora:false},couro:{rarity:0,aurora:false}};
 var WARDROBE_SETS=[
@@ -5190,6 +5191,7 @@ function visualEquip(){
     v[slot]=(t&&EQUIP[t]&&EQUIP[t].slot===slot&&(t==='nenhum'||ownedEquip[t]))?t:equip[slot];
   });
   if(window.ValeClasses?.get())v.weapon=window.ValeClasses.weapon();
+  if(window.ValeWardrobeParts)v.parts=window.ValeWardrobeParts.resolve(v,wardrobeParts,ownedEquip,EQUIP);
   return v;
 }
 function dropEquipPool(s){
@@ -5376,13 +5378,31 @@ function renderWardrobe(title,sub,body){
   [['weapon','🗡️ Visual da arma'],['armor','🛡️ Visual da roupa'],['hat','🎩 Visual do chapéu']].forEach(function(slot){
     html+='<b style="display:block;margin:10px 0 6px">'+slot[1]+'</b>'+equipButtonsHtml(slot[0],'transmog');
   });
+  if(window.ValeWardrobeParts){
+    var wp=window.ValeWardrobeParts;
+    html+='<h3 style="margin:16px 0 6px">Combinar peças do traje</h3><p style="font-size:13px;color:#4c6a82">Cada armadura encontrada libera o visual das suas peças. Atributos permanecem no equipamento principal.</p>';
+    wp.slots.forEach(function(slot){
+      html+='<label style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0;font-weight:700">'+wp.labels[slot]+'<select data-wardrobe-part="'+slot+'" style="max-width:58%;padding:7px;border:1px solid #8aa1b0;border-radius:8px;font:inherit"><option value="">Do traje equipado</option>';
+      Object.keys(wp.profiles).forEach(function(k){
+        if(!ownedEquip[k])return;html+='<option value="'+k+'"'+(wardrobeParts[slot]===k?' selected':'')+'>'+wp.profiles[k].name+'</option>';
+      });html+='</select></label>';
+    });
+  }
   html+='<p style="color:#4c6a82;font-size:13px;line-height:1.5">Peças novas aparecem aqui ao dropar de bichinhos/chefão ou fabricar na bancada. Conjuntos são só visual e coleção — sem loja paga, sem pressão ♥</p>';
   html+='</div></div>';
   body.innerHTML=html;
   drawEquipPreview();
   $('goEquip').onclick=function(){audio();renderEquip(title,sub,body);};
+  Array.prototype.forEach.call(body.querySelectorAll('select[data-wardrobe-part]'),function(select){
+    select.onchange=function(){
+      var slot=select.dataset.wardrobePart,k=select.value;
+      var candidate=Object.assign({},wardrobeParts);if(k)candidate[slot]=k;else delete candidate[slot];
+      wardrobeParts=window.ValeWardrobeParts.sanitize(candidate,ownedEquip,EQUIP);
+      drawEquipPreview();updateHUD();
+    };
+  });
   $('transmogReset').onclick=function(){
-    audio();transmog={weapon:null,armor:null,hat:null};sfx.heart();
+    audio();transmog={weapon:null,armor:null,hat:null};wardrobeParts={};sfx.heart();
     toast('Visual voltou a ser o do equipamento — atributos iguais.',3200);
     renderWardrobe(title,sub,body);
   };
@@ -5394,7 +5414,7 @@ function renderWardrobe(title,sub,body){
       var applied=0;
       Object.keys(set.pieces).forEach(function(slot){
         var k=set.pieces[slot];
-        if(k==='nenhum'||ownedEquip[k]){transmog[slot]=k;applied++;}
+        if(k==='nenhum'||ownedEquip[k]){transmog[slot]=k;if(slot==='armor')wardrobeParts={};applied++;}
       });
       sfx.capture();burst(player.x,player.y-50,'#ffc7dd',18);
       toast('Conjunto '+set.name+' vestido ('+applied+' peça(s)) — dano e defesa continuam os mesmos ♥',4200);
@@ -5699,7 +5719,7 @@ function makeSaveCode(){
     friends:friends.map(function(f){normalizeFriend(f);return{type:f.type,name:f.name,rarity:f.rarity,size:f.size,aurora:f.aurora,level:f.level,xp:f.xp,
       assignment:f.assignment,satiety:Math.round(f.satiety),happiness:Math.round(f.happiness),stamina:Math.round(f.stamina),battleHp:Number.isFinite(f.battleHp)?Math.round(f.battleHp):undefined,accessory:f.accessory};}),
     captureQueue:captureQueue.map(function(d){return{type:d.type,rarity:d.rarity,size:d.size,aurora:d.aurora};}),
-    captureMode:captureMode,transmog:transmog,ownedAccessories:ownedAccessories,pityCrystal:pityCrystal,daily:daily,
+    captureMode:captureMode,transmog:transmog,wardrobeParts:wardrobeParts,ownedAccessories:ownedAccessories,pityCrystal:pityCrystal,daily:daily,
     ruinLooted:ruinLooted,equipCount:equipCount,townVisits:townVisits,marketOrders:orders,marketFlight:delivery&&{key:delivery.key,qty:delivery.qty,value:delivery.value,remain:delivery.remain,wind:delivery.wind},bossDead:boss.dead,kills:kills,
     lanterns:lanterns,lanternOwned:lanternOwned,fenceExpanded:fenceExpanded,equip:equip,ownedEquip:ownedEquip};
   var body=btoa(unescape(encodeURIComponent(JSON.stringify(data))));
@@ -5807,6 +5827,7 @@ function loadSaveCode(code){
       if(EQUIP[k]&&EQUIP[k].slot===slot&&(k==='nenhum'||ownedEquip[k]))equip[slot]=k;
     });
     transmog={weapon:null,armor:null,hat:null};
+    wardrobeParts=window.ValeWardrobeParts?.sanitize(d.wardrobeParts,ownedEquip,EQUIP)||{};
     if(d.transmog)['weapon','armor','hat'].forEach(function(slot){
       var tk=d.transmog[slot];
       if(tk&&EQUIP[tk]&&EQUIP[tk].slot===slot&&(tk==='nenhum'||ownedEquip[tk]))transmog[slot]=tk;
@@ -8771,8 +8792,9 @@ function frame(now){
 }
 requestAnimationFrame(frame);
 </script>
-<script src="./arms.js?v=26.0.0"></script><script src="./mill-pond.js?v=27.0.1"></script><script src="./signature-art.js?v=3"></script><script src="./vitral.js?v=28.0.1"></script><script src="./ground-light.js?v=25.0.0"></script>
+<script src="./arms.js?v=26.0.0"></script><script src="./mill-pond.js?v=27.0.1"></script><script src="./signature-art.js?v=3"></script><script src="./vitral.js?v=wardrobe-1"></script><script src="./ground-light.js?v=25.0.0"></script>
 <script src="./field.js?v=26.0.1"></script><script src="./cabin.js?v=23.0.0"></script><script src="./farm.js?v=23.0.1"></script><script src="./hud-focus.js?v=23.0.0"></script><script src="./controls.js?v=23.0.0"></script><script src="./vault.js?v=25.0.0"></script><script src="./item-icons.js?v=1"></script><script src="./desk.js?v=25.0.1-preview-1"></script><script src="./quick-items.js?v=1"></script><script src="./effects.js?v=23.0.0"></script><script src="./vitral-finish.js?v=23.0.0"></script><script src="./sunstone.js?v=23.0.0"></script><script src="./glasswork.js?v=23.0.0"></script><script src="./mill-bridge.js?v=23.0.0"></script><script src="./flora-motion.js?v=26.0.0"></script><script src="./landscape.js?v=27.0.3"></script><script src="./water-art.js?v=23.0.0"></script>
-<script src="./original-limbs.js?v=27.0.1"></script><script src="./class-art.js?v=28.0.0"></script><script src="./skill-icons.js?v=28.0.1"></script><script src="./talents.js?v=29.0.0"></script><script src="./classes.js?v=29.0.0"></script><script src="./class-stage.js?v=29.0.0"></script><script src="./class-gallery.js?v=29.0.0"></script><script src="./talent-ui.js?v=29.0.0"></script><script src="./quarry.js?v=25.0.1"></script><script src="./combat-input.js?v=25.0.1"></script>
+<script src="./original-limbs.js?v=27.0.1"></script><script src="./wardrobe-parts.js?v=1"></script><script src="./class-art.js?v=wardrobe-1"></script><script src="./skill-icons.js?v=28.0.1"></script><script src="./talents.js?v=29.0.0"></script><script src="./classes.js?v=29.0.0"></script><script src="./class-stage.js?v=29.0.0"></script><script src="./class-gallery.js?v=29.0.0"></script><script src="./talent-ui.js?v=29.0.0"></script><script src="./quarry.js?v=25.0.1"></script><script src="./combat-input.js?v=25.0.1"></script>
 </body>
 </html>
+
