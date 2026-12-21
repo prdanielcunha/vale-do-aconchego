@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vitral Vivo · Personagem inteiro</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#152c2c;color:#f3e7ca;font:16px system-ui,sans-serif}main{width:min(1040px,100%);margin:auto;padding:clamp(16px,4vw,48px)}h1{font:700 clamp(25px,5vw,44px) Georgia,serif;margin:10px 0}p{line-height:1.5;color:#ced7c6}.stage{position:relative;overflow:hidden;border:1px solid #82795a;border-radius:18px;background:radial-gradient(ellipse at 50% 65%,#647856,#263f3b 65%);margin-top:20px}canvas{display:block;width:100%;height:auto;max-height:65vh}.toolbar{display:flex;flex-wrap:wrap;gap:10px;margin:15px 0}button{font:inherit;padding:12px 18px;border-radius:9px;border:1px solid #a9bb9c;background:#294a41;color:#fff;cursor:pointer}button[aria-pressed=true]{background:#e5bb68;color:#132b29;border-color:#e5bb68}button:focus-visible{outline:3px solid #fff}small{color:#e8c886}#status{min-height:24px}details{margin-top:20px}img{max-width:100%;height:auto}a{color:#f5cf82}
+</style></head><body><main>
+<small>Vitral Vivo · candidato de arte, não integrado ao jogo</small>
+<h1>Kael, Guardião</h1><p>Personagem inteiro, em poses ilustradas. Sem reconstrução de mãos, pés ou torso por código.</p>
+<div class="stage"><canvas id="scene" width="960" height="620" aria-label="Kael com armadura azul e dourada, espada e escudo"></canvas></div>
+<div class="toolbar"><button data-action="motion.sword.short.stab">Estocada</button><button data-action="motion.sword.short.block">Bloqueio</button><button data-pose="idle">Pronto</button><button data-pose="stowed">Arma guardada (pose)</button><button id="pause" aria-pressed="false">Pausar</button></div>
+<p id="status" role="status">Carregando prancha…</p><p id="coverage"></p>
+<details><summary>Prancha original do candidato e observações</summary><img src="assets/kael-guard-candidate.png" alt="Oito desenhos de Kael inteiro"><p>A vista de três quartos ainda não é perfil puro. Os dois passos de marcha não alternam adequadamente os pés. A arma guardada é uma pose, não uma transição. A resolução de cada personagem na prancha é cerca de 400 pixels de altura, inferior ao mínimo de 512 para a aprovação final.</p></details>
+<p><a href="../v6/">Catálogo técnico de ações V6</a></p>
+</main><script src="../v4/motion.js"></script><script src="../v6/catalog.js"></script><script src="player.js"></script><script src="manifest.js"></script><script>
+(async()=>{
+ const m=window.VitralCandidate,api=window.VitralCharacterPlayer,p=new api.Player(m,{candidate:true});
+ const c=document.querySelector('canvas'),ctx=c.getContext('2d'),s=document.querySelector('#status');let paused=false,pose='idle',last=0;
+ const cover=api.coverage(m);document.querySelector('#coverage').textContent=cover.candidates+' sequências candidatas de '+cover.required+' combinações técnicas; '+cover.approved+' aprovadas para jogo.';
+ try{await p.preload();s.textContent='Pronto para testar';}catch(e){s.textContent=e.message;return;}
+ const H=425,X=480,Y=550;
+ function drawPose(f){const img=p.images.get(f.file),k=H/f.bodyHeight;ctx.drawImage(img,f.x,f.y,f.w,f.h,X-f.anchorX*k,Y-f.anchorY*k,f.w*k,f.h*k);}
+ function loop(ts){
+  const dt=Math.min(.1,(ts-last)/1000)||0;last=ts;
+  if(!paused&&!pose){const ev=p.advance(dt);if(ev.length)s.textContent='Evento técnico: '+ev.map(e=>e.id).join(', ');if(p.done){pose='idle';s.textContent='Sequência concluída';}}
+  ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle='#0004';ctx.beginPath();ctx.ellipse(X,Y+2,122,17,0,0,Math.PI*2);ctx.fill();
+  if(pose)drawPose(m.poses[pose]);else p.draw(ctx,X,Y,H);requestAnimationFrame(loop);
+ }
+ document.querySelectorAll('[data-action],[data-pose]').forEach(b=>b.onclick=()=>{
+  if(b.dataset.action){if(!p.play('kael','right',b.dataset.action))return;pose=null;}else pose=b.dataset.pose;
+  paused=false;document.querySelector('#pause').setAttribute('aria-pressed','false');s.textContent=b.textContent;
+ });
+ document.querySelector('#pause').onclick=e=>{paused=!paused;e.currentTarget.setAttribute('aria-pressed',String(paused));e.currentTarget.textContent=paused?'Retomar':'Pausar'};
+ requestAnimationFrame(loop);
+})();
+</script></body></html>
