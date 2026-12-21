@@ -52,9 +52,10 @@ class Player{
   if(!this.current||this.done)return [];
   const a=M.byId[this.current.action],events=[];let left=dt*60;
   // 60 ticks/s, emit each event once per crossed cycle, even if frames are skipped.
-  while(left>0&&!this.done){
-   const n=Math.min(a.duration,this.time+left);
-   events.push(...M.eventsBetween(a,this.time,n));left-=n-this.time;this.time=n;
+  while(left>1e-9&&!this.done){
+   const step=Math.min(a.duration-this.time,left),n=Math.min(a.duration,this.time+step);
+   if(n===this.time&&step>0)break;
+   events.push(...M.eventsBetween(a,this.time,n));left=Math.max(0,left-step);this.time=n;
    if(this.time>=a.duration){if(this.loop){this.time=0;}else this.done=true;}
   }
   return events;

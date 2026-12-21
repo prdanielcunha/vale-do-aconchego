@@ -19,6 +19,9 @@ class FakeImage{set src(s){this.naturalWidth=1800;this.naturalHeight=620;queueMi
  assert.equal(p.advance(a.duration/60+1).length,1);assert.equal(p.frame().tick,a.duration);
  assert.equal(p.advance(3).length,0);p.play('kael','right',a.id,{loop:true});
  assert.equal(p.advance(a.duration/60*2+.001).length,2);
+ p.play('kael','right',a.id);let irregular=[];
+ for(let i=0;i<100;i++)irregular.push(...p.advance((13+(i%7)*1.314159)/1000));
+ assert.equal(irregular.length,1);assert(p.done);
  assert.equal(p.play('kael','front',a.id),false);assert.throws(()=>p.advance(-1));
  console.log('Player de quadros inteiros: validação, carregamento, escala uniforme, eventos, loop e bloqueio de ausências OK.');
 })().catch(e=>{console.error(e);process.exitCode=1});
