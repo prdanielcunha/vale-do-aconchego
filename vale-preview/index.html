@@ -5190,7 +5190,7 @@ function visualEquip(){
     var t=transmog[slot];
     v[slot]=(t&&EQUIP[t]&&EQUIP[t].slot===slot&&(t==='nenhum'||ownedEquip[t]))?t:equip[slot];
   });
-  if(window.ValeClasses?.get())v.weapon=window.ValeClasses.weapon();
+  if(window.ValeClasses?.get())v.weapon=window.ValeWardrobeParts?.chooseWeapon(window.ValeClasses.id,transmog.weapon,window.ValeClasses.weapon(),ownedEquip,EQUIP)||window.ValeClasses.weapon();
   if(window.ValeWardrobeParts)v.parts=window.ValeWardrobeParts.resolve(v,wardrobeParts,ownedEquip,EQUIP);
   return v;
 }
@@ -5289,6 +5289,7 @@ function equipButtonsHtml(slot,mode){
   Object.keys(EQUIP).forEach(function(k){
     if(EQUIP[k].slot!==slot)return;
     if(k!=='nenhum'&&!ownedEquip[k])return;
+    if(mode==='transmog'&&slot==='weapon'&&!window.ValeWardrobeParts?.compatibleWeapon(window.ValeClasses?.id,k))return;
     var sel=mode==='equip'?equip[slot]===k:visualEquip()[slot]===k;
     var sub=mode==='equip'
       ?EQUIP[k].desc+'<br><b>'+equipStatText(k)+'</b> · '+equipCompareText(k)
@@ -5414,6 +5415,7 @@ function renderWardrobe(title,sub,body){
       var applied=0;
       Object.keys(set.pieces).forEach(function(slot){
         var k=set.pieces[slot];
+        if(slot==='weapon'&&!window.ValeWardrobeParts?.compatibleWeapon(window.ValeClasses?.id,k))return;
         if(k==='nenhum'||ownedEquip[k]){transmog[slot]=k;if(slot==='armor')wardrobeParts={};applied++;}
       });
       sfx.capture();burst(player.x,player.y-50,'#ffc7dd',18);
