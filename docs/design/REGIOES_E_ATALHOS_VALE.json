@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "status": "proposal_not_runtime",
+  "grid": {
+    "dx": 64,
+    "dy": 54,
+    "origin": [
+      58,
+      35
+    ]
+  },
+  "regions": [
+    {
+      "id": "vale",
+      "name": "Vila inicial",
+      "terrain": "grass",
+      "assetStatus": "planned"
+    },
+    {
+      "id": "aurora",
+      "name": "Cidade da Aurora",
+      "terrain": "stone",
+      "assetStatus": "planned"
+    },
+    {
+      "id": "cedros",
+      "name": "Bosque dos Cedros",
+      "terrain": "forest",
+      "assetStatus": "planned"
+    },
+    {
+      "id": "ambar",
+      "name": "Campos do Âmbar",
+      "terrain": "autumn",
+      "assetStatus": "planned"
+    },
+    {
+      "id": "espelhos",
+      "name": "Costa dos Espelhos",
+      "terrain": "sand",
+      "assetStatus": "planned"
+    },
+    {
+      "id": "safira",
+      "name": "Montanhas de Safira",
+      "terrain": "snow",
+      "assetStatus": "planned"
+    },
+    {
+      "id": "lanternas",
+      "name": "Brejo das Lanternas",
+      "terrain": "marsh",
+      "assetStatus": "planned"
+    },
+    {
+      "id": "cristal",
+      "name": "Terras de Cristal",
+      "terrain": "crystal",
+      "assetStatus": "planned"
+    }
+  ],
+  "quickSlots": {
+    "pilot": [
+      "vida",
+      "mana",
+      "energia"
+    ],
+    "future": 4,
+    "storage": "reference-only"
+  }
+}
