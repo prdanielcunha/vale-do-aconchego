@@ -23,6 +23,24 @@ function textile(g,w,h,p){g.save();g.globalAlpha=.13;for(let y=5;y<h;y+=5)for(le
 const skin=['#ffe1a0','#e6a26c','#a95e49','#ffe9b9'];
 function capsule(g,a,b,w0,w1,p,trim=false){const L=A.dist(a,b);g.save();g.translate(...a);g.rotate(angle(a,b)-Math.PI/2);const f=grad(g,-w0,0,w0,0,[p[2],p[1],p[0],p[1]]);g.beginPath();g.moveTo(-w0,2);g.quadraticCurveTo(-w0,-w0,0,-w0*.65);g.quadraticCurveTo(w0,-w0,w0,2);g.lineTo(w1,L-2);g.quadraticCurveTo(w1,L+w1*.7,0,L+w1*.7);g.quadraticCurveTo(-w1,L+w1*.7,-w1,L-2);g.closePath();g.fillStyle=f;g.fill();g.strokeStyle=edge;g.lineWidth=2.3;g.stroke();g.save();g.clip();textile(g,w0,L,p);line(g,[[-w0*.5,4],[-w1*.45,L*.7]],p[0],1.7);g.restore();if(trim){line(g,[[-w1,L-4],[w1,L-4]],p[3],3);line(g,[[-w1,L-8],[w1,L-8]],p[2],1)}g.restore()}
 function body(g,q,r,wardrobe){const side=/left|right/.test(r.dir),w=side?21:r.character==='hero'?32:27;g.save();g.translate(...q.chest);g.rotate(angle(q.chest,q.pelvis)-Math.PI/2);const L=A.dist(q.chest,q.pelvis),k=wardrobe.chest,p=palettes[k]||palettes.linen;
+// Profile views use an asymmetric sagittal silhouette, NOT compressed front art.
+// Back views have dorsal seams only; front-only heraldry never appears here.
+if(side){const sign=r.dir==='left'?-1:1;g.scale(sign,1);const w=r.character==='hero'?24:21;
+ path(g,[[-w+2,-4],[-w-3,15],[-w+1,L*.56],[-w+3,L+12],[w-2,L+12],[w+1,L*.68],[w+5,L*.38],[w+3,16],[w-5,0],[9,-6]],grad(g,-w,0,w+5,0,[p[2],p[1],p[0],p[1]]));
+ if(k!=='linen'&&k!=='none'){path(g,[[-w+4,15],[-5,19],[5,31],[w-1,32],[w+1,L*.65],[8,L*.84],[-w+5,L*.75]],grad(g,-w,0,w,0,[p[2],p[1],p[0]]),p[3],1.8);
+ line(g,[[w-3,10],[w+1,29],[w+1,L*.53],[w-4,L*.75]],p[3],2.7);
+ for(let y=32;y<L*.8;y+=15)line(g,[[-w+7,y],[-4,y+4],[w-4,y]],p[2],1.5);
+ if(k==='ranger'||k==='rogue')path(g,[[-w+3,8],[-w+12,9],[8,L*.7],[-1,L*.8]],p[2],p[3],1.4);
+ if(k==='mage')path(g,[[-w+4,36],[-w+11,44],[-w+12,L+26],[w-9,L+15],[w-10,L*.64]],p[1],p[3],2);
+ if(k==='weaver'){for(let y=35;y<L*.7;y+=17)path(g,[[w-8,y-5],[w-2,y],[w-7,y+6],[w-12,y]],p[0],p[3],1.3)}
+ }else{line(g,[[-w+7,12],[-w+9,35],[-w+7,L+4]],p[2],1.5);line(g,[[w-3,12],[w,28],[w-2,L*.54]],p[0],2)}
+ line(g,[[-w+3,L+6],[w-2,L+6]],p[3],3);g.restore();return}
+if(r.dir==='back'){
+ path(g,[[-w,-3],[-w-3,14],[-w+4,L*.48],[-w+1,L+12],[w-1,L+12],[w-4,L*.48],[w+3,14],[w,-3]],grad(g,-w,0,w,0,[p[2],p[1],p[0],p[1]]));
+ line(g,[[-w+4,4],[0,12],[w-4,4]],p[3],2.4);line(g,[[0,15],[0,L+5]],p[2],2);
+ if(k!=='linen'&&k!=='none'){path(g,[[-w+7,16],[-w+5,L*.6],[0,L*.82],[w-5,L*.6],[w-7,16],[0,20]],p[1],p[3],1.8);line(g,[[0,20],[0,L*.77]],p[2],2);for(let y=36;y<L*.7;y+=12)line(g,[[-w+9,y],[0,y+4],[w-9,y]],p[0],1.4)}
+ line(g,[[-w+2,L+6],[w-2,L+6]],p[3],3);g.restore();return}
+
 path(g,[[-w,-3],[-w-3,13],[-w+4,L*.48],[-w+1,L+12],[w-1,L+12],[w-4,L*.48],[w+3,13],[w,-3],[0,6]],grad(g,-w,0,w,0,[p[2],p[1],p[0],p[1]]));
 g.save();g.clip();textile(g,w,L,p);g.restore();
 path(g,[[-w+4,8],[0,20],[w-4,8],[w-8,17],[0,30],[-w+8,17]],p[3],edge,1.4);
@@ -42,8 +60,9 @@ g.save();g.translate(...b);g.rotate(closed && Number.isFinite(objAngle)?objAngle
 if(!front){ellipse(g,0,-2,9,10,grad(g,-9,-5,9,5,[p[2],p[1],p[0]]));if(!closed){path(g,[[-7,1],[-9,8],[-6,12],[-3,9],[-1,13],[2,11],[4,12],[7,9],[8,2]],p[1]);}else ellipse(g,7,0,4,6,p[1]);}
 else if(closed){path(g,[[-8,-3],[-4,-6],[2,-5],[7,-4],[9,1],[7,7],[2,9],[-6,7],[-9,3]],grad(g,0,-6,0,9,[p[0],p[1],p[2]]));for(let x=-4;x<=4;x+=4)line(g,[[x,-3],[x+1,3]],p[2],1.1);ellipse(g,-6,2,3,5,p[0],edge,1.2)}
 g.restore()}
-function accessory(g,q,r,w){if(w.belt!=='none'){const p=palettes[w.belt]||palettes.linen;let x=q.pelvis[0],y=q.pelvis[1]-9;path(g,[[x-24,y-3],[x+24,y-3],[x+23,y+6],[x-23,y+6]],'#765039',edge,2);path(g,[[x-7,y-5],[x+7,y-5],[x+7,y+8],[x-7,y+8]],p[3],edge,2);}
-if(w.neck!=='none'&&r.dir!=='back'){let [x,y]=q.chest;line(g,[[x-15,y],[x,y+22],[x+15,y]],'#e9be6b',2);path(g,[[x,y+17],[x+5,y+23],[x,y+29],[x-5,y+23]],'#8bded9','#784b3b',1.3);}
+function accessory(g,q,r,w){const side=/right|left/.test(r.dir),sign=r.dir==='left'?-1:1;if(w.belt!=='none'){const p=palettes[w.belt]||palettes.linen,[x,y0]=q.pelvis,y=y0-9,d=side?20:24;path(g,[[x-d,y-3],[x+d,y-3],[x+d-1,y+6],[x-d+1,y+6]],'#765039',edge,2);line(g,[[x-d+2,y-1],[x+d-2,y-1]],'#b68856',1.5);if(r.dir==='front')path(g,[[x-7,y-5],[x+7,y-5],[x+7,y+8],[x-7,y+8]],p[3],edge,2);else if(side){const m=x+sign*(d-3);path(g,[[m-2,y-4],[m+3,y-4],[m+3,y+7],[m-2,y+7]],p[3],edge,1.5)}}
+if(w.neck!=='none'&&r.dir==='front'){let [x,y]=q.chest;line(g,[[x-15,y],[x,y+22],[x+15,y]],'#e9be6b',2);path(g,[[x,y+17],[x+5,y+23],[x,y+29],[x-5,y+23]],'#8bded9','#784b3b',1.3);}
+if(w.neck!=='none'&&side){let [x,y]=q.chest;line(g,[[x-sign*5,y-3],[x+sign*14,y+8],[x+sign*19,y+18]],'#e9be6b',2);ellipse(g,x+sign*19,y+18,2.5,4,'#8bded9',edge,1)}
 for(const s of ['R','L'])if(w['ring'+s]!=='none'){let [x,y]=q['hand'+s];ellipse(g,x+3,y+4,3.5,2,'#efc879',edge,1)}}
 function extraProp(g,id,p,theta,t){const a=theta+Math.PI/2,metal=grad(g,-15,-30,13,-60,['#638499','#e2f1ee','#8aa8ba']),gold='#eac078';g.save();g.translate(...p);g.rotate(a);const shaft=(l=68)=>{path(g,[[-4,23],[-4,-l],[4,-l],[4,23]],'#9f704c');line(g,[[0,19],[0,-l]],'#dfad75',1.6)};
 switch(id){
@@ -67,13 +86,15 @@ case 'cup':path(g,[[-12,-22],[12,-22],[9,6],[-9,6]],'#caa66c');ellipse(g,0,-22,1
 default:throw Error('missing object art '+id);
 }g.restore()}
 function prop(g,id,q,theta,r,t){if(id==='unarmed')return;const p=q.handR,l=q.handL;if(P.supported.includes(id))P.draw(g,id,p,l,theta,false,t);else extraProp(g,id,p,theta,t)}
-function layerOrder(r){const far=r.dir==='back'?'R':'L',near=far==='R'?'L':'R';return ['cape',...['thigh','shin','boot'].map(x=>x+far),...['thigh','shin','boot'].map(x=>x+near),...['upperArm','forearm','shoulder'].map(x=>x+far),'chest',...['upperArm','forearm','shoulder'].map(x=>x+near),'head','handBack'+far,'handBack'+near,'prop','handFront'+far,'handFront'+near,'belt','neck','ringR','ringL']}
+function layerOrder(r){const far=r.dir==='back'?'R':'L',near=far==='R'?'L':'R';return [...(r.dir==='back'?[]:['cape']),...['thigh','shin','boot'].map(x=>x+far),...['thigh','shin','boot'].map(x=>x+near),...['upperArm','forearm','shoulder'].map(x=>x+far),'chest',...(r.dir==='back'?['cape']:[]),...['upperArm','forearm','shoulder'].map(x=>x+near),'head','handBack'+far,'handBack'+near,'prop','handFront'+far,'handFront'+near,'belt','neck','ringR','ringL']}
 const layers=layerOrder({dir:'front'});
 function paint(g,state,head,only=null){let {r,pose,wardrobe:w,item}=state,q=pose.joints,rest=A.fk(r),far=r.dir==='back'?'R':'L',near=far==='R'?'L':'R',i=A.ITEMS[item];g.save();g.translate(OX-r.width/2,OY);
 const draw=(name,fn)=>{if(!only||only===name)fn()};
 const leg=s=>{draw('thigh'+s,()=>capsule(g,q['thigh'+s],q['shin'+s],17,13,palettes[w.legs]||palettes.linen));draw('shin'+s,()=>capsule(g,q['shin'+s],q['ankle'+s],13,10,palettes[w.legs]||palettes.linen));draw('boot'+s,()=>boot(g,q,s,r,w['boot'+s]))};
 const arm=s=>{draw('upperArm'+s,()=>capsule(g,q['upperArm'+s],q['forearm'+s],12,8,skin));draw('forearm'+s,()=>capsule(g,q['forearm'+s],q['hand'+s],8,6,palettes[w['glove'+s]]||skin,w['glove'+s]!=='none'));draw('shoulder'+s,()=>shoulder(g,q['upperArm'+s],q['forearm'+s],w['shoulder'+s]))};
-draw('cape',()=>cape(g,q,r,w.cape));leg(far);leg(near);arm(far);draw('chest',()=>{const p=palettes[w.chest]||palettes.linen;for(const s of ['R','L'])capsule(g,q.chest,q['upperArm'+s],10,10,p,true);body(g,q,r,w);capsule(g,q.neck,q.chest,10,13,skin);g.save();g.translate(...q.chest);g.rotate(angle(q.chest,q.pelvis)-Math.PI/2);const c=/right|left/.test(r.dir)?15:25;path(g,[[-c,-21],[-c+3,-26],[0,-19],[c-3,-26],[c,-17],[c-4,-8],[0,1],[-c+4,-8]],grad(g,-c,-26,c,1,['#6c2930','#b9453d','#ea7954','#8f3236']),edge,2.5);line(g,[[-c+4,-19],[0,-11],[c-4,-19]],'#f0a270',1.6);g.restore()});arm(near);
+if(r.dir!=='back')draw('cape',()=>cape(g,q,r,w.cape));leg(far);leg(near);arm(far);draw('chest',()=>{const p=palettes[w.chest]||palettes.linen;for(const s of ['R','L'])capsule(g,q.chest,q['upperArm'+s],10,10,p,true);body(g,q,r,w);capsule(g,q.neck,q.chest,10,13,skin);g.save();g.translate(...q.chest);g.rotate(angle(q.chest,q.pelvis)-Math.PI/2);const profile=/right|left/.test(r.dir),c=profile?18:26;if(profile)g.scale(r.dir==='left'?-1:1,1);
+const scarf=profile?[[-20,-23],[-12,-30],[7,-27],[21,-20],[20,-9],[8,-4],[-12,-10],[-21,-15]]:[[-c,-19],[-c+4,-26],[0,-21],[c-4,-26],[c,-17],[c-5,-7],[0,1],[-c+5,-7]];
+path(g,scarf,grad(g,-c,-26,c,1,['#6c2930','#b9453d','#ea7954','#8f3236']),edge,2.5);line(g,profile?[[-16,-21],[3,-19],[17,-12]]:[[-c+4,-19],[0,-11],[c-4,-19]],'#f0a270',1.6);g.restore()});if(r.dir==='back')draw('cape',()=>cape(g,q,r,w.cape));arm(near);
 draw('head',()=>{if(!head)return;g.save();g.translate(...q.neck);g.rotate(angle(q.chest,q.neck)-angle(rest.chest,rest.neck));g.drawImage(head,-rest.neck[0],-rest.neck[1]);g.restore()});
 const active=['idle','walk','run','turn','stop','jump','dodge','hurt'].includes(state.clip)?'relaxed':pose.grip;
 const grips={R:i.hands?i.gripProfile:active,L:i.hands===2?'two':i.offItem?'support':item==='dagger.dual'?'cylinder':'relaxed'};
@@ -82,6 +103,15 @@ draw('prop',()=>prop(g,item,q,pose.itemAngle,r,pose.t));
 for(const s of [far,near])draw('handFront'+s,()=>hand(g,q,s,w['glove'+s],grips[s],true,i.hands&&s==='R'?pose.itemAngle:undefined));
 for(const k of ['belt','neck','ringR','ringL'])draw(k,()=>accessory(g,q,r,{belt:'none',neck:'none',ringR:'none',ringL:'none',[k]:w[k]}));g.restore()}
 function sample(character,dir,item,clip,tick,terrain,wardrobe,edit={}){const r=S.rig(character,dir),pose=A.sample(r,item,clip,tick,terrain,edit);return {r,pose,item,clip,terrain,wardrobe}};
-const headCache=new Map();async function head(r){const key=r.character+'-'+r.dir;if(headCache.has(key))return headCache.get(key);const im=new Image();im.src=r.source;await im.decode();let c=S.layerCanvas(S.build(im,r),'head');headCache.set(key,c);return c}
+const headCache=new Map();
+const headPolygons={
+'hero-front':[[0,0],[178,0],[178,137],[128,137],[110,146],[81,146],[64,137],[0,137]],
+'hero-side':[[0,0],[152,0],[152,130],[131,131],[115,135],[83,128],[54,130],[0,135]],
+'hero-back':[[0,0],[173,0],[173,130],[117,130],[87,132],[55,130],[0,130]],
+'luna-front':[[0,0],[159,0],[159,147],[116,147],[111,128],[88,129],[61,128],[0,124]],
+'luna-side':[[0,0],[157,0],[157,122],[122,124],[94,120],[67,120],[53,130],[46,150],[0,150]],
+'luna-back':[[0,0],[140,0],[140,124],[95,124],[81,158],[62,158],[49,125],[0,124]]
+};
+async function head(r){const key=r.character+'-'+r.dir;if(headCache.has(key))return headCache.get(key);const im=new Image();im.src=r.source;await im.decode();const c=document.createElement('canvas');c.width=r.width;c.height=r.height;const g=c.getContext('2d');const side=/right|left/.test(r.dir),k=r.character+'-'+(side?'side':r.dir);if(r.dir==='left'){g.translate(r.width,0);g.scale(-1,1)}g.beginPath();headPolygons[k].forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.clip();g.drawImage(im,0,0,r.width,r.height);headCache.set(key,c);return c}
 function checks(s){const {pose:p,r}=s,rest=A.fk(r);let stretch=0;for(const x of ['R','L'])for(const [a,b] of [['upperArm','forearm'],['forearm','hand'],['thigh','shin'],['shin','ankle']])stretch=Math.max(stretch,Math.abs(A.dist(p.joints[a+x],p.joints[b+x])-A.dist(rest[a+x],rest[b+x])));return {stretch,grip:p.gripError,ground:p.penetration,contact:Math.max(0,...p.contacts.filter(x=>x.locked).map(x=>x.error)),finite:Object.values(p.joints).every(p=>p.every(Number.isFinite))}}
 root.ValeV4={W,H,OX,OY,slots,classes,palettes,makeWardrobe,sample,head,paint,checks,layers,layerOrder,canvas};})(window);
