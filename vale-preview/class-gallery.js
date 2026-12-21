@@ -10,7 +10,7 @@
   weaver:'<path d="M12 2c0 6-4 10-10 10 6 0 10 4 10 10 0-6 4-10 10-10-6 0-10-4-10-10zM12 8v8m-4-4h8"/>'
  };
  let inspect=C.id||'guard',from=null,demo=-Infinity,move=null;
- let loopVersion=0,model=null,direction='auto',walking=false,armor='',visualWeapon='',parts={};
+ let loopVersion=0,model=null,direction='auto',walking=false,armor='',visualWeapon='',parts={},frozen=null;
  const bar=document.createElement('div');
  bar.id='galleryModels';bar.setAttribute('role','group');bar.setAttribute('aria-label','Personagem da demonstração');
  bar.style.cssText='display:flex;gap:.5rem;flex-wrap:wrap;padding:.15rem .85rem .65rem';
@@ -30,8 +30,8 @@
    sel.onchange=()=>{onChange(sel.value);pose(performance.now());};l.append(sel);parent.append(l);return sel;
  }
  const armorOptions=P?Object.entries(P.profiles).map(([id,p])=>[id,p.name]):[];
- selector('Ângulo',[['auto','Automático'],['down','Frente'],['right','Direita'],['up','Costas'],['left','Esquerda']],v=>{direction=v;demo=-Infinity;});
- const movementSelect=selector('Movimento',[['idle','Parado / ataque'],['walk','Andar']],v=>{walking=v==='walk';demo=-Infinity;});
+ selector('Ângulo',[['auto','Automático'],['down','Frente'],['right','Direita'],['up','Costas'],['left','Esquerda']],v=>{direction=v;demo=-Infinity;frozen=null;});
+ const movementSelect=selector('Movimento',[['idle','Parado / ataque'],['walk','Andar']],v=>{walking=v==='walk';demo=-Infinity;frozen=null;});
  selector('Traje',[['','Visual da classe'],...armorOptions],v=>{armor=v;parts={};for(const sel of pieceSelectors)sel.value='';});
  const weaponSelect=selector('Arma',[['','Arma da classe']],v=>{visualWeapon=v;});
  const pieceSelectors=[];
@@ -42,13 +42,22 @@
  }
  // The expanded slot controls remain optional on mobile; no saved gear is changed.
  bar.after(controls);
- const ref=document.createElement('details');ref.id='galleryReference';
- const rs=document.createElement('summary');rs.textContent='Comparar com o desenho original da classe';ref.append(rs);
- const original=document.createElement('div');original.setAttribute('role','img');original.className='gallery-reference-image';ref.append(original);
- const rc=document.createElement('small');rc.textContent='Ficha de referência existente. O personagem animado ainda usa o rig atual.';ref.append(rc);controls.append(ref);
+ const ref=document.createElement('details');ref.id='galleryReference';ref.open=true;
+ const rs=document.createElement('summary');rs.textContent='Desenho original da classe';ref.append(rs);
+ const original=document.createElement('div');original.setAttribute('role','img');original.className='gallery-reference-image';original.style.width='min(100%,140px)';ref.append(original);
+ const rc=document.createElement('small');rc.textContent='Referência original aprovada · traje animado em revisão.';ref.append(rc);controls.append(ref);
+ const scrubLabel=document.createElement('label');scrubLabel.textContent='Inspecionar quadro da habilidade';
+ const scrub=document.createElement('input');scrub.type='range';scrub.min='0';scrub.max='100';scrub.step='1';scrub.value='0';
+ scrub.setAttribute('aria-label','Quadro da habilidade de 0 a 100 por cento');
+ scrub.oninput=()=>{if(!move)return;walking=false;movementSelect.value='idle';frozen=(move.duration*(Number(scrub.value)/100))/(reduce.matches?1:.42);pose(performance.now());};
+ scrubLabel.append(scrub);controls.append(scrubLabel);
  function refreshReference(){
    const i=['guard','rogue','ranger','mage','weaver'].indexOf(inspect);
-   original.style.backgroundPosition=(Math.max(i,0)*25)+'% '+(model==='menina'?'100%':'0%');
+   const ranges=[[55,415],[425,760],[793,1140],[1155,1535],[1555,1920]];
+   const [x,right]=ranges[Math.max(0,i)],y=model==='menina'?386:0,h=model==='menina'?407:386,w=right-x;
+   original.style.aspectRatio=w+'/'+h;
+   original.style.backgroundSize=(1983/w*100)+'% '+(793/h*100)+'%';
+   original.style.backgroundPosition=(x/(1983-w)*100)+'% '+(y/(793-h)*100)+'%';
    original.setAttribute('aria-label',(model==='menina'?'Luna':'Kael')+' · '+(C.definitions[inspect]?.name||'Guardião'));
    ref.hidden=i<0;
  }
@@ -70,7 +79,7 @@
      b.classList.toggle('class-model-active',active);
    }
    surface.setAttribute('aria-label','Demonstração visual · '+(model==='menina'?'Luna':'Kael'));
-   demo=-Infinity;refreshReference();
+   demo=-Infinity;frozen=null;refreshReference();
    pose(performance.now());
  }
  for(const b of modelButtons)b.onclick=()=>setModel(b.dataset.model);
@@ -82,7 +91,7 @@
    b.onclick=()=>show(id);panel.append(b);cards.set(id,b);
  }
  function select(entry,play,focus=false){
-   move=entry;demo=play?performance.now():-Infinity;if(play){walking=false;movementSelect.value='idle';}
+   move=entry;frozen=null;scrub.value='0';demo=play?performance.now():-Infinity;if(play){walking=false;movementSelect.value='idle';}
    for(const [slot,b] of moveButtons)b.setAttribute('aria-pressed',String(slot===entry.slot));
    if(focus)moveButtons.get(entry.slot)?.focus?.();
    const cost=entry.mana?' '+entry.mana+' mana · '+entry.cooldown+' s.':'';
@@ -117,7 +126,7 @@
  }
  function pose(now){
    if(!D.open||!move)return;
-   Stage.render(g,surface.width,surface.height,{id:inspect,move,age:(now-demo)/1000,look:model?{...look,gender:model,hair:model===look.gender?look.hair:0}:look,actor:drawHero,reduced:reduce.matches,direction,walking,walk:now/155,equip:stageEquipment()});
+   Stage.render(g,surface.width,surface.height,{id:inspect,move,age:frozen??((now-demo)/1000),look:model?{...look,gender:model,hair:model===look.gender?look.hair:0}:look,actor:drawHero,reduced:reduce.matches,direction,walking,walk:now/155,equip:stageEquipment()});
  }
  function open(b){
    if(D.open)return;
