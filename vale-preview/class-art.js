@@ -238,7 +238,7 @@
  // individual painted variants are available.
  let equipmentSheet;
  const equipmentArt={
-   sword:[850,0,86,159,27,137,114,.25],
+   sword:[850,0,86,159,36,130,114,.25],
    shield:[950,0,125,153,62,78,118,0],
    dagger:[872,165,89,132,67,31,100,-2.70],
    magic:[962,443,124,143,40,105,210,.59],

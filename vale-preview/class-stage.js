@@ -126,8 +126,8 @@
    const cast=real?{...move,name:move.kind,elapsed:time,dir:{x:1,y:0}}:null;
    g.save();g.globalAlpha=m.alpha;
    g.translate(x+m.dx,y+m.dy);g.rotate(m.rot);g.scale(m.sx,m.sy);g.translate(-x,-y);
-   if(m.ghost>0){g.save();g.globalAlpha=.25*m.ghost;actor(g,x-44*m.ghost,y,h/132,{...look,dir:id==='ranger'?'right':'down',face:1,moving:false,sword:true,avatarPreview:true,previewClass:id,cast});g.restore();}
-   actor(g,x,y,h/132,{...look,dir:id==='ranger'?'right':'down',face:1,moving:false,walk:performance.now()/155,sword:true,avatarPreview:true,previewClass:id,cast,equip});
+   if(m.ghost>0){g.save();g.globalAlpha=.25*m.ghost;actor(g,x-44*m.ghost,y,h/132,{...look,dir:'right',face:1,moving:false,sword:true,avatarPreview:true,previewClass:id,cast});g.restore();}
+   actor(g,x,y,h/132,{...look,dir:(real||id==='ranger')?'right':'down',face:1,moving:false,walk:performance.now()/155,sword:true,avatarPreview:true,previewClass:id,cast,equip});
    g.restore();
    if(!after||p>=1)return;
    const FX=window.ValeFX;
