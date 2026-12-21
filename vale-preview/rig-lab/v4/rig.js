@@ -92,9 +92,13 @@ function paint(g,state,head,only=null){let {r,pose,wardrobe:w,item}=state,q=pose
 const draw=(name,fn)=>{if(!only||only===name)fn()};
 const leg=s=>{draw('thigh'+s,()=>capsule(g,q['thigh'+s],q['shin'+s],17,13,palettes[w.legs]||palettes.linen));draw('shin'+s,()=>capsule(g,q['shin'+s],q['ankle'+s],13,10,palettes[w.legs]||palettes.linen));draw('boot'+s,()=>boot(g,q,s,r,w['boot'+s]))};
 const arm=s=>{draw('upperArm'+s,()=>capsule(g,q['upperArm'+s],q['forearm'+s],12,8,skin));draw('forearm'+s,()=>capsule(g,q['forearm'+s],q['hand'+s],8,6,palettes[w['glove'+s]]||skin,w['glove'+s]!=='none'));draw('shoulder'+s,()=>shoulder(g,q['upperArm'+s],q['forearm'+s],w['shoulder'+s]))};
-if(r.dir!=='back')draw('cape',()=>cape(g,q,r,w.cape));leg(far);leg(near);arm(far);draw('chest',()=>{const p=palettes[w.chest]||palettes.linen;for(const s of ['R','L'])capsule(g,q.chest,q['upperArm'+s],10,10,p,true);body(g,q,r,w);capsule(g,q.neck,q.chest,10,13,skin);g.save();g.translate(...q.chest);g.rotate(angle(q.chest,q.pelvis)-Math.PI/2);const profile=/right|left/.test(r.dir),c=profile?18:26;if(profile)g.scale(r.dir==='left'?-1:1,1);
-const scarf=profile?[[-20,-23],[-12,-30],[7,-27],[21,-20],[20,-9],[8,-4],[-12,-10],[-21,-15]]:[[-c,-19],[-c+4,-26],[0,-21],[c-4,-26],[c,-17],[c-5,-7],[0,1],[-c+5,-7]];
-path(g,scarf,grad(g,-c,-26,c,1,['#6c2930','#b9453d','#ea7954','#8f3236']),edge,2.5);line(g,profile?[[-16,-21],[3,-19],[17,-12]]:[[-c+4,-19],[0,-11],[c-4,-19]],'#f0a270',1.6);g.restore()});if(r.dir==='back')draw('cape',()=>cape(g,q,r,w.cape));arm(near);
+if(r.dir!=='back')draw('cape',()=>cape(g,q,r,w.cape));leg(far);leg(near);arm(far);draw('chest',()=>{const p=palettes[w.chest]||palettes.linen;for(const s of ['R','L'])capsule(g,q.chest,q['upperArm'+s],10,10,p,true);body(g,q,r,w);const profileView=/right|left/.test(r.dir),sgn=r.dir==='left'?-1:1;
+const neckOffset=profileView?[sgn*(r.character==='luna'?17:13),r.character==='luna'?-15:-9]:[0,r.character==='luna'?-11:0];
+const tilt=angle(q.chest,q.neck)-angle(rest.chest,rest.neck),neckAnchor=add(q.neck,rot(neckOffset,tilt)),shoulderAnchor=add(q.chest,rot(profileView?[sgn*7,-4]:[0,-5],tilt));
+capsule(g,neckAnchor,shoulderAnchor,9,12,skin);
+g.save();g.translate(...q.chest);g.rotate(angle(q.chest,q.pelvis)-Math.PI/2);if(profileView)g.translate(sgn*(r.character==='luna'?12:9),r.character==='luna'?-8:-5);else if(r.character==='luna')g.translate(0,-5);const profile=/right|left/.test(r.dir),c=profile?18:26;if(profile)g.scale(r.dir==='left'?-1:1,1);
+const scarf=profile?[[-19,-22],[-12,-30],[7,-27],[19,-19],[18,-7],[8,2],[-14,-7],[-21,-14]]:[[-c,-19],[-c+4,-26],[0,-21],[c-4,-26],[c,-17],[c-5,-7],[0,1],[-c+5,-7]];
+path(g,scarf,grad(g,-c,-26,c,1,['#6c2930','#b9453d','#ea7954','#8f3236']),edge,2.2);line(g,profile?[[-16,-21],[3,-19],[17,-12]]:[[-c+4,-19],[0,-11],[c-4,-19]],'#f0a270',1.6);g.restore()});if(r.dir==='back')draw('cape',()=>cape(g,q,r,w.cape));arm(near);
 draw('head',()=>{if(!head)return;g.save();g.translate(...q.neck);g.rotate(angle(q.chest,q.neck)-angle(rest.chest,rest.neck));g.drawImage(head,-rest.neck[0],-rest.neck[1]);g.restore()});
 const active=['idle','walk','run','turn','stop','jump','dodge','hurt'].includes(state.clip)?'relaxed':pose.grip;
 const grips={R:i.hands?i.gripProfile:active,L:i.hands===2?'two':i.offItem?'support':item==='dagger.dual'?'cylinder':'relaxed'};

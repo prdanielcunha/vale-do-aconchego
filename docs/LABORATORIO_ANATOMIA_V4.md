@@ -39,3 +39,5 @@ Exportações ZIP de camadas e atlas de quatro vistas dispararam downloads reais
 
 ## Revisão 4.2: apontamento visual de Daniel
 Reprovada a reutilização de decoração frontal no perfil e nas costas, e a linha de recorte da junção cabeça/tronco. Foi criada uma topologia sagital assimétrica para direita/esquerda; traseira com costura dorsal, sem joia frontal, com capa sobre o dorso; fivela frontal apenas na frente e perfil estreito no lado; colar com projeção lateral; máscaras por vista removendo pedaços de escudo/roupa de cabeça e mantendo cabelo; gola e pescoço com continuidade. A matriz numérica foi repetida e passou, mas aprovação artística requer comparação visual da revisão publicada.
+
+**Revisão 4.3:** revisão 4.2 verificada no navegador, Luna lateral com arco/frame 26; brasão frontal eliminado, porém permaneceu uma faixa de fundo entre cabeça e gola. Corrigida âncora cervical por personagem e direção, com deslocamento da gola e volume de pele até a cabeça. Matriz executada novamente sem desvios acima da tolerância. Não tratar a correção numérica como aceite da pintura.
