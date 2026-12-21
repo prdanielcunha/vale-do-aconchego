@@ -40,3 +40,6 @@ A nova geração traz referências de 12 arquiteturas, peças separadas de armad
 - [Catálogo da cidade e biomas](design/CIDADE_E_BIOMAS_VALE.json).
 - [Slots, vistas e regras de equipamento](design/EQUIPAMENTOS_E_VISTAS_VALE.json).
 Total: 33 exportações isoladas com preparo de alfa (13 de cenário e 20 de equipamento), 3 pranchas de referência. 8 recortes não incluídos nas exportações por tocar limite. Nenhum arquivo foi validado em runtime ou designado perfeitamente encaixável. Todos ficam em pasta de candidatos.
+
+## Retomada: primeiro encaixe híbrido
+- Veja a [Oficina de equipamentos](OFICINA_EQUIPAMENTOS_PILOTO.md). Montagem estática em quatro direções, dois heróis e peças trocáveis. A pose esquerda tem base neutra refletida e ordem de equipamento independente. Validar caminhada, ferramentas, oclusão e segunda pegada antes de uso no runtime. A primeira rua/casa modular é o marco seguinte; ainda não foi iniciada nesta revisão.
