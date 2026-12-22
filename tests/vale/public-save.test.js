@@ -13,7 +13,7 @@ const nodes={}, data=new Map(),t={document:{hidden:false,documentElement:el(),bo
  querySelectorAll:()=>[],createElement:el,addEventListener:empty},navigator:{userAgent:'Mobile Test',maxTouchPoints:2},location:{protocol:'https:',pathname:'/vale-do-aconchego/'},innerWidth:440,innerHeight:740,devicePixelRatio:2,matchMedia:()=>({matches:false,addEventListener:empty}),addEventListener:empty,requestAnimationFrame:empty,clearTimeout:empty,setTimeout:empty,setInterval:empty,clearInterval:empty,
  performance:{now:()=>100},Image:class{complete=false;},localStorage:{getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)},console,
  btoa:x=>Buffer.from(x,'latin1').toString('base64'),atob:x=>Buffer.from(x,'base64').toString('latin1')};
-t.window=t;t.self=t;t.globalThis=t;vm.createContext(t);
+t.window=t;t.self=t;t.globalThis=t;t.URLSearchParams=URLSearchParams;vm.createContext(t);
 const html=fs.readFileSync(root+'/index.html','utf8');
 for(const [text,attr,body] of html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)){
  const src=attr.match(/src="\.\/([^"?]+)/)?.[1];
@@ -34,3 +34,11 @@ A.equal(t.player.level,3);A.equal(t.coins,213);A.equal(t.day,4);A.equal(t.seeds.
 A(t.plots.some(p=>p.crop==='morango'&&p.stage===2&&p.watered));A(t.placed.some(p=>p.type==='cama'));
 t.state='play';t.frame(116);A.equal(t.player.name,'Kael');
 console.log('All production scripts start; full 2D frame passes; six-slot public v4 save preserves name, day, levels, gold, seeds, materials, crops, and furniture.');
+
+// Old saves default to no per-piece overrides; new saves retain owned visual pieces.
+A.equal(Object.keys(t.wardrobeParts).length,0);
+t.ownedEquip.couro={rarity:0,aurora:false};t.wardrobeParts={gloves:'couro'};
+const visualCode=t.makeSaveCode();
+A(t.loadSaveCode(visualCode));A.equal(t.wardrobeParts.gloves,'couro');
+A.equal(t.player.level,3);A.equal(t.coins,213);
+A(data.has('vale-do-aconchego-slots-v1'),'official storage namespace unchanged');

@@ -41,16 +41,29 @@
  function texture(img,outline,lo,hi){
    const c=document.createElement('canvas');c.width=img.width;c.height=img.height;
    const g=c.getContext('2d');
-   path(g,outline);g.clip();areas(g,lo,hi,c.width);g.drawImage(img,0,0);return c;
+   path(g,outline);g.clip();areas(g,lo,hi,c.width);g.drawImage(img,0,0);
+   // The red original cape runs behind the arms. Do not drag its exposed
+   // pixels around with the sleeve when articulating the arm.
+   const px=g.getImageData(0,0,c.width,c.height),data=px.data;
+   if(data.length===c.width*c.height*4){
+     for(let i=0;i<data.length;i+=4){
+       const [r,gg,b]=data.subarray(i,i+3);
+       if(r>75&&r>gg*1.70&&r>b*1.42)data[i+3]=0;
+     }
+     g.putImageData(px,0,0);
+   }
+   return c;
  }
  function get(img,key,i){
    let repo=bank.get(img);if(!repo){repo=new Map();bank.set(img,repo);}
    const orient=P[key];if(!orient)return null;
-   const side=orient[i]?i:0,id=key+'/'+side;
+   if(!orient[i])return null; // Never synthesize the opposite hand from the near limb.
+   const side=i,id=key+'/'+side;
    if(repo.has(id))return repo.get(id);
    const [a,b,c,p]=orient[side],L=length(a,b),K=length(b,c);
    const pieces=bands(img.height,b[1],cuffs[key][side]).map(([lo,hi])=>texture(img,p,lo,hi));
-   const arm={a,b,c,L,K,upper:pieces[0],brace:pieces[1],hand:pieces[2]};
+   const cuff=cuffs[key][side],wr=(cuff-b[1])/(c[1]-b[1]),wrist=[b[0]+(c[0]-b[0])*wr,cuff];
+   const arm={a,b,c,wrist,L,K,upper:pieces[0],brace:pieces[1],hand:pieces[2]};
    repo.set(id,arm);return arm;
  }
  function affine(g,tex,a,b,x,y,width=1){
@@ -65,16 +78,22 @@
    const side=(-uy*(prefer[0]-px)+ux*(prefer[1]-py))<0?-1:1;
    return [px-uy*h*side,py+ux*h*side];
  }
- function draw(g,img,key,side,socket,preferred,grip,part='limb'){
+ function draw(g,img,key,side,socket,preferred,grip,part='limb',profileFar=false){
    const A=get(img,key,side);if(!A)return false;
    // Shorten the far limb only in screen projection; never narrow its painted armor.
-   const foreshorten=key.endsWith('side')&&side===1?.77:!key.endsWith('side')?.87:.98;
+   const foreshorten=(profileFar||key.endsWith('side')&&side===1)?.77:!key.endsWith('side')?.87:.98;
    const e=elbow(socket,grip,preferred,A.L*foreshorten,A.K*foreshorten);
-   const width=side===1&&key.endsWith('side')?.92:1;
-   if(part==='limb'){affine(g,A.upper,A.a,A.b,socket,e,width);affine(g,A.brace,A.b,A.c,e,grip,width);}
+   const width=(profileFar||side===1&&key.endsWith('side'))?.92:1;
+   if(part==='limb'){
+     const dx=grip[0]-e[0],dy=grip[1]-e[1],len=Math.hypot(dx,dy)||1;
+     const gap=length(A.wrist,A.c),wrist=[grip[0]-dx/len*gap,grip[1]-dy/len*gap];
+     affine(g,A.upper,A.a,A.b,socket,e,width);affine(g,A.brace,A.b,A.wrist,e,wrist,width);
+   }
    if(part==='hand'){
-     // Same matrix as the forearm. The one glove goes above the prop, at the same wrist.
-     affine(g,A.hand,A.b,A.c,e,grip,width);
+     // The glove is rigid, never stretched with the forearm. Its center
+     // is pinned to the item socket even when the elbow folds.
+     const angle=Math.atan2(grip[1]-e[1],grip[0]-e[0])-Math.atan2(A.c[1]-A.b[1],A.c[0]-A.b[0]);
+     g.save();g.translate(...grip);g.rotate(angle);g.translate(-A.c[0],-A.c[1]);g.drawImage(A.hand,0,0);g.restore();
    }
    return true;
  }

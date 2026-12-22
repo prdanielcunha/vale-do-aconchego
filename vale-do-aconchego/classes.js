@@ -12,7 +12,26 @@
   weaver:{name:'Tecelão',icon:'✚',weapon:'cajado',kind:'magic',dmg:.78,def:0,speed:1,color:'#a9f7ce',
    skills:{petals:['Círculo de Cura',28,9],bubble:['Fio Luminoso',16,5],heal:['Laço Vital',24,7]}}
  };
- const visual=(k,n)=>k==='guard'&&n!==definitions.guard.kind?'shield':k==='ranger'&&n==='heal'?'stride':k==='rogue'&&n==='heal'?'cloak':n;
+ const gestures={
+   guard:{petals:'guard-taunt',bubble:'shield',heal:'guard-ward'},
+   rogue:{petals:'rogue-shadow',bubble:'rogue-dash',heal:'cloak'},
+   ranger:{petals:'arrow',bubble:'arrow',heal:'stride'},
+   mage:{petals:'arcane-pulse',bubble:'magic',heal:'arcane-barrier'},
+   weaver:{petals:'weave-circle',bubble:'magic',heal:'weave-bond'}
+ };
+ const visual=(k,n)=>gestures[k]?.[n]||n;
+ // Gameplay and training share the wind-up and release. Classless attacks
+ // retain the original timing; cooldown and damage values are unchanged.
+ const timings={
+   guard:{blade:[.48,.20],petals:[.62,.27],bubble:[.55,.24],heal:[.68,.28]},
+   rogue:{blade:[.42,.17],petals:[.49,.20],bubble:[.46,.20],heal:[.56,.21]},
+   ranger:{arrow:[.57,.31],petals:[.69,.38],bubble:[.54,.28],heal:[.56,.23]},
+   mage:{magic:[.57,.29],petals:[.76,.35],bubble:[.70,.34],heal:[.72,.32]},
+   weaver:{magic:[.59,.28],petals:[.77,.37],bubble:[.65,.31],heal:[.73,.33]}
+ };
+ const timing=(id,n)=>timings[id]?.[n]||ValeAction.timing[n];
+ const spellTheme=id=>id==='weaver'?'nature':id==='mage'?'arcane':null;
+ const spellVariant=(id,n)=>id==='weaver'?(n==='bubble'?'thread':'seed'):id==='mage'?(n==='bubble'?'orb':'spark'):null;
  let id=null,ally=null,ward=0,haste=0,cloak=0,passive=0,lastUI='';
  const supportive=(k,n)=>['heal'].includes(n)||k==='weaver'&&n==='petals'||k==='guard'&&n==='petals'||k==='mage'&&n==='petals';
  const get=()=>definitions[id]||null;
@@ -24,7 +43,7 @@
  function heal(f,amount,dir,fx=true){
    const n=Math.min(max(f)-life(f),Math.max(0,amount));if(n<=0)return 0;
    if(f===player)player.hp+=n;else f.battleHp=life(f)+n;
-   if(fx){ValeFX.begin('heal',f.x,f.y,dir);floater(f.x,f.y-66,'+'+Math.ceil(n),'#b5f8cd',17);}
+   if(fx){ValeFX.begin(id==='weaver'?'nature-heal':'heal',f.x,f.y,dir);floater(f.x,f.y-66,'+'+Math.ceil(n),'#b5f8cd',17);}
    return n;
  }
  function hurtComp(f,amount){
@@ -55,10 +74,11 @@
    return p.kind==='arrow'&&w.startsWith('arco')||p.kind==='magic'&&w.startsWith('cajado')||p.kind==='blade'&&w.startsWith('espada')?w:p.weapon;
  }
  function enemyNear(r){return slimes.concat(boss.awake&&!boss.dead?[boss]:[]).filter(e=>!e.dead&&nearby(e,r));}
- function swipe(dir,mult,r,limit=7,token){
+ function swipe(dir,mult,r,limit=7,token,effect='blade'){
    const enemies=enemyNear(r).filter(e=>ValeAction.hit(e.x-player.x,e.y-player.y,e.r,dir,r)).sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y));
    const blocked=(...p)=>coverBetween(...p,true);
-   ValeFX.begin('blade',player.x,player.y,dir,{rays:ValeAction.radial(blocked,player.x,player.y,r)});
+   const anchor=effect==='shield'&&player.cast?(window.ValeClassRuntime?.socket(id,{...look,dir:player.atkDir||player.dir,cast:player.cast,equip:visualEquip(),sword:true},.98)||window.ValeClassArt?.socket(id,look.gender,player.dir,{...player.cast,elapsed:player.cast.release},109*.98)):null;
+   ValeFX.begin(effect,player.x,player.y,dir,{rays:ValeAction.radial(blocked,player.x,player.y,r),range:r,anchor});
    if(enemies.length&&token?.c==='guard'&&token.kind==='bubble'&&!inSafeZone(player.x,player.y))token.charges=window.ValeTalents?.guardSpend('impact')||0;
    for(const e of enemies.slice(0,limit))hit(e,rank(mult),dir,token);
  }
@@ -73,24 +93,24 @@
  function release(n,dir){
    if(!get())return false;
    const blocked=(...p)=>coverBetween(...p,true);
-   const protect=()=>ValeFX.begin('heal',player.x,player.y,dir);
+   const protect=()=>ValeFX.begin(id==='weaver'?'nature-heal':id==='mage'?'arcane-barrier':id==='guard'?'guard-ward':id==='rogue'?'smoke':'stride',player.x,player.y,dir);
    const T=window.ValeTalents,token=T?.beforeAction(n);
    if(id==='guard'){
      if(n==='petals'){ward=3;const pack=enemyNear(158);
         if(pack.length&&!inSafeZone(player.x,player.y))T?.guardTaunt();
         for(const e of pack){if(e!==boss){disturbMonster(e);e.provokedUntil=tGlobal+3;}if(!inSafeZone(player.x,player.y))hit(e,rank(.62),dir);}
-        ValeFX.begin('petals',player.x,player.y,dir,{rays:ValeAction.radial(blocked,player.x,player.y,158)});gameSound('heavy');
-     }else if(n==='bubble'){swipe(dir,1.22,112,7,token);gameSound('heavy');}
+        ValeFX.begin('guard-taunt',player.x,player.y,dir,{rays:ValeAction.radial(blocked,player.x,player.y,158)});gameSound('heavy');
+     }else if(n==='bubble'){swipe(dir,1.22,112,7,token,'shield');gameSound('heavy');}
      else{const k=T?.guardSpend('bastion')||0;ward=5+.7*k;
        if(T?.has(1,2))for(const f of units().slice(1))if(life(f)>0&&nearby(f,160))heal(f,Math.ceil(max(f)*.07),dir);
        if(k===3&&T?.has(1,3))heal(player,Math.ceil(max(player)*.10),dir);
        protect();gameSound('heal');}
    }else if(id==='rogue'){
-     if(n==='petals'){const isolated=enemyNear(150).length===1;if(token)token.isolated=isolated;swipe(dir,isolated?1.68:1.13,114,1,token);gameSound('blade');}
+     if(n==='petals'){const isolated=enemyNear(150).length===1;if(token)token.isolated=isolated;swipe(dir,isolated?1.68:1.13,114,1,token,'dagger');gameSound('blade');}
      else if(n==='bubble'){
        const x=player.x,y=player.y;let j=1;
        for(;j<=12;j++){const a=player.x,b=player.y;player.x+=dir.x*8;player.y+=dir.y*8;collide(player,a,b);if(Math.hypot(player.x-a,player.y-b)<3)break;}
-       ValeFX.begin('dash',x,y,dir);swipe(dir,1.18,98,1,token);gameSound('dash');
+       ValeFX.begin('dash',x,y,dir);swipe(dir,1.18,98,1,token,'dagger');gameSound('dash');
      }else{cloak=1.35;haste=3;T?.smoke();protect();gameSound('heal');}
    }else if(id==='ranger'){
      if(n==='petals'){shoot('arrow',dir,680,.81,rank(1.58),token);gameSound('arrow');}
@@ -98,7 +118,7 @@
      else{haste=5;T?.stride();protect();gameSound('dash');}
    }else if(id==='mage'){
      if(n==='petals'){
-       ValeFX.begin('petals',player.x,player.y,dir,{rays:ValeAction.radial(blocked,player.x,player.y,172)});
+       ValeFX.begin('arcane-pulse',player.x,player.y,dir,{rays:ValeAction.radial(blocked,player.x,player.y,172)});
        for(const e of enemyNear(172))hit(e,rank(1.78),dir,token);
        gameSound('magic');
      }else if(n==='bubble'){shoot('magic',dir,472,.99,rank(1.68),token);gameSound('magic');}
@@ -108,7 +128,7 @@
      else{
        const levels=T?.sc('weaver','trama')||0;
        if(n==='petals'){
-         let applied=0;protect();
+         let applied=0;ValeFX.begin('nature-circle',player.x,player.y,dir,{rays:ValeAction.radial(blocked,player.x,player.y,175)});
          for(const f of units())if(life(f)>0&&nearby(f,175)&&heal(f,Math.ceil(max(f)*(.24+levels*(T?.has(1,1)?.05:.03))),dir))applied++;
          T?.weave(n,applied,false);
        }else{
@@ -186,7 +206,8 @@
    lockBtn.onclick=()=>{const all=units().filter(f=>life(f)>0&&nearby(f,355));const i=all.indexOf(ally||player);lock(all[(i+1)%all.length]||player);};
    refresh();
  }
- window.ValeClasses={visual,definitions,get,pick,ready,weapon,basicDmg,get id(){return id;},supportive,release,validate,update,paint,petBar,petImpact,tap,lock,life,
+ window.ValeClasses={visual,timing,spellTheme,spellVariant,definitions,get,pick,ready,weapon,basicDmg,get id(){return id;},supportive,release,validate,update,paint,petBar,petImpact,tap,lock,life,
   mount,get def(){return get()?.def||0;},get speed(){return (get()?.speed||1)*(haste>0?1.28:1);},get guard(){return ward>0;},get dodging(){return id==='rogue'&&window.ValeTalents?window.ValeTalents.veil:cloak>0;}};
  mount();
 })();
+

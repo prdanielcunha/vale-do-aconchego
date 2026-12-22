@@ -11,7 +11,7 @@
 <meta name="color-scheme" content="light">
 <link rel="icon" href="data:,">
 <title>Vale do Aconchego · Reino de Cristal</title>
-<meta name="vale-release" content="29.0.0">
+<meta name="vale-release" content="29.1.0">
 <style>
   /* regra de jogabilidade: segurar/tocar duas vezes nunca seleciona nem dá zoom do navegador */
   *,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent;
@@ -288,7 +288,7 @@
   #previewTurn button{width:46px;height:42px;border-radius:50%;border:2.5px solid #17324a;background:rgba(255,253,244,.92);font-weight:900;font-size:17px;color:#17324a;box-shadow:0 3px 0 rgba(23,50,74,.4)}
 </style>
 <link rel="stylesheet" href="./vitral.css?v=23.0.0"><link rel="stylesheet" href="./view-fit.css?v=23.0.0"><link rel="stylesheet" href="./build.css?v=23.0.0">
-<link rel="stylesheet" href="./classes.css?v=28.0.1"><link rel="stylesheet" href="./talents.css?v=29.0.0"><link rel="stylesheet" href="./combat.css?v=23.0.1"><link rel="stylesheet" href="./rpg-bag.css?v=2"><link rel="stylesheet" href="./entry.css?v=23.0.0"><script src="./target-core.js?v=23.0.1"></script><script src="./bosque.js?v=23.0.0"></script><script src="./vale-audio.js?v=23.0.0"></script><script src="./vale-life.js?v=23.0.0"></script><script src="./action-core.js?v=23.0.0"></script><script src="./hero-status.js?v=23.0.0"></script><script src="./save-options.js?v=23.0.0"></script>
+<link rel="stylesheet" href="./classes.css?v=vitral-2930152"><link rel="stylesheet" href="./talents.css?v=29.0.0"><link rel="stylesheet" href="./combat.css?v=23.0.1"><link rel="stylesheet" href="./rpg-bag.css?v=2"><link rel="stylesheet" href="./entry.css?v=23.0.0"><script src="./target-core.js?v=23.0.1"></script><script src="./bosque.js?v=23.0.0"></script><script src="./vale-audio.js?v=23.0.0"></script><script src="./vale-life.js?v=23.0.0"></script><script src="./action-core.js?v=23.0.0"></script><script src="./hero-status.js?v=23.0.0"></script><script src="./save-options.js?v=23.0.0"></script>
 <script src="./terrain-config.js?v=23.0.0"></script><script src="./water-model.js?v=27.0.1"></script><script src="./cover.js?v=23.0.0"></script><script src="./map-plan.js?v=23.0.0"></script><script src="./field-model.js?v=23.0.0"></script><link rel="stylesheet" href="./field.css?v=23.0.0"><script src="./town-market.js?v=23.0.0"></script>
 </head>
 <body>
@@ -1158,8 +1158,8 @@ function currentAim(){
   return ValeAction.aim(ValeAction.input(keys,joyVec),player.heading,player.dir);
 }
 function readyAction(name,dir){
-  const [duration,release]=ValeAction.timing[name];
   const role=window.ValeClasses?.id;
+  const [duration,release]=window.ValeClasses?.timing(role,name)||ValeAction.timing[name];
   const visualKind=window.ValeClasses?.visual(role,name)||name;
   player.cast={name,visualKind,dir,elapsed:0,duration,release,fired:false,weapon:window.ValeClasses?.weapon()||equip.weapon,scene};
   player.atkDir=ValeAction.direction(dir,player.dir);player.dir=player.atkDir;
@@ -1182,14 +1182,19 @@ function attack(buffered,manual){
     return;
   }
   readyAction(kind,dir);
-  player.attackVector=dir;player.atkCd=ValeAction.timing[kind][0];
+  player.attackVector=dir;player.atkCd=player.cast.duration;
 }
 function shoot(kind,dir,speed,life,dmg,token){
+  const role=window.ValeClasses?.id,theme=window.ValeClasses?.spellTheme(role),variant=window.ValeClasses?.spellVariant(role,player.cast?.name);
   let src=ValeFX.socket(player.x,player.y,dir,kind);
+  if((kind==='arrow'||kind==='magic')&&role&&player.cast){
+    const anchor=window.ValeClassRuntime?.socket(role,{...look,dir:player.atkDir||player.dir,cast:player.cast,equip:visualEquip(),sword:true},.98)||window.ValeClassArt?.socket(role,look.gender,player.dir,{...player.cast,elapsed:player.cast.release},109*.98);
+    if(anchor){src.z=Math.max(12,src.y-player.y-anchor.y);src.visualX=player.x+anchor.x;src.visualY=player.y+anchor.y;}
+  }
   const blocked=coverBetween(player.x,player.y,src.x,src.y,true);
-  if(blocked){ValeFX.begin('impact',blocked.x,blocked.y,dir,{tint:kind,z:src.z});return;}
-  ValeFX.begin('origin',src.x,src.y,dir,{z:src.z,tint:kind});
-  const shot=ValeFX.shot(kind,src,dir,speed,life,dmg);shot.talent=token;projectiles.push(shot);
+  if(blocked){ValeFX.begin('impact',blocked.x,blocked.y,dir,{tint:theme||kind,z:src.z});return;}
+  ValeFX.begin('origin',src.visualX??src.x,src.visualY??(src.y-src.z),dir,{z:0,tint:theme||kind});
+  const shot=ValeFX.shot(kind,src,dir,speed,life,dmg);shot.talent=token;shot.theme=theme;shot.variant=variant;if(src.visualX!=null){shot.visualDX=src.visualX-src.x;shot.visualDY=src.visualY-(src.y-src.z);shot.visualStart=life;}projectiles.push(shot);
 }
 function releaseAttack(kind,dir){
   gameSound(kind);combatCue();
@@ -1200,7 +1205,7 @@ function releaseAttack(kind,dir){
     return;
   }
   const hitRays=ValeAction.radial((...p)=>coverBetween(...p,true),player.x,player.y,84);
-  ValeFX.begin('blade',player.x,player.y,dir,{heavy:kind==='heavy',rays:hitRays});
+  ValeFX.begin(window.ValeClasses?.id==='rogue'?'dagger':'blade',player.x,player.y,dir,{heavy:kind==='heavy',rays:hitRays});
   let hitAny=false;
   function tryHit(e,isBoss){
     if(e.dead)return;
@@ -3966,7 +3971,7 @@ function updateProjectiles(dt){
       if(cross&&(!contact||cross.t<contact.t)){struck=e;contact=cross;}
     }
     if(wall&&(!contact||wall.t<=contact.t)){
-      ValeFX.begin('impact',wall.x,wall.y,null,{tint:prj.kind,z:prj.z||30});
+      ValeFX.begin('impact',wall.x,wall.y,null,{tint:prj.theme||prj.kind,z:prj.z||30});
       gameSound(prj.kind==='bubble'?'splash':'stone');burst(wall.x,wall.y-23,'#e4d4c6',8);return false;
     }
     prj.x=contact?.x??x;prj.y=contact?.y??y;prj.life-=dt;
@@ -3978,7 +3983,7 @@ function updateProjectiles(dt){
         struck.x+=(a-player.x)/d*54*(effect?.push||1);struck.y+=(b-player.y)/d*54*(effect?.push||1);collide(struck,a,b);
       }
       floater(struck.x,struck.y-(large?190:56),pdmg+(prj.kind==='arrow'?' 🏹':prj.kind==='magic'?' ✦':' 💧'),'#d9f7ff',17);
-      ValeFX.begin('impact',prj.x,prj.y,null,{tint:prj.kind,z:prj.z||30});
+      ValeFX.begin('impact',prj.x,prj.y,null,{tint:prj.theme||prj.kind,z:prj.z||30});
       if(prj.kind!=='bubble')gameSound('impact');if(struck.hp<=0){large?killBoss():killSlime(struck);}
     }
     if(!struck&&prj.life>0)return true;
@@ -5173,6 +5178,7 @@ var EQUIP={
 };
 var equip={weapon:'espada',armor:'fazendeiro',hat:'nenhum'};
 var transmog={weapon:null,armor:null,hat:null}; /* aparência separada do atributo */
+var wardrobeParts={}; /* visual individual; armadura dropada desbloqueia seus componentes */
 var ownedEquip={espada:{rarity:0,aurora:false},fazendeiro:{rarity:0,aurora:false},
   chapeuPalha:{rarity:0,aurora:false},couro:{rarity:0,aurora:false}};
 var WARDROBE_SETS=[
@@ -5189,7 +5195,8 @@ function visualEquip(){
     var t=transmog[slot];
     v[slot]=(t&&EQUIP[t]&&EQUIP[t].slot===slot&&(t==='nenhum'||ownedEquip[t]))?t:equip[slot];
   });
-  if(window.ValeClasses?.get())v.weapon=window.ValeClasses.weapon();
+  if(window.ValeClasses?.get())v.weapon=window.ValeWardrobeParts?.chooseWeapon(window.ValeClasses.id,transmog.weapon,window.ValeClasses.weapon(),ownedEquip,EQUIP)||window.ValeClasses.weapon();
+  if(window.ValeWardrobeParts&&(!window.ValeClasses?.id||v.armor!=='fazendeiro'||transmog.armor||Object.keys(wardrobeParts).length))v.parts=window.ValeWardrobeParts.resolve(v,wardrobeParts,ownedEquip,EQUIP);
   return v;
 }
 function dropEquipPool(s){
@@ -5287,6 +5294,7 @@ function equipButtonsHtml(slot,mode){
   Object.keys(EQUIP).forEach(function(k){
     if(EQUIP[k].slot!==slot)return;
     if(k!=='nenhum'&&!ownedEquip[k])return;
+    if(mode==='transmog'&&slot==='weapon'&&!window.ValeWardrobeParts?.compatibleWeapon(window.ValeClasses?.id,k))return;
     var sel=mode==='equip'?equip[slot]===k:visualEquip()[slot]===k;
     var sub=mode==='equip'
       ?EQUIP[k].desc+'<br><b>'+equipStatText(k)+'</b> · '+equipCompareText(k)
@@ -5376,13 +5384,31 @@ function renderWardrobe(title,sub,body){
   [['weapon','🗡️ Visual da arma'],['armor','🛡️ Visual da roupa'],['hat','🎩 Visual do chapéu']].forEach(function(slot){
     html+='<b style="display:block;margin:10px 0 6px">'+slot[1]+'</b>'+equipButtonsHtml(slot[0],'transmog');
   });
+  if(window.ValeWardrobeParts){
+    var wp=window.ValeWardrobeParts;
+    html+='<h3 style="margin:16px 0 6px">Combinar peças do traje</h3><p style="font-size:13px;color:#4c6a82">Cada armadura encontrada libera o visual das suas peças. Atributos permanecem no equipamento principal.</p>';
+    wp.slots.forEach(function(slot){
+      html+='<label style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0;font-weight:700">'+wp.labels[slot]+'<select data-wardrobe-part="'+slot+'" style="max-width:58%;padding:7px;border:1px solid #8aa1b0;border-radius:8px;font:inherit"><option value="">Do traje equipado</option>';
+      Object.keys(wp.profiles).forEach(function(k){
+        if(!ownedEquip[k])return;html+='<option value="'+k+'"'+(wardrobeParts[slot]===k?' selected':'')+'>'+wp.profiles[k].name+'</option>';
+      });html+='</select></label>';
+    });
+  }
   html+='<p style="color:#4c6a82;font-size:13px;line-height:1.5">Peças novas aparecem aqui ao dropar de bichinhos/chefão ou fabricar na bancada. Conjuntos são só visual e coleção — sem loja paga, sem pressão ♥</p>';
   html+='</div></div>';
   body.innerHTML=html;
   drawEquipPreview();
   $('goEquip').onclick=function(){audio();renderEquip(title,sub,body);};
+  Array.prototype.forEach.call(body.querySelectorAll('select[data-wardrobe-part]'),function(select){
+    select.onchange=function(){
+      var slot=select.dataset.wardrobePart,k=select.value;
+      var candidate=Object.assign({},wardrobeParts);if(k)candidate[slot]=k;else delete candidate[slot];
+      wardrobeParts=window.ValeWardrobeParts.sanitize(candidate,ownedEquip,EQUIP);
+      drawEquipPreview();updateHUD();
+    };
+  });
   $('transmogReset').onclick=function(){
-    audio();transmog={weapon:null,armor:null,hat:null};sfx.heart();
+    audio();transmog={weapon:null,armor:null,hat:null};wardrobeParts={};sfx.heart();
     toast('Visual voltou a ser o do equipamento — atributos iguais.',3200);
     renderWardrobe(title,sub,body);
   };
@@ -5394,7 +5420,8 @@ function renderWardrobe(title,sub,body){
       var applied=0;
       Object.keys(set.pieces).forEach(function(slot){
         var k=set.pieces[slot];
-        if(k==='nenhum'||ownedEquip[k]){transmog[slot]=k;applied++;}
+        if(slot==='weapon'&&!window.ValeWardrobeParts?.compatibleWeapon(window.ValeClasses?.id,k))return;
+        if(k==='nenhum'||ownedEquip[k]){transmog[slot]=k;if(slot==='armor')wardrobeParts={};applied++;}
       });
       sfx.capture();burst(player.x,player.y-50,'#ffc7dd',18);
       toast('Conjunto '+set.name+' vestido ('+applied+' peça(s)) — dano e defesa continuam os mesmos ♥',4200);
@@ -5699,7 +5726,7 @@ function makeSaveCode(){
     friends:friends.map(function(f){normalizeFriend(f);return{type:f.type,name:f.name,rarity:f.rarity,size:f.size,aurora:f.aurora,level:f.level,xp:f.xp,
       assignment:f.assignment,satiety:Math.round(f.satiety),happiness:Math.round(f.happiness),stamina:Math.round(f.stamina),battleHp:Number.isFinite(f.battleHp)?Math.round(f.battleHp):undefined,accessory:f.accessory};}),
     captureQueue:captureQueue.map(function(d){return{type:d.type,rarity:d.rarity,size:d.size,aurora:d.aurora};}),
-    captureMode:captureMode,transmog:transmog,ownedAccessories:ownedAccessories,pityCrystal:pityCrystal,daily:daily,
+    captureMode:captureMode,transmog:transmog,wardrobeParts:wardrobeParts,ownedAccessories:ownedAccessories,pityCrystal:pityCrystal,daily:daily,
     ruinLooted:ruinLooted,equipCount:equipCount,townVisits:townVisits,marketOrders:orders,marketFlight:delivery&&{key:delivery.key,qty:delivery.qty,value:delivery.value,remain:delivery.remain,wind:delivery.wind},bossDead:boss.dead,kills:kills,
     lanterns:lanterns,lanternOwned:lanternOwned,fenceExpanded:fenceExpanded,equip:equip,ownedEquip:ownedEquip};
   var body=btoa(unescape(encodeURIComponent(JSON.stringify(data))));
@@ -5807,6 +5834,7 @@ function loadSaveCode(code){
       if(EQUIP[k]&&EQUIP[k].slot===slot&&(k==='nenhum'||ownedEquip[k]))equip[slot]=k;
     });
     transmog={weapon:null,armor:null,hat:null};
+    wardrobeParts=window.ValeWardrobeParts?.sanitize(d.wardrobeParts,ownedEquip,EQUIP)||{};
     if(d.transmog)['weapon','armor','hat'].forEach(function(slot){
       var tk=d.transmog[slot];
       if(tk&&EQUIP[tk]&&EQUIP[tk].slot===slot&&(tk==='nenhum'||ownedEquip[tk]))transmog[slot]=tk;
@@ -7585,9 +7613,9 @@ function createProjNode(prj){
     mesh(box(0.2,0.02,0.22),umat('#ff6fa5',0.8),0,0,-0.42,arrow);
   }else if(prj.kind==='magic'){
     var core=mesh(sph(0.21,16,12),
-      umat('#e9d5ff',0.3,{emissive:new THREE.Color('#a855f7'),emissiveIntensity:1.1}),0,0,0,group);
+      umat(prj.theme==='nature'?'#c6ffe0':'#e9d5ff',0.3,{emissive:new THREE.Color(prj.theme==='nature'?'#45bd79':'#a855f7'),emissiveIntensity:1.1}),0,0,0,group);
     core.castShadow=false;
-    var glow=glowSprite('#c084fc',1.5,0.65);group.add(glow);
+    var glow=glowSprite(prj.theme==='nature'?'#75e7a2':'#c084fc',1.5,0.65);group.add(glow);
     var star=textSprite('✦',{pill:false,color:'#ffffff',height:0.5,fontSize:64});group.add(star);
   }else{
     var bubble=mesh(sph(0.42,20,15),
@@ -8771,8 +8799,9 @@ function frame(now){
 }
 requestAnimationFrame(frame);
 </script>
-<script src="./arms.js?v=26.0.0"></script><script src="./mill-pond.js?v=27.0.1"></script><script src="./signature-art.js?v=3"></script><script src="./vitral.js?v=28.0.1"></script><script src="./ground-light.js?v=25.0.0"></script>
-<script src="./field.js?v=26.0.1"></script><script src="./cabin.js?v=23.0.0"></script><script src="./farm.js?v=23.0.1"></script><script src="./hud-focus.js?v=23.0.0"></script><script src="./controls.js?v=23.0.0"></script><script src="./vault.js?v=25.0.0"></script><script src="./item-icons.js?v=1"></script><script src="./desk.js?v=25.0.1"></script><script src="./quick-items.js?v=1"></script><script src="./effects.js?v=23.0.0"></script><script src="./vitral-finish.js?v=23.0.0"></script><script src="./sunstone.js?v=23.0.0"></script><script src="./glasswork.js?v=23.0.0"></script><script src="./mill-bridge.js?v=23.0.0"></script><script src="./flora-motion.js?v=26.0.0"></script><script src="./landscape.js?v=27.0.3"></script><script src="./water-art.js?v=23.0.0"></script>
-<script src="./original-limbs.js?v=27.0.1"></script><script src="./class-art.js?v=28.0.0"></script><script src="./skill-icons.js?v=28.0.1"></script><script src="./talents.js?v=29.0.0"></script><script src="./classes.js?v=29.0.0"></script><script src="./class-stage.js?v=29.0.0"></script><script src="./class-gallery.js?v=29.0.0"></script><script src="./talent-ui.js?v=29.0.0"></script><script src="./quarry.js?v=25.0.1"></script><script src="./combat-input.js?v=25.0.1"></script>
+<script src="./arms.js?v=26.0.0"></script><script src="./mill-pond.js?v=27.0.1"></script><script src="./signature-art.js?v=3"></script><script src="./vitral.js?v=vitral-official-1"></script><script src="./ground-light.js?v=25.0.0"></script>
+<script src="./field.js?v=26.0.1"></script><script src="./cabin.js?v=23.0.0"></script><script src="./farm.js?v=23.0.1"></script><script src="./hud-focus.js?v=23.0.0"></script><script src="./controls.js?v=23.0.0"></script><script src="./vault.js?v=25.0.0"></script><script src="./item-icons.js?v=1"></script><script src="./desk.js?v=25.0.1"></script><script src="./quick-items.js?v=1"></script><script src="./effects.js?v=vitral-official-1"></script><script src="./vitral-finish.js?v=23.0.0"></script><script src="./sunstone.js?v=23.0.0"></script><script src="./glasswork.js?v=23.0.0"></script><script src="./mill-bridge.js?v=23.0.0"></script><script src="./flora-motion.js?v=26.0.0"></script><script src="./landscape.js?v=27.0.3"></script><script src="./water-art.js?v=23.0.0"></script>
+<script src="./original-limbs.js?v=vitral-hands-magic-2"></script><script src="./wardrobe-parts.js?v=vitral-2930152"></script><script src="./class-art.js?v=vitral-separate-grips-3"></script><script src="./skill-icons.js?v=28.0.1"></script><script src="./talents.js?v=29.0.0"></script><script src="./classes.js?v=vitral-official-1"></script><script src="./class-front.js?v=vitral-articulated-2"></script><script src="./class-stage.js?v=vitral-official-1"></script><script src="./class-runtime.js?v=vitral-official-1"></script><script src="./class-gallery.js?v=vitral-authored-1"></script><script src="./talent-ui.js?v=29.0.0"></script><script src="./quarry.js?v=25.0.1"></script><script src="./combat-input.js?v=25.0.1"></script>
 </body>
 </html>
+

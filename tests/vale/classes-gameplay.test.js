@@ -15,7 +15,7 @@ const nodes={}, data=new Map(),t={document:{hidden:false,documentElement:el(),bo
  performance:{now:()=>100},Image:class{complete=false;},localStorage:{getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)},console,
  btoa:x=>Buffer.from(x,'latin1').toString('base64'),atob:x=>Buffer.from(x,'base64').toString('latin1')};
 nodes.genderOpts=el();nodes.nameInput=el('input');nodes.nameInput.value='Kael';for(const v of ['menino','menina']){const b=el('button');b.dataset.v=v;nodes.genderOpts.append(b);}
-t.window=t;t.self=t;t.globalThis=t;vm.createContext(t);
+t.window=t;t.self=t;t.globalThis=t;t.URLSearchParams=URLSearchParams; t.location??={search:""};vm.createContext(t);
 const html=fs.readFileSync(root+'/index.html','utf8');
 for(const [text,attr,body] of html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)){
  const src=attr.match(/src="\.\/([^"?]+)/)?.[1];
@@ -32,10 +32,15 @@ for(const [id,kind] of Object.entries({guard:'blade',rogue:'blade',ranger:'arrow
  for(const n of ['petals','bubble','heal']) A(C.ready(n)[0]);
 }
 C.pick('guard');C.release('heal',dir);A(C.guard);
+const fx=[];const begin=t.ValeFX.begin;t.ValeFX.begin=(kind,...args)=>{fx.push(kind);return begin(kind,...args)};
+C.release('bubble',dir);A(fx.includes('shield'));A(!fx.includes('blade'),'shield impact cannot emit a sword slash');
+t.ValeFX.begin=begin;
+A.equal(C.visual('guard','bubble'),'shield');A.equal(C.visual('guard','petals'),'guard-taunt');A.equal(C.visual('guard','heal'),'guard-ward');
+A.equal(C.visual('mage','petals'),'arcane-pulse');A.equal(C.visual('weaver','heal'),'weave-bond');
 C.pick('rogue');C.release('heal',dir);A(C.dodging);A(C.speed>1.28);
 C.pick('ranger');t.projectiles=[];C.release('petals',dir);A.equal(t.projectiles[0].kind,'arrow');
-C.pick('mage');t.projectiles=[];C.release('bubble',dir);const high=t.projectiles[0].dmg;
-C.pick('weaver');t.projectiles=[];C.release('bubble',dir);A(t.projectiles[0].dmg<high);
+C.pick('mage');t.projectiles=[];C.release('bubble',dir);const high=t.projectiles[0].dmg;A.equal(t.projectiles[0].theme,'arcane');A.equal(t.projectiles[0].kind,'magic');
+C.pick('weaver');t.projectiles=[];C.release('bubble',dir);A(t.projectiles[0].dmg<high);A.equal(t.projectiles[0].theme,'nature');A.equal(t.projectiles[0].kind,'magic');
 const pet=t.makeFriend({type:'agua',level:2},'comigo'),other=t.makeFriend({type:'folha',level:2},'comigo');
 for(const f of [pet,other])Object.assign(f,{x:490,y:2000,battleHp:30});
 A(C.lock(pet));C.release('heal',dir);const single=pet.battleHp-30;A(single>=40);A.equal(other.battleHp,30);
@@ -73,3 +78,4 @@ A(t.ValeClassArt.phase({elapsed:.12,release:.14,duration:.39}).draw>.8);
 A(t.ValeClassArt.phase({elapsed:.16,release:.14,duration:.39}).shot);
 A(!t.ValeClassArt.phase(null).active);
 console.log('Galeria: olhar sem equipar, escolher de fato, e animação sincronizada com a soltura.');
+

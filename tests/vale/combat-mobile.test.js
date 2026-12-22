@@ -15,7 +15,7 @@ const nodes={}, data=new Map(),t={document:{hidden:false,documentElement:el(),bo
  performance:{now:()=>100},Image:class{complete=false;},localStorage:{getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)},console,
  btoa:x=>Buffer.from(x,'latin1').toString('base64'),atob:x=>Buffer.from(x,'base64').toString('latin1')};
 nodes.genderOpts=el();nodes.nameInput=el('input');nodes.nameInput.value='Kael';for(const v of ['menino','menina']){const b=el('button');b.dataset.v=v;nodes.genderOpts.append(b);}
-t.window=t;t.self=t;t.globalThis=t;vm.createContext(t);
+t.window=t;t.self=t;t.globalThis=t;t.URLSearchParams=URLSearchParams;vm.createContext(t);
 const html=fs.readFileSync(root+'/index.html','utf8');
 for(const [text,attr,body] of html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)){
  const src=attr.match(/src="\.\/([^"?]+)/)?.[1];
@@ -97,3 +97,4 @@ clearLock();t.mana=100;t.skillCd.bubble=0;t.attack();t.player.heading={x:-1,y:0}
 A(t.player.cast?.dir.x>.9,'selected: ability aims at enemy, not facing');
 clearLock();far.behavior='chase';t.attack();A(t.player.cast&&t.player.cast.dir.x>.9,'an active threat can be attacked on first tap');
 console.log('First tap selects only; melee approaches and stops; ranged fires from place; active aggro and skill targeting use their own rules.');
+

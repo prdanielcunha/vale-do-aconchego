@@ -15,7 +15,7 @@ const nodes={}, data=new Map(),t={document:{hidden:false,documentElement:el(),bo
  performance:{now:()=>100},Image:class{complete=false;},localStorage:{getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)},console,
  btoa:x=>Buffer.from(x,'latin1').toString('base64'),atob:x=>Buffer.from(x,'base64').toString('latin1')};
 nodes.genderOpts=el();nodes.nameInput=el('input');nodes.nameInput.value='Kael';for(const v of ['menino','menina']){const b=el('button');b.dataset.v=v;nodes.genderOpts.append(b);}
-t.window=t;t.self=t;t.globalThis=t;vm.createContext(t);
+t.window=t;t.self=t;t.globalThis=t;t.URLSearchParams=URLSearchParams;vm.createContext(t);
 const html=fs.readFileSync(root+'/index.html','utf8');
 for(const [text,attr,body] of html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)){
  const src=attr.match(/src="\.\/([^"?]+)/)?.[1];
@@ -96,3 +96,4 @@ pick('rogue');lane(1);forge('thorn','cristal');const thorn=enemy();
 T.hit(thorn,15,T.beforeAction('bubble'));T.hit(thorn,12,T.beforeAction('basic'));
 A.equal(T.marks(thorn),3);T.hit(thorn,20,T.beforeAction('petals'));A.equal(T.marks(thorn),1);
 console.log('Seis runas verificadas: todas alteram combate ou cura com seus gatilhos, só na arma vinculada.');
+

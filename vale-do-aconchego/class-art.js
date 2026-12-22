@@ -123,13 +123,24 @@
    }
    g.putImageData(pixels,0,0);
  }
- function base(art,key,id,active,outfit,dual=false){
+ // The cape silhouette is anchored to the painted torso, not to the glove.
+ // Fill only erased garment pixels behind the surviving original art.
+ function repairGarment(g,key,L){
+   const female=key.startsWith('luna'),back=key.endsWith('back'),front=key.endsWith('front');
+   if(!back&&!front)return;
+   g.save();g.globalCompositeOperation='destination-over';
+   const p=back?(female?[[39,142],[53,134],[91,134],[109,145],[120,211],[129,250],[104,266],[75,271],[47,260],[12,250],[24,210]]:[[43,143],[61,136],[118,137],[136,152],[148,229],[161,261],[129,276],[90,281],[56,267],[12,264],[26,218]]):
+      female?[[31,146],[49,150],[67,174],[51,213],[46,245],[23,265],[4,250],[12,213]]:[[37,149],[57,149],[75,177],[54,219],[45,253],[23,276],[2,260],[13,222]];
+   poly(g,p,L.shadow,L.dark,3);
+   g.restore();
+ }
+ function base(art,key,id,active,outfit,dual=false,attire=id){
    const k=refs[key];if(!gems[id]||!k)return art;
-   const L=palette(id,outfit);
+   const L=palette(attire,outfit);
    let versions=bases.get(art);if(!versions){versions=new Map();bases.set(art,versions);}
-   const variant=id+(active?(dual?"/dual/":"/action/"):"/rest/")+String(outfit||outfitDefault);if(versions.has(variant))return versions.get(variant);
+   const variant=id+'/'+attire+(active?(dual?"/dual/":"/action/"):"/rest/")+String(outfit||outfitDefault);if(versions.has(variant))return versions.get(variant);
    const c=document.createElement('canvas');c.width=art.width;c.height=art.height;
-   const g=c.getContext('2d');g.drawImage(art,0,0);dyeCostume(g,c.width,c.height,id);
+   const g=c.getContext('2d');g.drawImage(art,0,0);dyeCostume(g,c.width,c.height,attire);
    const [x,y,rx,ry]=k.crest;
    // Paint the class garment over the baked shield, preserving the face, legs and costume trim.
    if(key.endsWith('back')){
@@ -146,7 +157,7 @@
      line(g,[[x+5,y-19],[x-2,y-6],[x-7,y+14]],L.dark,12);
      line(g,[[x+4,y-20],[x-2,y-6],[x-7,y+13]],L.mid,6);
    }
-   wardrobe(g,key,k,id,L);
+   wardrobe(g,key,k,attire,L);
    if(k.sword){
      if(key.endsWith('side')){
        // The hilt extends outside this pose; remove it rather than hiding it with another prop.
@@ -162,9 +173,18 @@
      // Clear the complete source limb, including the cream sleeve and gold cuff.
      g.save();g.globalCompositeOperation='destination-out';
      const parts=masks[key]||[];
-     for(const p of ((id==='ranger'&&dual)||id==='guard'?parts:parts.slice(0,1)))poly(g,p,'#000');
+     const both=!!gems[id];
+     for(const p of (both?parts:parts.slice(0,1)))poly(g,p,'#000');
+     // Remove the residual outer ink of the baked arms, including pixels
+     // outside the sleeve polygons. The separately articulated arms own it now.
+     if(key.endsWith('back')){
+       const female=key.startsWith('luna'),w=k.w;
+       if(both)poly(g,[[0,144],[female?36:42,144],[female?25:31,205],[female?12:16,242],[0,266]],'#000');
+       poly(g,[[w,144],[female?109:131,144],[female?118:142,202],[female?130:158,246],[w,266]],'#000');
+     }
      g.restore();
      // Reconstruct the fabric under the old arm so cutting a low hand never cuts a hole in the torso.
+     repairGarment(g,key,L);
      if(key.endsWith('side')){
        const d=key.startsWith('luna')?16:0;
        g.save();g.globalCompositeOperation='destination-over';g.translate(d,0);
@@ -178,19 +198,59 @@
    if(active)removeDust(g,c.width,c.height);
    versions.set(variant,c);return c;
  }
+ // Same original grip, blade outline and animation; owned upgrade changes material.
+ function weaponPalette(id,key,outfit){
+   const L=palette(id,outfit);
+   const variants={espadaCristal:{blade:'#a68ce2',edge:'#7656ba',bladeLight:'#f5e7ff',weaponGem:'#e6c5ff'},adagaQuartzo:{blade:'#a077cb',bladeLight:'#f2d9ff',weaponGem:'#bba0ff'},arcoFloresta:{wood:'#547749',trim:'#c7e9a5',grip:'#41633d'},cajadoAurora:{wood:'#c69a43',trim:'#ffe1a2',gem:'#fff1ab'}};
+   return {...L,...variants[key],customWeapon:!!variants[key]};
+ }
+ // Original class equipment sheet already contains a transparent alpha
+ // channel. Crop the separate authored objects rather than drawing new
+ // silhouettes. Gameplay upgrades retain their own palette until their
+ // individual painted variants are available.
+ let equipmentSheet;
+ const equipmentArt={
+   sword:[850,0,86,159,27,137,114,.25],
+   shield:[950,0,125,153,62,78,118,0],
+   dagger:[872,165,89,132,67,31,100,-2.70],
+   magic:[962,443,124,143,40,105,210,.59],
+   book:[807,486,148,78,74,60,53,0],
+   lantern:[857,585,238,148,104,75,170,1.0]
+ };
+ function loadEquipment(){
+   if(!equipmentSheet&&typeof Image!=='undefined'){
+     equipmentSheet=new Image();
+     equipmentSheet.src='./art-v2/candidates/lote-01/02-cinco-classes-pecas.png';
+   }
+   return equipmentSheet;
+ }
+ function authored(g,name,p,angle,L){
+   if(L.customWeapon&&name!=='shield'&&name!=='book')return false;
+   const im=loadEquipment();if(!im?.complete||!im.naturalWidth)return false;
+   const [x,y,w,h,ax,ay,extent,rotation]=equipmentArt[name],k=im.naturalWidth/1100,scale=extent/h;
+   g.save();g.translate(...p);g.rotate(angle-rotation);
+   // Isolate a single object even where adjacent art nearly touches the crop.
+   const outline=name==='dagger'?[[929,167],[960,170],[958,192],[943,222],[935,244],[920,265],[880,293],[872,286],[891,260],[910,237],[910,218],[925,198]]:
+      name==='magic'?[[1009,441],[1086,441],[1088,496],[1066,514],[1044,525],[1010,555],[991,584],[962,586],[963,562],[983,540],[997,508],[1002,490],[999,465]]:null;
+   if(outline){g.beginPath();outline.forEach(([px,py],i)=>{const a=(px-x-ax)*scale,b=(py-y-ay)*scale;i?g.lineTo(a,b):g.moveTo(a,b);});g.closePath();g.clip();}
+   g.drawImage(im,x*k,y*k,w*k,h*k,-ax*scale,-ay*scale,w*scale,extent);
+   g.restore();return true;
+ }
  function steel(g,p,angle,L){
+   if(authored(g,'sword',p,angle,L))return;
    g.save();g.translate(...p);g.rotate(angle);
    poly(g,[[-4,18],[-5,-9],[5,-9],[5,18],[0,24]],'#936849',L.dark,2.7);
    for(let j=0;j<3;j++)line(g,[[-3,7+4*j],[3,5+4*j]],'#edbf84',1.5);
    poly(g,[[-18,-9],[-13,-19],[-5,-16],[0,-20],[6,-16],[14,-19],[19,-10],[10,-7],[-10,-7]],'#d9a55c',L.dark,2.9);
-   poly(g,[[-9,-17],[-10,-78],[-6,-99],[0,-114],[8,-96],[12,-77],[10,-18]],'#8bb8cc',L.dark,3.1);
-   poly(g,[[0,-109],[0,-25],[-7,-21],[-7,-77],[-4,-97]],'#f0fcfa');
-   poly(g,[[1,-108],[8,-94],[10,-77],[8,-22],[1,-25]],'#6d97b6');
-   poly(g,[[0,-53],[6,-42],[0,-23],[-6,-41]],'#a5e9e5','#578b9c',1.9);
+   poly(g,[[-9,-17],[-10,-78],[-6,-99],[0,-114],[8,-96],[12,-77],[10,-18]],L.blade||'#8bb8cc',L.dark,3.1);
+   poly(g,[[0,-109],[0,-25],[-7,-21],[-7,-77],[-4,-97]],L.bladeLight||'#f0fcfa');
+   poly(g,[[1,-108],[8,-94],[10,-77],[8,-22],[1,-25]],L.edge||'#6d97b6');
+   poly(g,[[0,-53],[6,-42],[0,-23],[-6,-41]],L.weaponGem||'#a5e9e5','#578b9c',1.9);
    poly(g,[[0,-19],[6,-12],[0,-7],[-6,-12]],'#baf7e8','#8b6547',1.7);
    g.restore();
  }
  function shield(g,p,L){
+   if(authored(g,'shield',p,0,L))return;
    g.save();g.translate(...p);
    const shape=[[-19,-25],[19,-25],[24,-17],[23,8],[14,21],[0,30],[-16,19],[-24,7],[-24,-17]];
    poly(g,shape,'#dfad5f',L.dark,3.4);
@@ -200,26 +260,39 @@
    line(g,[[-18,-19],[-20,-2],[-16,8]],'#ffefbd',2);
    g.restore();
  }
- function bowShape(g,p,pull,arrow,pointRight=true,angle=0,squeeze=1){
-   g.save();g.translate(...p);g.rotate(angle);g.scale(squeeze,1);if(!pointRight)g.scale(-1,1);
-   const t=-43,b=43,nock=[-12-pull*29,-1];
-   g.beginPath();g.moveTo(-11,t);g.bezierCurveTo(0,-36,13,-13,6,0);g.bezierCurveTo(13,14,0,36,-11,b);
-   g.strokeStyle='#302b31';g.lineWidth=9;g.stroke();g.strokeStyle='#a16a42';g.lineWidth=5.9;g.stroke();
-   g.strokeStyle='#ffd290';g.lineWidth=2.5;g.stroke();
-   line(g,[[-11,t],nock,[-11,b]],'#fff1ce',1.65);
-   poly(g,[[0,-9],[9,-8],[11,8],[3,10]],'#805242','#301f2b',2);
+ function bowShape(g,p,pull,arrow,pointRight=true,angle=0,squeeze=1,L={},gripNock=null){
+   g.save();g.translate(...p);g.rotate(angle);g.scale(squeeze,1.42);if(!pointRight)g.scale(-1,1);
+   const t=-43,b=43,nock=gripNock||[-12-pull*29,-1];
+   // Baked bowstring is excluded from the original item crop. The only
+   // visible cord is the live one connecting the painted tips and draw hand.
+   const im=loadEquipment();
+   if(im?.complete&&im.naturalWidth&&!L.customWeapon){
+     const k=im.naturalWidth/1100;
+     g.save();g.translate(6,0);g.scale(.86,.86/1.42);g.rotate(.283);g.scale(-1,1);g.translate(-905,-384);
+     const body=[[914,300],[950,300],[958,325],[940,344],[921,362],[911,380],[907,397],[909,412],[914,438],[917,452],[908,468],[883,472],[879,454],[889,445],[871,444],[866,425],[873,412],[865,404],[875,385],[884,382],[876,367],[880,352],[878,340],[901,329],[920,316]];
+     g.beginPath();body.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.clip();
+     g.drawImage(im,865*k,292*k,101*k,182*k,865,292,101,182);g.restore();
+     line(g,[[-13,-45],nock,[-10,40]],'#fff1ce',1.65);
+   }else{
+     g.beginPath();g.moveTo(-11,t);g.bezierCurveTo(0,-36,13,-13,6,0);g.bezierCurveTo(13,14,0,36,-11,b);
+     g.strokeStyle='#302b31';g.lineWidth=11;g.stroke();g.strokeStyle=L.wood||'#a16a42';g.lineWidth=7.9;g.stroke();
+     g.strokeStyle=L.trim||'#ffd290';g.lineWidth=3;g.stroke();
+     line(g,[[-11,t],nock,[-11,b]],'#fff1ce',1.65);
+     poly(g,[[0,-9],[9,-8],[11,8],[3,10]],L.grip||'#805242','#301f2b',2);
+   }
    if(arrow){
-     line(g,[[nock[0]-6,-1],[33,-1]],'#3b2829',3.3);
-     line(g,[[nock[0]-5,-2],[32,-2]],'#d7ab68',1.7);
+     line(g,[[nock[0]-6,nock[1]],[33,-1]],'#3b2829',3.3);
+     line(g,[[nock[0]-5,nock[1]-1],[32,-2]],'#d7ab68',1.7);
      poly(g,[[29,-6],[41,-1],[29,5]],'#d2ece6','#55596c',2);
-     poly(g,[[nock[0]-9,-7],[nock[0]-2,-2],[nock[0]-10,3],[nock[0]-15,-2]],'#b5dfac','#4e7554',1.9);
+     poly(g,[[nock[0]-9,nock[1]-6],[nock[0]-2,nock[1]-1],[nock[0]-10,nock[1]+4],[nock[0]-15,nock[1]-1]],'#b5dfac','#4e7554',1.9);
    }
    g.restore();
  }
  function staff(g,p,angle,L,glow){
-   g.save();g.translate(...p);g.rotate(angle);
-   poly(g,[[-4,49],[-4,-43],[4,-45],[4,49],[0,57]],'#99664a','#362b37',3);
-   line(g,[[1,-29],[1,48]],'#d5a56e',2);
+   if(authored(g,'magic',p,angle,L))return;
+   g.save();g.translate(...p);g.rotate(angle);g.scale(1,1.7);
+   poly(g,[[-4,49],[-4,-43],[4,-45],[4,49],[0,57]],L.wood||'#99664a','#362b37',3);
+   line(g,[[1,-29],[1,48]],L.trim||'#d5a56e',2);
    poly(g,[[-9,-40],[0,-54],[12,-42],[8,-26],[-7,-25]],'#ad8853','#443641',3);
    poly(g,[[-6,-47],[1,-62],[11,-51],[8,-41],[0,-35],[-7,-41]],L.gem,L.dark,2.7);
    poly(g,[[1,-59],[8,-51],[0,-44],[-5,-47]],'#f0f9ed');
@@ -227,90 +300,227 @@
    g.restore();
  }
  function dagger(g,p,angle,L){
+   if(authored(g,'dagger',p,angle,L))return;
    g.save();g.translate(...p);g.rotate(angle);
    poly(g,[[-4,14],[-5,-11],[4,-11],[4,13],[0,18]],'#704f65','#2b2235',2.6);
    line(g,[[-3,5],[3,1],[-3,0],[3,-5]],'#bc93a8',1.8);
    poly(g,[[-11,-8],[-15,-16],[-6,-14],[2,-19],[9,-13],[13,-14],[9,-7]],'#b38bae','#2b2235',2.8);
-   poly(g,[[-6,-14],[-9,-30],[-5,-46],[10,-62],[19,-67],[11,-50],[6,-28],[5,-15]],'#9a9bc5','#30223b',3.1);
-   poly(g,[[19,-67],[7,-47],[1,-29],[2,-17],[-5,-20],[-5,-31],[-1,-47]],'#eadbeb');
+   poly(g,[[-6,-14],[-9,-30],[-5,-46],[10,-62],[19,-67],[11,-50],[6,-28],[5,-15]],L.blade||'#9a9bc5','#30223b',3.1);
+   poly(g,[[19,-67],[7,-47],[1,-29],[2,-17],[-5,-20],[-5,-31],[-1,-47]],L.bladeLight||'#eadbeb');
    line(g,[[4,-27],[6,-39],[11,-50]],'#ef9ed5',1.9);
-   poly(g,[[0,-16],[5,-11],[0,-7],[-5,-11]],'#ffc9de','#5f3e5e',1.6);
+   poly(g,[[0,-16],[5,-11],[0,-7],[-5,-11]],L.weaponGem||'#ffc9de','#5f3e5e',1.6);
+   g.restore();
+ }
+ function grimoire(g,p,L){
+   if(authored(g,'book',p,0,L))return;
+   g.save();g.translate(...p);g.rotate(-.12);
+   poly(g,[[-24,-17],[-6,-20],[0,-15],[7,-20],[24,-17],[23,13],[6,12],[0,17],[-7,12],[-24,13]],L.shadow,L.dark,2.5);
+   poly(g,[[-21,-14],[-7,-17],[0,-11],[0,13],[-7,8],[-21,9]],'#f0dfae',L.dark,1.2);
+   poly(g,[[0,-11],[7,-17],[21,-14],[20,9],[7,8],[0,13]],'#f8eac9',L.dark,1.2);
+   for(let j=0;j<3;j++){line(g,[[-16,-8+j*5],[-5,-6+j*5]],'#9a795b',1.3);line(g,[[5,-6+j*5],[16,-8+j*5]],'#9a795b',1.3);}
+   g.restore();
+ }
+ function lantern(g,p,angle,L,glow){
+   if(authored(g,'lantern',p,angle,L))return;
+   g.save();g.translate(...p);g.rotate(angle);g.scale(1,1.65);
+   line(g,[[0,35],[0,-32]],L.dark,7);line(g,[[0,34],[0,-32]],L.trim||'#ddbe79',4);
+   poly(g,[[-10,-34],[0,-48],[10,-34],[14,-15],[0,-7],[-14,-15]],'#416b65',L.dark,2.8);
+   poly(g,[[-8,-31],[0,-39],[8,-31],[9,-18],[0,-13],[-9,-18]],L.gem,L.dark,1.8);
+   if(glow){g.globalAlpha=.5*glow;oval(g,0,-25,18,18,L.gem);}
    g.restore();
  }
  function phase(cast){
    if(!cast)return {draw:0,follow:0,active:false};
    const e=cast.elapsed||0, release=Math.max(.001,cast.release||.14),d=cast.duration||.4;
    const clamp=x=>Math.max(0,Math.min(1,x)),ease=x=>x*x*(3-2*x);
-   return {draw:e<release?ease(e/release):Math.max(0,1-(e-release)/.035),follow:e>release?ease(clamp((e-release)/(d-release))):0,active:true,shot:e>=release};
+   const follow=e>release?ease(clamp((e-release)/(d-release))):0;
+   const pull=e<release?ease(e/release):Math.max(0,1-(e-release)/.035);
+   return {draw:e<release?pull:1-follow,pull,follow,active:true,shot:e>=release};
  }
- function paint(g,w,h,o,key,id,layer='front',source){
-   const k=refs[key];if(!k||!gems[id])return;const L=palette(id,o.outfit);
-   
-   const pose=key.split('-').at(-1),mirror=o.dir==='left',u=h/340,m=phase(o.cast),t=m.draw;
-   const moving=o.moving&&!o.cast;
-   g.save();if(mirror)g.scale(-1,1);g.translate(-w/2,-h);g.scale(u,u);
-   const n=k.near,f=k.far,cx=k.w*.5,side=pose==='side',back=pose==='back';
-   const bob=moving?Math.sin(o.walk||0)*3.7:0;
-   const limb=(a,b,c,far=false,part='limb')=>window.ValeOriginalLimbs?.draw(g,source,key,far?1:0,a,b,c,part);
-   const hand=(p,a,b,far=false)=>limb(a,b,p,far,'hand');
+ // Stable anatomical ownership: physical right hand (sword, staff and
+ // drawing hand) never changes during a clip, regardless of viewing angle.
+ const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
+ function actionPhase(cast){
+   if(!cast)return {u:0,recover:1,peak:0,release:false};
+   const r=Math.max(.001,cast.release||.14),d=Math.max(r+.001,cast.duration||.4),e=cast.elapsed||0;
+   const u=Math.min(1,e/r),recover=e>r?ease((e-r)/(d-r)):0;
+   return {u,recover,peak:e<r?ease(u):1-recover,release:e>=r};
+ }
+ function owner(key,dir){
+   return key.endsWith('front')?'far':key.endsWith('back')?'near':dir==='left'?'far':'near';
+ }
+ function plan(key,id,cast,dir='right',walk=0){
+   const k=refs[key],side=key.endsWith('side'),back=key.endsWith('back'),female=key.startsWith('luna');
+   const right=owner(key,dir),left=right==='near'?'far':'near',a=actionPhase(cast),gesture=cast?.visualKind,t=a.peak;
+   const shoulders={near:[...k.near],far:[...k.far]};
+   if(side&&cast){const advancing=id==='ranger'&&gesture!=='stride'?left:id==='guard'&&gesture==='shield'?left:id==='mage'||id==='weaver'?right:null;if(advancing)shoulders[advancing][0]+=t*(id==='ranger'?18:id==='guard'?13:8);}
+   const cap=(slot,p)=>{const S=shoulders[slot],dx=p[0]-S[0],dy=p[1]-S[1],dist=Math.hypot(dx,dy),max=side&&slot==='far'?(female?58:65):(female?70:79);return dist>max?[S[0]+dx*max/dist,S[1]+dy*max/dist]:p;};
+   const rel=(slot,x,y)=>{const S=shoulders[slot];return cap(slot,[S[0]+x,S[1]+y]);};
+   const outward=slot=>side?1:k[slot][0]>k.w/2?1:-1;
+   const rest=(slot,dx=8,dy=59)=>rel(slot,(side?dx:outward(slot)*dx),dy+walk);
+   const reach=(slot,x,y)=>rel(slot,side?x:outward(slot)*x,y);
+   const move=(slot,ready,hit,resting)=>{
+     if(!cast)return resting;
+     if(a.release)return vMix(hit,resting,a.recover);
+     return a.u<.35?vMix(resting,ready,ease(a.u/.35)):vMix(ready,hit,ease((a.u-.35)/.65));
+   };
+   const hand=(slot,p,object,angle,front=true,elbow=null)=>{
+     const S=shoulders[slot];return {slot,socket:S,p:cap(slot,p),object,angle,front,elbow:elbow||[S[0]+(side?-9:outward(slot)*13),Math.max(S[1]+25,p[1]+13)]};
+   };
+   const hands={},add=v=>hands[v.slot]=v;
+   let origin=null,raised=false,bow=null;
    if(id==='guard'){
-     const p=[n[0]+14+t*29,n[1]+40-t*39+m.follow*19],q=[f[0]-5+t*10,f[1]+38-t*17];
-     const shieldCast=o.cast?.visualKind==='shield',e=[n[0]+9,p[1]+13],ef=[f[0]-8,f[1]+25];
-     if(layer==='rear'){
-       if(side||back){limb(f,ef,q,true);if(!shieldCast){shield(g,q,L);hand(q,f,ef,true);}}
-     }else{
-       if(!side&&!back){limb(f,ef,q,true);if(!shieldCast){shield(g,q,L);hand(q,f,ef,true);}}
-       limb(n,e,p);
-       if(shieldCast){shield(g,p,L);hand(p,n,e);}
-       else{steel(g,p,m.active?-.62+t*.21+m.follow*1.94:side?.49:.63,L);hand(p,n,e);}
+     const shieldAction=['shield','guard-taunt','guard-ward'].includes(gesture);
+     raised=shieldAction;
+     // In profile the sword rests behind the shield's projected silhouette.
+     // Use distinct depth planes as well as distinct grip coordinates.
+     const p0=side?rel(right,-25,61+walk):rest(right,24,57);
+     const q0=side?reach(left,49,47):reach(left,25,41);
+     const swordReady=reach(right,side?-25:22,side?-29:15);
+     const swordHit=reach(right,side?70:44,side?-29:13);
+     // Retract the sword above the shield before dropping it to the hip;
+     // a straight diagonal recovery would drag the sword grip behind the shield.
+     const p=shieldAction?p0:side&&cast&&a.release
+       ?a.recover<.5?vMix(swordHit,swordReady,ease(a.recover*2)):vMix(swordReady,p0,ease(a.recover*2-1))
+       :move(right,swordReady,swordHit,p0);
+     const shieldHit=gesture==='shield'?reach(left,side?63:45,side?27:21):gesture==='guard-taunt'?reach(left,side?54:27,side?24:6):reach(left,side?54:26,side?32:18);
+     const q=shieldAction?move(left,reach(left,side?39:23,side?34:31),shieldHit,q0):q0;
+     const idle=side?-2.82:outward(right)*2.82, strike=side?1.48:outward(right)*1.62;
+     let swordAngle=idle;
+     if(cast&&!shieldAction)swordAngle=a.release?mix(strike,idle,a.recover):a.u<.35?mix(idle,side?-1.0:outward(right)*.5,ease(a.u/.35)):mix(side?-1.0:outward(right)*.5,strike,ease((a.u-.35)/.65));
+     // A distant upper arm lies behind the painted torso; only its exposed
+     // cuff, grip and equipment are composited in front, beyond the silhouette.
+     add(hand(right,p,'sword',swordAngle,true));
+     add(hand(left,q,'shield',0,true));
+     origin=q;
+     return {hands,origin,raised,p,q,e:hands[right].elbow,ef:hands[left].elbow,swordAngle,right,left};
+   }
+   if(id==='ranger'){
+     const support=left,draw=right,angle=side?.02:back?-.92:.86,squeeze=side?1:.74;
+     const s0=reach(support,side?38:13,49),d0=rest(draw,side?-18:5,63);
+     const shot=cast&&gesture!=='stride';
+     const centerOf=(p,ang)=>[p[0]-6*squeeze*Math.cos(ang),p[1]-6*squeeze*Math.sin(ang)];
+     const target=reach(support,side?64:35,side?8:21);
+     const held=shot?move(support,reach(support,side?42:23,22),target,s0):s0;
+     const tilt=shot?mix(.18,angle,a.release?1-a.recover:ease(a.u/.35)):.18;
+     const center=centerOf(held,tilt);
+     const nockAt=(center,amount,ang)=>[center[0]+(-12-amount*29)*squeeze*Math.cos(ang)+1.42*Math.sin(ang),center[1]+(-12-amount*29)*squeeze*Math.sin(ang)-1.42*Math.cos(ang)];
+     const tension=shot&&!a.release?ease((a.u-.30)/.70):0;
+     const free=shot?(a.release?vMix([target[0]-54*squeeze,target[1]-3],d0,a.recover):vMix(d0,nockAt(center,tension,tilt),ease(a.u/.42))):d0;
+     let drawGrip=cap(draw,free);
+     const sep=Math.hypot(drawGrip[0]-held[0],drawGrip[1]-held[1]);
+     if(sep<20){drawGrip=cap(draw,[drawGrip[0]-(side?1:outward(support))*(20-sep),drawGrip[1]+(20-sep)*.65]);}
+     // Keep both elbows below the shoulder line except the real rearward
+     // draw elbow, which points backward; let the hand remain at the nock.
+     add(hand(support,held,'bow',tilt,!side||support==='near', [k[support][0]+(side?24:outward(support)*10),held[1]+21]));
+     add(hand(draw,drawGrip,null,0,true,[k[draw][0]-(side?36:outward(draw)*18),k[draw][1]+26]));
+     const engaged=!!shot&&!a.release&&a.u>=.42;
+     const delta=[drawGrip[0]-center[0],drawGrip[1]-center[1]],co=Math.cos(tilt),si=Math.sin(tilt);
+     const gripNock=engaged?[(delta[0]*co+delta[1]*si)/squeeze,(-delta[0]*si+delta[1]*co)/1.42]:null;
+     bow={p:center,angle:tilt,squeeze,pull:tension,arrow:engaged,gripNock};
+     origin=[center[0]+41*squeeze*Math.cos(tilt),center[1]+41*squeeze*Math.sin(tilt)];
+     return {hands,bow,origin,right,left};
+   }
+   if(id==='rogue'){
+     const striking=cast&&gesture!=='cloak';
+     // The shadow skill uses the left dagger; the normal strike uses the
+     // right. Investida extends both with a deliberately offset cross-cut.
+     const attacking=gesture==='rogue-shadow'?left:right;
+     for(const slot of [right,left]){
+       const active=striking&&(slot===attacking||gesture==='rogue-dash');
+       const p0=rest(slot,side?(slot==='near'?-21:29):23,slot==='near'?62:55);
+       const ready=reach(slot,side?(slot==='near'?-14:33):24,slot==='near'?25:2);
+       const hit=reach(slot,side?(slot==='near'?55:63):43,side?(slot==='near'?31:-12):slot===attacking?13:33);
+       const p=active?move(slot,ready,hit,p0):p0;
+       const idle=side?(slot==='near'?-2.72:2.72):outward(slot)*2.75;
+       const angle=active?(a.release?mix(side?1.54:outward(slot)*1.58,idle,a.recover):mix(idle,side?1.54:outward(slot)*1.58,ease(a.u))):idle;
+       add(hand(slot,p,'dagger',angle,true));
      }
-   }else if(id==='ranger'){
-     const q0=pose==='back'?[cx+30,194]:pose==='side'?[cx-34,177]:[cx-34,181];
+     origin=hands[attacking].p;return {hands,origin,right,left};
+   }
+   const ritual=['arcane-pulse','arcane-barrier','weave-circle','weave-bond'].includes(gesture);
+   const p0=reach(right,side?58:35,50);
+   const p=move(right,reach(right,side?49:29,49),reach(right,side?67:39,ritual?34:39),p0);
+   const tilt=cast?(ritual?mix(.24,.31,t):mix(.24,.43,t)):.24;
+   const angle=side?tilt:outward(right)*(tilt+(id==='weaver'?.25:.10));
+   add(hand(right,p,id==='mage'?'magic':'lantern',angle,true));
+   const q0=id==='mage'?reach(left,side?-28:25,52):rest(left,side?-25:25,58);
+   const q=id==='mage'?move(left,reach(left,side?-30:27,43),reach(left,side?-28:33,ritual?26:42),q0):
+      move(left,reach(left,side?-30:24,35),reach(left,side?-31:35,ritual?8:27),q0);
+   add(hand(left,q,id==='mage'?'book':null,0,true));
+   origin=tip(id,p,angle);
+   return {hands,origin,right,left};
+ }
+ // The emission position is transformed with the exact same crop and
+ // handle anchor as the drawn staff/lantern, not a generic player's chest.
+ function tip(id,p,angle){
+   const name=id==='mage'?'magic':'lantern',spec=equipmentArt[name];
+   const [x,y,w,h,ax,ay,extent,rotation]=spec,center=name==='magic'?[1046,471]:[1046,633],scale=extent/h;
+   const dx=(center[0]-x-ax)*scale,dy=(center[1]-y-ay)*scale,theta=angle-rotation;
+   return [p[0]+dx*Math.cos(theta)-dy*Math.sin(theta),p[1]+dx*Math.sin(theta)+dy*Math.cos(theta)];
+ }
+ function socket(id,gender,dir,cast,height){
+   const key=(gender==='menina'?'luna':'hero')+'-'+(dir==='up'?'back':dir==='left'||dir==='right'?'side':'front');
+   const k=refs[key],p=plan(key,id,cast,dir).origin;if(!p)return null;
+   const u=height/340;return {x:(p[0]-k.w/2)*u*(dir==='left'?-1:1),y:(p[1]-340)*u};
+ }
+ function guardPose(key,cast,dir='right'){return plan(key,'guard',cast,dir);}
+ function paint(g,w,h,o,key,id,layer='front',source,opposite){
+   const k=refs[key];if(!k||!gems[id])return;
+   const L=weaponPalette(id,o.equip?.weapon,o.outfit),side=key.endsWith('side'),back=key.endsWith('back'),u=h/340;
+   const P=plan(key,id,o.cast,o.dir,o.moving&&!o.cast?Math.sin(o.walk||0)*3.7:0);
+   g.save();if(o.dir==='left')g.scale(-1,1);g.translate(-w/2,-h);g.scale(u,u);
+   function limb(H,part){
+     const far=H.slot==='far',s=H.socket;
+     if(far&&side){if(opposite)window.ValeOriginalLimbs?.draw(g,opposite,key.replace(/-side$/,'-front'),1,s,H.elbow,H.p,part,true);}
+     else window.ValeOriginalLimbs?.draw(g,source,key,far?1:0,s,H.elbow,H.p,part);
+   }
+   if(id==='ranger'&&layer===(side||back?'front':'rear')){
+     const cx=k.w*.5,q0=back?[cx+30,194]:side?[cx-34,177]:[cx-34,181];
+     g.save();g.translate(...q0);g.rotate(back?.47:-.26);
+     poly(g,[[-9,-39],[10,-40],[9,22],[1,28],[-7,24]],'#845a3b','#352f2b',3);
+     for(let j=0;j<3;j++){line(g,[[j*5-6,-39],[j*5-5,-60-j*3]],'#f5d88f',2.1);poly(g,[[j*5-10,-59-j*3],[j*5-3,-56-j*3],[j*5-4,-67-j*3]],'#d6e69f','#4c6142',1.2);}
+     g.restore();
+   }
+   const show=H=>H.front===(layer==='front');
+   // One source arm and one rigid glove per anatomical owner. On the bow
+   // the distant arm can sit behind the torso, but its grip is always above
+   // the actual bow, which is drawn once in the front pass.
+   if(id==='ranger'){
+     const support=P.hands[P.left],draw=P.hands[P.right];
+     if(show(support))limb(support,'limb');
+     if(show(draw))limb(draw,'limb');
      if(layer==='front'){
-       g.save();g.translate(...q0);g.rotate(pose==='back'?.47:-.26);
-       poly(g,[[-9,-39],[10,-40],[9,22],[1,28],[-7,24]],'#845a3b','#352f2b',3);
-       poly(g,[[-7,-36],[8,-37],[6,18],[-3,22]],'#9f754b','#604c39',2);
-       for(let j=0;j<3;j++){line(g,[[j*5-6,-39],[j*5-5,-60-j*3]],'#f5d88f',2.1);poly(g,[[j*5-10,-59-j*3],[j*5-3,-56-j*3],[j*5-4,-67-j*3]],'#d6e69f','#4c6142',1.2);}
-       line(g,[[-8,-33],[8,-33]],'#ead395',3);line(g,[[-7,11],[7,11]],'#e0b77b',2);
-       g.restore();
+       const b=P.bow;bowShape(g,b.p,b.pull,b.arrow,true,b.angle,b.squeeze,L,b.gripNock);
+       limb(support,'hand');limb(draw,'hand');
      }
-     if(!m.active||o.cast?.visualKind==='stride'){
-       if(layer==='rear'){g.restore();return;}
-       if(pose==='back') bowShape(g,[q0[0]-18,q0[1]+5+bob],0,false,true,-.47,.88);
-       else{
-         const p=[n[0]+21,n[1]+70+bob],e=[n[0]-2,p[1]-19];
-         limb(n,e,p);bowShape(g,p,0,false,true,.27,.91);hand(p,n,e);
-       }
-     }else{
-       const angle=side?.13:back?-.85:.83,squeeze=side?1:.74;
-       const target=side?[k.w+11,163]:back?[cx+40,145]:[cx+52,182];
-       const p=vMix([n[0]+13,210],target,Math.max(t,.79*(1-m.follow)));
-       const q=(-12-t*29)*squeeze,string=[p[0]+q*Math.cos(angle),p[1]+q*Math.sin(angle)-1];
-       const pulled=m.shot?[p[0]-43-7*(1-m.follow),p[1]-3+7*m.follow]:string;
-       const rearElbow=[mix(f[0],pulled[0],.30)-7,pulled[1]+24];
-       if(layer==='rear'){
-         if(side||back)limb(f,rearElbow,pulled,true);
-       }else{
-         if(!side&&!back)limb(f,rearElbow,pulled,true);
-         const elbow=[mix(n[0],p[0],.49),p[1]+(1-t)*11+12];
-         limb(n,elbow,p);
-         bowShape(g,p,t,!m.shot,true,angle,squeeze);
-         hand(p,n,elbow);hand(pulled,f,rearElbow,true);
-       }
-
-     }
-   }else if(id==='rogue'){
-     if(layer==='rear'){g.restore();return;}
-     const p=m.active?[n[0]+(t*.5+m.follow)*34,n[1]+33-t*43]:[n[0]+5,n[1]+61+bob];
-     const e=[n[0]+6,p[1]+13];
-     limb(n,e,p);dagger(g,p,m.active?(-.48+t*.22+m.follow*1.72):2.82,L);hand(p,n,e);
    }else{
-     if(layer==='rear'){g.restore();return;}
-     const p=m.active?[n[0]+9+t*23,n[1]+31-t*27]:[n[0]+10,n[1]+57+bob];
-     const e=[n[0]+4,p[1]+12];
-     limb(n,e,p);staff(g,p,m.active?.16+t*.79-m.follow*.46:.10,L,m.active?t:0);hand(p,n,e);
+     const drawOrder=[P.hands.far,P.hands.near].filter(Boolean);
+     // A shield is in front of its own glove, never around the sword hand.
+     // Draw the weapon hand first, the shield/its owner last.
+     drawOrder.sort((a,b)=>Number(a.object==='shield')-Number(b.object==='shield'));
+     for(const H of drawOrder){
+       const hiddenArm=side&&H.slot==='far';
+       if(hiddenArm&&id==='guard'&&H.object==='shield'){
+         if(layer==='rear'){limb(H,'limb');continue;}
+       }else if(hiddenArm){
+         if(layer!=='rear')continue;
+         limb(H,'limb');
+       }else{
+         if(!show(H))continue;
+         limb(H,'limb');
+       }
+       if(H.object==='shield'){limb(H,'hand');shield(g,H.p,L);continue;}
+       if(H.object==='sword')steel(g,H.p,H.angle,L);
+       else if(H.object==='dagger')dagger(g,H.p,H.angle,L);
+       else if(H.object==='magic')staff(g,H.p,H.angle,L,phase(o.cast).draw);
+       else if(H.object==='lantern')lantern(g,H.p,H.angle,L,phase(o.cast).draw);
+       else if(H.object==='book')grimoire(g,H.p,L);
+       limb(H,'hand');
+     }
    }
    g.restore();
  }
- window.ValeClassArt={base,paint,phase};
+ window.ValeClassArt={base,paint,phase,guardPose,plan,socket,weaponPalette};
 })();
+
