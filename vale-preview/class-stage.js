@@ -61,7 +61,7 @@
    const settle=age>=0?1-ease((time-move.duration)/.36):0;
    const step=f==='shield'&&on?18*ease(time/Math.max(.001,move.release))*(1-ease((time-move.release)/Math.max(.001,move.duration-move.release))):0;
    const baseX=w*(.50+((id==='guard'||id==='rogue'?.50:leftTarget?.55:close?.45:.37)-.50)*settle);
-   const x=baseX+(authored?0:(on?boost:0)+step);
+   const x=authored?w*(id==='ranger'?.39:.50):baseX+(on?boost:0)+step;
    const after=on&&time>=move.release;
    const p=after?Math.max(0,(time-move.release)/(ranged?.38:.44)):0;
    const a=Math.max(0,1-p);
@@ -90,7 +90,11 @@
      const q=Math.min(1,p*1.6),px=from+(tx-from)*q,yy=py+(y-55-py)*q;
      const nature=id==='weaver',magic=id==='mage'||nature;
      if(q<1){
-       if(magic&&FX?.spellOrb)FX.spellOrb(g,px,yy,nature?'nature':'arcane',f,time,13,1);
+       if(nature&&f==='thread'){
+         g.save();g.strokeStyle='#a4ffcd';g.lineWidth=2.8;g.globalAlpha=.8;
+         g.beginPath();g.moveTo(from,py);g.quadraticCurveTo((from+px)/2,py-24*Math.sin(q*Math.PI),px,yy);g.stroke();g.restore();
+         if(FX?.spellOrb)FX.spellOrb(g,px,yy,'nature','thread',time,9,1);
+       }else if(magic&&FX?.spellOrb)FX.spellOrb(g,px,yy,nature?'nature':'arcane',f,time,13,1);
        else if(FX?.arrowArt)FX.arrowArt(g,px,yy,Math.atan2(y-55-py,tx-from),f==='precise');
        else sigil(g,px,yy,9,c,1);
      }else if(magic&&FX?.spellField)FX.spellField(g,tx,y-8,nature?'nature':'arcane','impact',p,35,a);

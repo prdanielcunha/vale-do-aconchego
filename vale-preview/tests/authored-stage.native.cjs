@@ -8,7 +8,7 @@ const {createCanvas,loadImage}=require('@napi-rs/canvas'),vm=require('node:vm'),
  const t={window:null,document:{createElement:()=>createCanvas(1,1)},Image:function(){return atlas},$(){return {setAttribute(){},querySelector(){return null}}},state:'create',scene:'world',player:{hp:30,maxHp:30},matchMedia:()=>({matches:false})};t.window=t;vm.createContext(t);
  for(const f of ['action-core.js','classes.js','class-front.js','class-stage.js','effects.js'])vm.runInContext(fs.readFileSync('vale-preview/'+f,'utf8'),t);
  const proof=process.env.PROOFS;if(proof)fs.mkdirSync(proof,{recursive:true});let count=0;
- for(const id of ['guard','rogue','ranger','mage','weaver']){
+ for(const id of (process.env.CLASS?[process.env.CLASS]:['guard','rogue','ranger','mage','weaver'])){
   const out=createCanvas(6*260,8*168),g=out.getContext('2d');g.fillStyle='#20364a';g.fillRect(0,0,out.width,out.height);
   for(const [i,move] of t.ValeClassStage.moves(id).entries())for(const [j,gender] of ['menino','menina'].entries())for(const [k,time] of [0,move.release*.57,move.release*.90,move.release,move.release+(move.duration-move.release)*.5,move.duration].entries()){
    const c=createCanvas(520,300),ctx=c.getContext('2d');
@@ -20,5 +20,5 @@ const {createCanvas,loadImage}=require('@napi-rs/canvas'),vm=require('node:vm'),
   }
   if(proof)fs.writeFileSync(path.join(proof,id+'.png'),out.toBuffer('image/png'));
  }
- console.log(count+' real rendered frames, all classes and both genders.');
+ console.log(count+' real rendered frames, '+(process.env.CLASS||'all classes')+' and both genders.');
 })().catch(e=>{console.error(e);process.exit(1)});
