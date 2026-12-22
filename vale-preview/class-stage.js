@@ -40,7 +40,8 @@
  }
  function render(g,w,h,{id,move,age,look,actor,reduced=false,direction='auto',walking=false,walk=0,equip}){
    g.clearRect(0,0,w,h);
-   if(walking||direction!=='auto'){
+   const authored=!!window.ValeClassFront&&id!=='classic'&&!equip&&!walking&&['auto','down'].includes(direction);
+   if(!authored&&(walking||direction!=='auto')){
      const y=h*.85,x=w*.5,s=h/132;
      ring(g,x,y,33,9,roles[id]?.[2]||'#eadaae',.68,1.4);
      const active=!walking&&age>=0&&age*playbackSpeed(reduced)<move.duration;
@@ -59,14 +60,16 @@
    const boost=f==='rush'?47*ease((time-(move?.release||0))/.12):f==='stride'? -34*ease((time-(move?.release||0))/.13):0;
    const settle=age>=0?1-ease((time-move.duration)/.36):0;
    const step=f==='shield'&&on?18*ease(time/Math.max(.001,move.release))*(1-ease((time-move.release)/Math.max(.001,move.duration-move.release))):0;
-   const x=w*(.50+((id==='guard'||id==='rogue'?.50:leftTarget?.55:close?.45:.37)-.50)*settle)+(on?boost:0)+step;
+   const baseX=w*(.50+((id==='guard'||id==='rogue'?.50:leftTarget?.55:close?.45:.37)-.50)*settle);
+   const x=baseX+(authored?0:(on?boost:0)+step);
    const after=on&&time>=move.release;
    const p=after?Math.max(0,(time-move.release)/(ranged?.38:.44)):0;
    const a=Math.max(0,1-p);
    const contact=after&&p>.18;
    // Training floor tracks the actor, with a physically separate target bay.
    ring(g,w/2,y+2,w*.42,15,c,.26,1);
-   ring(g,x,y,33,9,c,.68,1.4);
+   const feet=authored?window.ValeClassFront.geometry(id,look.gender,move,real?time:-1,x,y,h*.74):null;
+   ring(g,feet?.x??x,y,33,9,c,.68,1.4);
    if(on&&(ranged||ally||close||f==='pulse')){
      target(g,tx,y,ally,contact);
      if(f==='circle'||f==='pulse')target(g,w*.535,y+11,ally,contact);
@@ -74,11 +77,14 @@
    if(after&&f==='veil'){g.save();g.globalAlpha=.42+Math.min(1,p)*.35;}
    const cast=real?{...move,name:move.kind,elapsed:time,dir:{x:1,y:0}}:null;
    const facing=id==='ranger'?'right':'down';
-   actor(g,x,y,s,{...look,dir:facing,face:1,moving:false,sword:true,avatarPreview:true,previewClass:id,cast,equip});
+   const front=authored?window.ValeClassFront.draw(g,x,y,h*.74,{id,gender:look.gender,move,time:real?time:-1}):null;
+   if(front&&real&&g.canvas?.dataset)g.canvas.dataset.stageCast=id+':'+move.slot+':'+look.gender;
+   if(!authored)actor(g,x,y,s,{...look,dir:facing,face:1,moving:false,sword:true,avatarPreview:true,previewClass:id,cast,equip});
    if(after&&f==='veil')g.restore();
    if(!after||p>=1)return;
    const FX=window.ValeFX;
-   const anchor=window.ValeClassArt?.socket(id,look.gender,facing,{...move,elapsed:move.release},102*s);
+   const releaseSocket=front?window.ValeClassFront.geometry(id,look.gender,move,move.release,x,y,h*.74).socket:null;
+   const anchor=releaseSocket?{x:releaseSocket.x-x,y:releaseSocket.y-y}:window.ValeClassArt?.socket(id,look.gender,facing,{...move,elapsed:move.release},102*s);
    if(ranged){
      const from=x+(anchor?.x??55),py=y+(anchor?.y??-122);
      const q=Math.min(1,p*1.6),px=from+(tx-from)*q,yy=py+(y-55-py)*q;
@@ -111,8 +117,8 @@
      g.restore();if(contact)sigil(g,tx-3,y-54,10+p*15,c,a);
    }else{
      g.save();g.globalAlpha=a;g.strokeStyle=c;g.lineWidth=3.5;g.lineCap='round';
-     g.beginPath();g.ellipse(x+(leftTarget?-45:18),y-91, id==='guard'?47:92,21+p*12,leftTarget?.30:-.30,leftTarget?2.1:-1.35,leftTarget?4.35:.98+p*.38);g.stroke();
-     if(f==='shadow'||f==='rush'){g.beginPath();g.ellipse(x+19,y-77,79,15,-.34,-1.35,.81);g.stroke();}
+     g.beginPath();g.ellipse(tx+(leftTarget?14:-14),y-78,id==='guard'?45:55,20+p*12,leftTarget?.30:-.30,leftTarget?2.1:-1.35,leftTarget?4.35:.98+p*.38);g.stroke();
+     if(f==='shadow'||f==='rush'){g.beginPath();g.ellipse(tx-18,y-73,57,15,-.34,-1.35,.81);g.stroke();}
      g.restore();if(contact)sigil(g,tx-3,y-54,10+p*15,c,a);
    }
  }
