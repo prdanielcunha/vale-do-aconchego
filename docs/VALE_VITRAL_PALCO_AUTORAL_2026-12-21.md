@@ -17,3 +17,6 @@ A renderização anterior colocava o rig genérico e suas mãos no palco mesmo t
 
 ## Limites e critério para integração
 Arte frontal aprovada, **palco de combate revisável**, não anatomia multidirecional final, nem validação de todos os drops, profissões, exploração e caminhada. O cajado mantém o encaixe pintado e não usa IK individual nesta etapa. O desenho não contém ângulos suficientes para uma promoção fiel automática. Não integrar ao jogo oficial sem validação visual do usuário e rig completo por ângulo/roupa. Nenhum dado de partida alterado.
+
+## Publicação efetiva
+Commit de prévia dd4ff464892f1675482f0de79082e0dd89b6c0e8; GitHub Pages run 50941415820 concluído com sucesso. Comparação com fee641289 mostra somente quatro arquivos dentro de vale-preview. No Chrome remoto, confirmada a galeria visível e as dez artes disponíveis pela troca de personagem; verificados visualmente Guardião Kael, Patrulheira, Maga, Tecelã e Assassina Luna e testados os controles Escudo, Tiro Preciso, Orbe de Cristal, Círculo de Cura e Investida. Não equivale a testar as 40 combinações em Chromium mobile; esses 240 quadros foram testados por Canvas nativo. URL https://games.millionsnest.com/vale-preview/?laboratorio=classes&rev=dd4ff46 .
