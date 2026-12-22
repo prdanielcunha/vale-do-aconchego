@@ -1,0 +1,684 @@
+{
+ "versao": 1,
+ "canvas": [
+  1024,
+  1024
+ ],
+ "espacos": {
+  "elmo": [
+   "elmo"
+  ],
+  "capa": [
+   "capa"
+  ],
+  "peito": [
+   "tronco"
+  ],
+  "bracos": [
+   "braco",
+   "antebraco"
+  ],
+  "luvas": [
+   "mao"
+  ],
+  "saia": [
+   "quadril"
+  ],
+  "pernas": [
+   "coxa",
+   "canela"
+  ],
+  "botas": [
+   "pe"
+  ],
+  "arma": [
+   "espada"
+  ],
+  "escudo": [
+   "escudo"
+  ]
+ },
+ "vistas": {
+  "frente": {
+   "articulacoes": {
+    "hip": [
+     512,
+     660
+    ],
+    "torso": [
+     512,
+     560
+    ],
+    "head": [
+     512,
+     350
+    ],
+    "arm_f": [
+     418,
+     420
+    ],
+    "fore_f": [
+     418,
+     515
+    ],
+    "hand_f": [
+     418,
+     610
+    ],
+    "thigh_f": [
+     454,
+     660
+    ],
+    "shin_f": [
+     454,
+     738
+    ],
+    "foot_f": [
+     454,
+     840
+    ],
+    "arm_t": [
+     606,
+     420
+    ],
+    "fore_t": [
+     606,
+     515
+    ],
+    "hand_t": [
+     606,
+     610
+    ],
+    "thigh_t": [
+     570,
+     660
+    ],
+    "shin_t": [
+     570,
+     738
+    ],
+    "foot_t": [
+     570,
+     840
+    ]
+   },
+   "pai": {
+    "hip": null,
+    "torso": "hip",
+    "head": "torso",
+    "arm_f": "torso",
+    "fore_f": "arm_f",
+    "hand_f": "fore_f",
+    "thigh_f": "hip",
+    "shin_f": "thigh_f",
+    "foot_f": "shin_f",
+    "arm_t": "torso",
+    "fore_t": "arm_t",
+    "hand_t": "fore_t",
+    "thigh_t": "hip",
+    "shin_t": "thigh_t",
+    "foot_t": "shin_t"
+   }
+  },
+  "lado": {
+   "articulacoes": {
+    "hip": [
+     500,
+     690
+    ],
+    "torso": [
+     500,
+     575
+    ],
+    "head": [
+     500,
+     400
+    ],
+    "arm_f": [
+     478,
+     482
+    ],
+    "fore_f": [
+     478,
+     557
+    ],
+    "hand_f": [
+     478,
+     642
+    ],
+    "thigh_f": [
+     500,
+     705
+    ],
+    "shin_f": [
+     500,
+     785
+    ],
+    "foot_f": [
+     500,
+     865
+    ],
+    "arm_t": [
+     522,
+     482
+    ],
+    "fore_t": [
+     522,
+     557
+    ],
+    "hand_t": [
+     522,
+     642
+    ],
+    "thigh_t": [
+     504,
+     705
+    ],
+    "shin_t": [
+     504,
+     785
+    ],
+    "foot_t": [
+     504,
+     865
+    ]
+   },
+   "pai": {
+    "hip": null,
+    "torso": "hip",
+    "head": "torso",
+    "arm_f": "torso",
+    "fore_f": "arm_f",
+    "hand_f": "fore_f",
+    "thigh_f": "hip",
+    "shin_f": "thigh_f",
+    "foot_f": "shin_f",
+    "arm_t": "torso",
+    "fore_t": "arm_t",
+    "hand_t": "fore_t",
+    "thigh_t": "hip",
+    "shin_t": "thigh_t",
+    "foot_t": "shin_t"
+   }
+  }
+ },
+ "sets": {
+  "guardiao": {
+   "nome": "Guardião",
+   "pecas": {
+    "frente": {
+     "capa": {
+      "arquivo": "guardiao/frente-capa.webp",
+      "medidas": [
+       510,
+       345,
+       522,
+       515
+      ]
+     },
+     "tronco": {
+      "arquivo": "guardiao/frente-tronco.webp",
+      "medidas": [
+       512,
+       338,
+       340,
+       274
+      ]
+     },
+     "quadril": {
+      "arquivo": "guardiao/frente-quadril.webp",
+      "medidas": [
+       512,
+       522,
+       265,
+       206
+      ]
+     },
+     "cabeca": {
+      "arquivo": "guardiao/frente-cabeca.webp",
+      "medidas": [
+       512,
+       142,
+       252,
+       239
+      ]
+     },
+     "cabelo": {
+      "arquivo": "guardiao/frente-cabelo.webp",
+      "medidas": [
+       476,
+       70,
+       390,
+       313
+      ]
+     },
+     "elmo": {
+      "arquivo": "guardiao/frente-elmo.webp",
+      "medidas": [
+       512,
+       148,
+       290,
+       142
+      ]
+     },
+     "escudo": {
+      "arquivo": "guardiao/frente-escudo.webp",
+      "medidas": [
+       674,
+       455,
+       265,
+       376
+      ]
+     },
+     "espada": {
+      "arquivo": "guardiao/frente-espada.webp",
+      "medidas": [
+       483,
+       573,
+       418,
+       140
+      ]
+     },
+     "braco": {
+      "arquivo": "guardiao/frente-braco.webp",
+      "medidas": [
+       0,
+       408,
+       96,
+       119
+      ]
+     },
+     "antebraco": {
+      "arquivo": "guardiao/frente-antebraco.webp",
+      "medidas": [
+       0,
+       508,
+       72,
+       114
+      ]
+     },
+     "mao": {
+      "arquivo": "guardiao/frente-mao.webp",
+      "medidas": [
+       0,
+       590,
+       74,
+       109
+      ]
+     },
+     "coxa": {
+      "arquivo": "guardiao/frente-coxa.webp",
+      "medidas": [
+       0,
+       625,
+       82,
+       151
+      ]
+     },
+     "canela": {
+      "arquivo": "guardiao/frente-canela.webp",
+      "medidas": [
+       0,
+       718,
+       68,
+       149
+      ]
+     },
+     "pe": {
+      "arquivo": "guardiao/frente-pe.webp",
+      "medidas": [
+       0,
+       795,
+       92,
+       159
+      ]
+     },
+     "braco_f": {
+      "arquivo": "guardiao/frente-braco_f.webp",
+      "medidas": [
+       -8,
+       372,
+       120,
+       153
+      ]
+     },
+     "antebraco_f": {
+      "arquivo": "guardiao/frente-antebraco_f.webp",
+      "medidas": [
+       -8,
+       504,
+       120,
+       115
+      ]
+     },
+     "mao_f": {
+      "arquivo": "guardiao/frente-mao_f.webp",
+      "medidas": [
+       147,
+       547,
+       482,
+       173
+      ]
+     },
+     "coxa_f": {
+      "arquivo": "guardiao/frente-coxa_f.webp",
+      "medidas": [
+       0,
+       600,
+       104,
+       168
+      ]
+     },
+     "canela_f": {
+      "arquivo": "guardiao/frente-canela_f.webp",
+      "medidas": [
+       0,
+       726,
+       112,
+       233
+      ]
+     },
+     "pe_f": {
+      "arquivo": "guardiao/frente-pe_f.webp",
+      "medidas": [
+       0,
+       815,
+       112,
+       144
+      ]
+     },
+     "braco_t": {
+      "arquivo": "guardiao/frente-braco_t.webp",
+      "medidas": [
+       8,
+       372,
+       121,
+       153
+      ]
+     },
+     "antebraco_t": {
+      "arquivo": "guardiao/frente-antebraco_t.webp",
+      "medidas": [
+       8,
+       504,
+       121,
+       115
+      ]
+     },
+     "mao_t": {
+      "arquivo": "guardiao/frente-mao_t.webp",
+      "medidas": [
+       8,
+       596,
+       163,
+       85
+      ]
+     },
+     "coxa_t": {
+      "arquivo": "guardiao/frente-coxa_t.webp",
+      "medidas": [
+       0,
+       600,
+       104,
+       168
+      ]
+     },
+     "canela_t": {
+      "arquivo": "guardiao/frente-canela_t.webp",
+      "medidas": [
+       0,
+       726,
+       112,
+       228
+      ]
+     },
+     "pe_t": {
+      "arquivo": "guardiao/frente-pe_t.webp",
+      "medidas": [
+       0,
+       815,
+       112,
+       139
+      ]
+     }
+    },
+    "lado": {
+     "capa": {
+      "arquivo": "guardiao/lado-capa.webp",
+      "medidas": [
+       418,
+       385,
+       336,
+       475
+      ]
+     },
+     "tronco": {
+      "arquivo": "guardiao/lado-tronco.webp",
+      "medidas": [
+       490,
+       385,
+       205,
+       252
+      ]
+     },
+     "quadril": {
+      "arquivo": "guardiao/lado-quadril.webp",
+      "medidas": [
+       505,
+       545,
+       228,
+       245
+      ]
+     },
+     "braco": {
+      "arquivo": "guardiao/lado-braco.webp",
+      "medidas": [
+       0,
+       462,
+       82,
+       95
+      ]
+     },
+     "antebraco": {
+      "arquivo": "guardiao/lado-antebraco.webp",
+      "medidas": [
+       0,
+       542,
+       78,
+       103
+      ]
+     },
+     "mao": {
+      "arquivo": "guardiao/lado-mao.webp",
+      "medidas": [
+       0,
+       612,
+       72,
+       81
+      ]
+     },
+     "coxa": {
+      "arquivo": "guardiao/lado-coxa.webp",
+      "medidas": [
+       0,
+       686,
+       88,
+       115
+      ]
+     },
+     "canela": {
+      "arquivo": "guardiao/lado-canela.webp",
+      "medidas": [
+       0,
+       772,
+       86,
+       113
+      ]
+     },
+     "pe": {
+      "arquivo": "guardiao/lado-pe.webp",
+      "medidas": [
+       12,
+       852,
+       118,
+       90
+      ]
+     },
+     "cabeca": {
+      "arquivo": "guardiao/lado-cabeca.webp",
+      "medidas": [
+       503,
+       160,
+       235,
+       246
+      ]
+     },
+     "cabelo": {
+      "arquivo": "guardiao/lado-cabelo.webp",
+      "medidas": [
+       432,
+       46,
+       390,
+       379
+      ]
+     },
+     "escudo": {
+      "arquivo": "guardiao/lado-escudo.webp",
+      "medidas": [
+       608,
+       461,
+       165,
+       376
+      ]
+     },
+     "espada": {
+      "arquivo": "guardiao/lado-espada.webp",
+      "medidas": [
+       547,
+       608,
+       407,
+       139
+      ]
+     },
+     "elmo": {
+      "arquivo": "guardiao/lado-elmo.webp",
+      "medidas": [
+       488,
+       160,
+       240,
+       125
+      ]
+     },
+     "braco_f": {
+      "arquivo": "guardiao/lado-braco_f.webp",
+      "medidas": [
+       0,
+       435,
+       99,
+       137
+      ]
+     },
+     "antebraco_f": {
+      "arquivo": "guardiao/lado-antebraco_f.webp",
+      "medidas": [
+       0,
+       554,
+       99,
+       103
+      ]
+     },
+     "mao_f": {
+      "arquivo": "guardiao/lado-mao_f.webp",
+      "medidas": [
+       147,
+       577,
+       482,
+       173
+      ]
+     },
+     "coxa_f": {
+      "arquivo": "guardiao/lado-coxa_f.webp",
+      "medidas": [
+       0,
+       650,
+       88,
+       128
+      ]
+     },
+     "canela_f": {
+      "arquivo": "guardiao/lado-canela_f.webp",
+      "medidas": [
+       12,
+       745,
+       108,
+       202
+      ]
+     },
+     "pe_f": {
+      "arquivo": "guardiao/lado-pe_f.webp",
+      "medidas": [
+       12,
+       832,
+       108,
+       115
+      ]
+     },
+     "braco_t": {
+      "arquivo": "guardiao/lado-braco_t.webp",
+      "medidas": [
+       0,
+       435,
+       97,
+       138
+      ]
+     },
+     "antebraco_t": {
+      "arquivo": "guardiao/lado-antebraco_t.webp",
+      "medidas": [
+       0,
+       554,
+       97,
+       104
+      ]
+     },
+     "mao_t": {
+      "arquivo": "guardiao/lado-mao_t.webp",
+      "medidas": [
+       0,
+       636,
+       131,
+       76
+      ]
+     },
+     "coxa_t": {
+      "arquivo": "guardiao/lado-coxa_t.webp",
+      "medidas": [
+       0,
+       650,
+       88,
+       123
+      ]
+     },
+     "canela_t": {
+      "arquivo": "guardiao/lado-canela_t.webp",
+      "medidas": [
+       12,
+       745,
+       108,
+       196
+      ]
+     },
+     "pe_t": {
+      "arquivo": "guardiao/lado-pe_t.webp",
+      "medidas": [
+       12,
+       832,
+       108,
+       109
+      ]
+     }
+    }
+   }
+  }
+ }
+}
